@@ -78,6 +78,10 @@ It is the photo shown on cards (home page, indexes, tag pages), cropped to
 build; without a cover, the card is text only. Like `date`, it goes only in
 `en.html`.
 
+Another optional field, also only in `en.html`: `status: ongoing`. It puts an
+"In progress" label, translated, on the card and on the page. Delete the line
+when the work is finished. Any other value fails the build.
+
 A long project can be told in several articles. Each of those articles adds
 two fields to its `en.html`: `project: <project-slug>` and `part: 1` (then 2,
 3…). The article keeps its own page and still appears in search, tag pages,

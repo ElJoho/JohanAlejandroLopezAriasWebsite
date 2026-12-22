@@ -538,6 +538,16 @@ ascii-robot img {
   }
 }
 
+/* Label of a project that is still being worked on */
+.status {
+  display: inline-block;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 600;
+  padding: 0 var(--space-2);
+  margin-left: var(--space-1);
+}
+
 /* Badge on index cards whose item isn't translated into the page language */
 .lang-badge {
   display: inline-block;

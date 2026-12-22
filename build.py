@@ -85,6 +85,7 @@ LANGUAGES = {
             # detail pages
             "filed_under": "filed under",
             "part_of": "Part {n} of the project",
+            "status_ongoing": "In progress",
             "parts_heading": "Parts of this project",
             "part_previous": "Previous part",
             "part_next": "Next part",
@@ -155,6 +156,7 @@ LANGUAGES = {
             # detail pages
             "filed_under": "archivado en",
             "part_of": "Parte {n} del proyecto",
+            "status_ongoing": "En proceso",
             "parts_heading": "Partes de este proyecto",
             "part_previous": "Parte anterior",
             "part_next": "Parte siguiente",
@@ -228,6 +230,7 @@ LANGUAGES = {
             # detail pages
             "filed_under": "abgelegt unter",
             "part_of": "Teil {n} des Projekts",
+            "status_ongoing": "In Arbeit",
             "parts_heading": "Teile dieses Projekts",
             "part_previous": "Voriger Teil",
             "part_next": "Nächster Teil",
@@ -287,7 +290,11 @@ REQUIRED_ITEM_FIELDS = REQUIRED_PAGE_FIELDS + ("date", "discipline", "tech")
 # Shared metadata lives only in en.html so it can never drift between
 # translations; a translation file redefining it is a build error.
 FORBIDDEN_TRANSLATION_FIELDS = ("date", "discipline", "tech", "cover",
-                                "project", "part")
+                                "project", "part", "status")
+
+# Values of the optional `status` field; each has a "status_<value>" label in
+# the language registry. Finished work carries no status.
+STATUSES = ("ongoing",)
 
 # The two sections that share the item pipeline, mapped to their type
 # templates. Their index titles and ledes live in the language registry
@@ -517,6 +524,10 @@ def load_items(section, vocab):
         if cover and not (source.parent / cover).is_file():
             fail(f"{source}: cover image '{cover}' is not in the bundle")
 
+        if "status" in fields and fields["status"] not in STATUSES:
+            fail(f"{source}: unknown status '{fields['status']}'"
+                 f" (allowed: {', '.join(STATUSES)})")
+
         items.append({
             **fields,
             "cover": cover,
@@ -565,6 +576,14 @@ def link_parts(items):
 def item_text(item, lang):
     """An item's title, description and body, in English if untranslated."""
     return item["i18n"].get(lang) or item["i18n"][DEFAULT_LANG]
+
+
+def status_html(item, lang):
+    """The label of an item that is still being worked on, or nothing."""
+    if "status" not in item:
+        return ""
+    label = LANGUAGES[lang]["strings"][f"status_{item['status']}"]
+    return f'<span class="status">{label}</span>'
 
 
 def parts_html(project, card_template, lang, root):
@@ -619,6 +638,7 @@ def card_html(card_template, item, lang, root):
         "description": txt["description"],
         "tech_list": tag_list_html(item["tech"], root),
         "lang_badge": badge,
+        "status": status_html(item, lang),
     })
 
 
@@ -1007,6 +1027,7 @@ def build():
                     "discipline_url": f"{root}discipline/{item['discipline']}/",
                     "tech_list": tag_list_html(item["tech"], root),
                     "part_of": part_of,
+                    "status": status_html(item, lang),
                     "part_nav": part_nav,
                     "parts": parts,
                     "content": body,

@@ -1,54 +1,8 @@
 ---
 title: Zagi Flying-Wing Redesign Based on the Berkik 3
-description: Redesigning a 1.3 m foam flying wing. Nine CAD variants compared for stability, trim and drag before building one. Work in progress.
+description: Building a new Zagi-style flying-wing drone starting from the Berkik 3 design — a multi-phase project.
 date: 2026-10-18
 discipline: manufacturing
-tech: autodesk-inventor, freecad, python, avl, xfoil
-cover: images/hero-700.webp
+tech: freecad, autodesk-inventor, px4, gazebo, qgroundcontrol
 ---
-<figure>
-  <img src="images/hero.webp" srcset="images/hero-700.webp 700w, images/hero.webp 1280w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" fetchpriority="high" width="1280" height="960" alt="Render of an orange flying wing seen from behind, with elevons, winglets and a small motor cowl.">
-  <figcaption>The variant I'm currently leaning towards: rounder edges, a smaller tail and reshaped winglets.</figcaption>
-</figure>
-
-<section>
-  <h2>Where it stands</h2>
-  <p>I've finished nine CAD models and a first round of aerodynamic analysis. Nothing has been built or flown yet, so every performance figure on this page is an estimate.</p>
-
-  <h2>Context</h2>
-  <p>The <strong>Berkik 3</strong> is a foamboard flying wing designed by Julius Perdana, with a 1300 mm wingspan and a flying weight of 700 g. The plans come from <a href="https://paper-replika.com">paper-replika.com</a>. I'm redesigning it to carry a Pixhawk autopilot, an FPV camera and a much larger battery than the original.</p>
-  <p>A flying wing has no tail to balance it. If the centre of gravity or the airfoil is wrong, it won't fly level, and foam is a slow way to find that out. So I decided to compare the options on the computer first.</p>
-
-  <h2>My role</h2>
-  <p>I modelled the wing and its variants in Autodesk Inventor, made the design decisions, and weighed the components. I used Claude Code to write the Python scripts that check the geometry and run the aerodynamic tools, and to draft the first ranking of the variants.</p>
-
-  <h2>Constraints &amp; tradeoffs</h2>
-  <ul>
-    <li><strong>Weight.</strong> The electronics and battery I've weighed already add up to about 560 g. That leaves about 140 g of the original 700 g for the motor, the propeller and the whole airframe.</li>
-    <li><strong>Balance.</strong> The estimates put the best centre of gravity about 255 mm behind the nose, and the battery has to make that possible.</li>
-    <li><strong>Thin air.</strong> In Bogotá, at about 2600 m, the same wing has to fly roughly 13–17% faster than at sea level to carry the same weight.</li>
-  </ul>
-
-  <h2>Approach</h2>
-  <p>I changed three things about the wing: the edges, the motor cowl at the tail, and the winglets. Then I modelled all eight combinations, so the effect of each change can be measured separately. A ninth model has a different, thinner airfoil.</p>
-  <p>The work so far is written up in two parts:</p>
-  <ol>
-    <li><a href="/articles/flying-wing-nine-cad-models/">Nine CAD models of one flying wing, and what broke on the way</a></li>
-    <li><a href="/articles/flying-wing-choosing-a-design/">Choosing a flying wing before building it</a></li>
-  </ol>
-
-  <h2>Result so far</h2>
-  <ul>
-    <li>All nine variants are stable in pitch, but all of them push the nose down when the elevons are level. They need about 4–5° of up-elevon to fly level at 12 m/s.</li>
-    <li>The variant with all three changes has about 12% less estimated drag than the base model.</li>
-    <li>More than half of that advantage depends on an assumption about the drag of the tail, which still has to be checked.</li>
-  </ul>
-
-  <h2>What's next</h2>
-  <ol>
-    <li>Weigh the motor, propeller and airframe, and repeat the analysis with the real mass.</li>
-    <li>Decide whether to build the up-elevon into the wing's shape.</li>
-    <li>Compare the variants again with computational fluid dynamics (CFD) in OpenFOAM.</li>
-    <li>Glide-test the finalists, then build the powered version.</li>
-  </ol>
-</section>
+<!-- WORK IN PROGRESS — multi-phase project; write-up to follow as each phase lands. -->

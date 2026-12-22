@@ -1,0 +1,240 @@
+---
+title: From a Paper Plan to a CAD Model: the Berkik 3 Flying Wing, Part 1
+description: Assembling the sheets of a foam flying wing plan at real size in FreeCAD, tracing its outline and ribs, building the solid, and checking every measurement against the plan.
+date: 2026-12-22
+discipline: manufacturing
+tech: freecad, autodesk-inventor
+cover: img/model-700.webp
+---
+<p>The Berkik 3 is a foam flying wing, about 1.3 m across, designed by <a href="https://paper-replika.com">Julius Perdana</a> in 2021. It has no fuselage and no tail. It is only a wing, with a motor at the back, a small vertical fin (the winglet) at each tip, and two elevons, the movable surfaces that do the work of the elevator and the ailerons.</p>
+
+<p>I came across this wing through Xwings, a PGP student group at the Universidad Nacional de Colombia that is building one. They chose the design because the videos on YouTube made it look easy to build. They were building the wing entirely by hand and none of it was modelled, so I started to model it, also because it seemed fun. A solid can be measured and modified before cutting any foam. The models and the measurements in this article are my own work, separate from the group's.</p>
+
+<p>What I had was the plan: a 23-page PDF made to be printed, glued together and cut out in foam. It has the outline of every part at real size, but no dimensions, no airfoil and no 3D model. This first part covers how I turned that PDF into a solid, first in FreeCAD and then in Autodesk Inventor, and how close the result is to the original.</p>
+
+<figure>
+  <img src="img/model.webp" srcset="img/model-700.webp 700w, img/model.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Grey 3D model of the complete flying wing seen from the front, with two winglets, two elevons and a rounded motor fairing at the back.">
+  <figcaption>The model at the end of this first part. The squares on the floor are 100 mm.</figcaption>
+</figure>
+
+<h2>What the plan contains</h2>
+<p>The first page has a photo of the aircraft and its specifications:</p>
+
+<div class="table-scroll">
+<table>
+  <tbody>
+    <tr><th scope="row">Wingspan</th><td>1300 mm</td></tr>
+    <tr><th scope="row">Wing area</th><td>36.54 dm²</td></tr>
+    <tr><th scope="row">Flying weight</th><td>700 g</td></tr>
+    <tr><th scope="row">Wing loading</th><td>19.2 g/dm²</td></tr>
+    <tr><th scope="row">Centre of gravity</th><td>26 cm behind the leading edge</td></tr>
+    <tr><th scope="row">Propeller</th><td>5 to 9 inches</td></tr>
+    <tr><th scope="row">Tested with</th><td>Turnigy 2826 motor of 2200 KV, 3S battery of 2200 mAh, 5×5×3 propeller and two 9 g servos</td></tr>
+    <tr><th scope="row">Material</th><td>5 mm foam (foamboard, Depron or polyfoam) and 3 mm plywood for the motor mount</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The other 22 pages have the parts. The wing is hollow: a bottom sheet and a top sheet of 5 mm foam, with ribs and spars of the same foam glued between them. In total there are 28 pieces of foam, four of plywood and three thin covers.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Pages</th><th scope="col">Parts</th><th scope="col">What they are</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2–3</td><td>W1, W3, W4</td><td>Bottom of the centre panel and its two spars</td></tr>
+    <tr><td>4–6</td><td>W2, W5, M1, M2, M3</td><td>Centre ribs, top of the centre panel with the hatch, and plywood motor mount</td></tr>
+    <tr><td>7–10</td><td>W6, W7, W8, W9</td><td>Bottom of the inner panel, its rib and its two spars</td></tr>
+    <tr><td>11–14</td><td>W11</td><td>Top of the inner panel</td></tr>
+    <tr><td>15–18</td><td>W12, W13, W14</td><td>Bottom of the outer panel, its rib and its spar</td></tr>
+    <tr><td>19–22</td><td>W15, W16, W17, W18, T1</td><td>Top of the outer panel, elevon, winglet, servo cover and a template for the angle of the elevons</td></tr>
+    <tr><td>23</td><td>M4</td><td>Motor cowl</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Twenty-two sheets in their place</h2>
+<p>I exported the pages as PNG images at 300 dpi and loaded them in FreeCAD as image planes. The file stores its own resolution, so each sheet came in at its real size: 2481 × 3508 pixels are 210.06 × 297.01 mm, almost 12 pixels for every millimetre. With the scans for my <a href="/articles/trunk-motorcycle-adapter/">motorcycle adapter</a> I had to calibrate each image against a known distance. Here the scale was already correct.</p>
+
+<p>Each sheet has a dashed frame with the words “JOIN HERE”, and neighbouring sheets share the lines of that frame. Two sheets are in place when their dashed lines coincide. The PDF is a vector file, so the frame can be measured exactly: 193.01 × 257.79 mm. My sheets ended up between 193.00 and 193.25 mm apart side by side, and between 258.05 and 258.10 mm one above the other. No joint is off by more than 0.31 mm.</p>
+
+<p>The sheets make seven groups, one for each set of parts. For the wing seen from above I needed three of them: the bottoms of the centre panel (W1), the inner panel (W6) and the outer panel (W12). They are drawn in different directions on the paper, so I turned the W6 group by 180° and the W12 group by 107.5°, until the edges that are glued together coincided.</p>
+
+<figure>
+  <img src="img/sheets.en.svg" width="1280" height="1199" alt="Ten overlapping A4 sheets in three groups, with page numbers and dashed joining frames, and the orange outline of half a wing drawn across them." loading="lazy">
+  <figcaption>The ten sheets of the wing, where they stand in the FreeCAD file, with the outline I traced over them. The numbers are the pages of the plan.</figcaption>
+</figure>
+
+<h2>Half a wing in six points</h2>
+<p>Seen from above, every edge of the wing is a straight line, so half of its outline needs only six points: the leading edge and the trailing edge at three distances from the centre. Those are the side of the centre panel, the kink where the wing changes its sweep, and the tip.</p>
+
+<figure>
+  <img src="img/outline.en.svg" width="1280" height="1131" alt="Dimensioned drawing of half the wing seen from above, with six orange points at 83, 284.65 and 663.9 mm from the centre." loading="lazy">
+  <figcaption>The six points in the FreeCAD sketch, in millimetres. The vertical distances start at the nose.</figcaption>
+</figure>
+
+<p>The chord, the length of the wing from front to back, goes from 402 mm at the centre to 213.5 mm at the kink and 120.5 mm at the tip. The inner panel is swept back 49.9° and the outer one 29.2°.</p>
+
+<p>The size doesn't match the first page exactly. The specifications say 1300 mm, but the parts as they are drawn add up to 1325 mm between tips, without counting the winglets. I kept the size of the drawings.</p>
+
+<h2>The rib is inside the wing</h2>
+<p>For the thickness, the plan has the ribs: W2 at the centre panel, and W7 and W13 at the kink. But a rib is not the outside of the wing. It goes between the two sheets of foam, so the surface that touches the air is 5 mm further out on each side.</p>
+
+<p>For that reason each section in FreeCAD has two lines. I stood the sheets with the ribs upright, W2 on the centre line and W7 at the kink, and traced each rib with construction lines. Then I drew each line again 5 mm further out and joined them with arcs of 5 mm radius, centred on the corners of the rib. That outer line is the surface of the foam.</p>
+
+<figure>
+  <img src="img/sections.en.svg" width="1280" height="919" alt="Three wing sections at the same scale, 402, 213.5 and 120.5 mm long, each with the grey rib inside and an orange band of foam around it." loading="lazy">
+  <figcaption>The three sections of the FreeCAD model at the same scale, in millimetres. Rib outlines by Julius Perdana.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Section</th><th scope="col">From the centre</th><th scope="col">Chord</th><th scope="col">Thickness, % of chord</th><th scope="col">Lines and arcs</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Centre</th><td>0 and 83 mm</td><td>402 mm</td><td>46.6 mm, 11.6 %</td><td>21 + 15</td></tr>
+    <tr><th scope="row">Kink</th><td>284.65 mm</td><td>213.5 mm</td><td>24.7 mm, 11.6 %</td><td>15 + 13</td></tr>
+    <tr><th scope="row">Tip</th><td>663.9 mm</td><td>120.5 mm</td><td>15.4 mm, 12.8 %</td><td>12 + 12</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Three things needed more than tracing:</p>
+<ul>
+  <li><strong>The trailing edge.</strong> The ribs end before the wing does: W2 is 373.6 mm long in a chord of 401.4 mm, and W7 is 176.8 mm long in one of 213.1 mm. Behind them there are only the two sheets of foam, one on top of the other. I continued the lines of the rib to a point 5 mm before the edge and closed the section with the same 5 mm radius, so the trailing edge is 10 mm thick.</li>
+  <li><strong>The angle of the kink rib.</strong> On the plan, the nose of W7 is 2.9 mm higher than its tail. I turned that sheet 0.95° until both were at the same height, as they are in W2. That way the section at the kink isn't twisted with respect to the centre.</li>
+  <li><strong>The tip, which has no rib.</strong> W13 is printed next to the outer panel, but it is the same piece as W7: their 16 sides are equal to within 0.002 mm. At 176.8 mm it is also longer than the tip, which measures 120.3 mm. It is the rib on the other side of the same joint, and the tip itself is closed by the winglet. To have a section there, I scaled the sheet with the rib to 61.7 % and drew the outer line at 3.5 mm instead of 5, which gives the 120.5 mm of the tip.</li>
+</ul>
+
+<h2>Three lofts and a mirror</h2>
+<p>With the outline and the sections in place I could build the solid. The wing is made of lofts. A loft joins two sections with a surface that changes gradually from one to the other.</p>
+
+<figure>
+  <img src="img/ribs.webp" srcset="img/ribs-700.webp 700w, img/ribs.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="The outline of half a wing lying flat, with four orange sections standing on it: two at the centre panel, one at the kink and one at the tip." loading="lazy">
+  <figcaption>The outline and the sections before the lofts. The centre section is used twice, at 0 and at 83 mm.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Centre panel.</strong> From the centre line to 83 mm, with the same section at both ends.</li>
+  <li><strong>Inner panel.</strong> From 83 mm to the kink.</li>
+  <li><strong>Outer panel.</strong> From the kink to the tip.</li>
+  <li><strong>Winglet.</strong> The outline of W17, traced over its sheet standing at the tip, and extruded 5 mm, the thickness of the foam.</li>
+  <li><strong>Mirror.</strong> The other half of the wing.</li>
+</ol>
+
+<figure>
+  <img src="img/lofts.webp" srcset="img/lofts-700.webp 700w, img/lofts.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="Half of the wing separated into four pieces: centre panel, inner panel, outer panel and an orange winglet." loading="lazy">
+  <figcaption>The pieces of half a wing, separated to show the sections: centre panel, inner panel, outer panel and winglet.</figcaption>
+</figure>
+
+<p>Each line and each arc of a section becomes a strip on the surface. The sections don't have the same number of pieces (36 at the centre, 28 at the kink and 24 at the tip), so the loft cuts them into narrower strips until both ends match. The model has 38 faces after the first loft, 95 after the second and 175 after the third. With the winglets and the mirror it reaches 380.</p>
+
+<figure>
+  <img src="img/freecad.webp" srcset="img/freecad-700.webp 700w, img/freecad.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="The complete FreeCAD model: a wing covered by many narrow strips that run from the centre to the tips, without elevons or motor fairing." loading="lazy">
+  <figcaption>The complete FreeCAD model, with its 380 faces.</figcaption>
+</figure>
+
+<p>The result is a closed, valid solid of 7.44 litres and 1338 mm of width with the winglets, which I exported as a STEP file.</p>
+
+<h2>From FreeCAD to Inventor</h2>
+<p>I continued the project in Autodesk Inventor because of the rounded edges. In FreeCAD the fillets failed often: any small discontinuity or extra line segment in the sketch made the work much harder, and this wing is full of short segments. Inventor handled them well. It also let me pick several areas of one sketch for a single extrusion, which I couldn't get to work in FreeCAD.</p>
+
+<p>Instead of importing the STEP file I traced the plan again, this time over a single image with the ten sheets already assembled. That image comes from a FreeCAD macro that reads the position and the rotation of each sheet in a group and paints them all in one PNG:</p>
+<ul>
+  <li>For each sheet it calculates where three of its corners are in the model. Those three points give the position and the rotation of the sheet in the final image.</li>
+  <li>It uses the original pixels of the pages, not a screenshot, so it keeps the 300 dpi. Half a wing is an image of 10,333 × 9,669 pixels, which are 874.9 × 818.6 mm.</li>
+  <li>Where two sheets overlap it keeps the darker pixel, so the white margin of one sheet doesn't cover the lines of the other.</li>
+  <li>It adds a white border of 5 mm and writes the resolution in the file, so the assembled plan can also be printed at real size.</li>
+  <li>The first version only worked with the wing seen from above. The second one takes any group in any plane, such as the sheets with the ribs, which are standing upright.</li>
+</ul>
+
+<p>The outline has the same six points, measured again: 83, 284 and 663 mm from the centre, with chords of 401.25, 213 and 120.5 mm. The sections are where the two models differ. In this first Inventor model they follow the line of the rib itself, enlarged until it fills the chord: about 7 % at the centre and 20 % at the kink. It doesn't have the foam around it, so the wing is thinner and its trailing edge ends in a sharp line instead of a 10 mm round edge.</p>
+
+<figure>
+  <img src="img/compare.en.svg" width="1280" height="434" alt="Centre and kink sections of both models overlaid: the Inventor sections, in orange, fit inside the thicker FreeCAD ones." loading="lazy">
+  <figcaption>The same two sections in both programs, at the same scale.</figcaption>
+</figure>
+
+<p>The winglet changed too. In FreeCAD its base is as long as the tip, 120.5 mm, so both end at the same point. In Inventor it keeps the size of the plan, 136 mm, and passes the trailing edge of the wing by 15 mm.</p>
+
+<figure>
+  <img src="img/winglet.en.svg" width="1280" height="791" alt="Side view of the winglet in both models, with sides of 162.7, 60, 136 and 10.5 mm in Inventor and a shorter base of 120.5 mm in FreeCAD." loading="lazy">
+  <figcaption>The winglet in both models, in millimetres.</figcaption>
+</figure>
+
+<p>The Inventor model also has two parts that the FreeCAD one doesn't: the motor fairing and the elevons. This is how each part is made:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Part</th><th scope="col">How it is made</th><th scope="col">Dimensions</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Outline</th><td>Sketch over the image of the ten sheets</td><td>83, 284 and 663 mm from the centre</td></tr>
+    <tr><th scope="row">Sections</th><td>Three planes, each with the image of its rib</td><td>Chords of 401.25, 213 and 120.5 mm</td></tr>
+    <tr><th scope="row">Wing</th><td>Extrusion for the centre panel and two lofts</td><td>1326 mm between tips</td></tr>
+    <tr><th scope="row">Winglet</th><td>5 mm extrusion, with the outer edges rounded to a 2.5 mm radius</td><td>Sides of 162.7, 60, 136 and 10.5 mm</td></tr>
+    <tr><th scope="row">Elevon</th><td>5 mm plate behind the outer panel, with the rear edge bevelled at 45°</td><td>81.6 mm at the inner end and 40.7 mm at the tip</td></tr>
+    <tr><th scope="row">Motor fairing</th><td>Loft from the tail towards the nose, with the cowl of page 23 as reference</td><td>175 mm long, 147 × 56 mm at the tail</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure>
+  <img src="img/rear.webp" srcset="img/rear-700.webp 700w, img/rear.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="The complete Inventor model seen from behind, in grey, with the motor fairing and both elevons in orange." loading="lazy">
+  <figcaption>The Inventor model from behind. In orange, the two parts that the FreeCAD model doesn't have.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/three-view.en.svg" width="1280" height="1099" alt="Top, rear and side views of the Inventor model, 1336 mm wide, 649 mm long and 100 mm tall." loading="lazy">
+  <figcaption>Three views of the Inventor model, in millimetres.</figcaption>
+</figure>
+
+<h2>How close it is to the plan</h2>
+<p>The PDF can also be used to check the result, because its original lines can be measured without tracing anything. These are the three versions side by side, in millimetres:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Measurement</th><th scope="col">Plan</th><th scope="col">FreeCAD</th><th scope="col">Inventor</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Centre panel, half width</th><td>82.96</td><td>83.00</td><td>83.00</td></tr>
+    <tr><th scope="row">Centre chord</th><td>401.36</td><td>402.00</td><td>401.25</td></tr>
+    <tr><th scope="row">Kink, from the centre</th><td>283.97</td><td>284.65</td><td>284.00</td></tr>
+    <tr><th scope="row">Kink, leading edge behind the nose</th><td>239.10</td><td>239.30</td><td>239.13</td></tr>
+    <tr><th scope="row">Kink chord</th><td>213.12</td><td>213.50</td><td>213.00</td></tr>
+    <tr><th scope="row">Tip, from the centre</th><td>662.49</td><td>663.90</td><td>663.00</td></tr>
+    <tr><th scope="row">Tip, leading edge behind the nose</th><td>451.86</td><td>451.62</td><td>451.13</td></tr>
+    <tr><th scope="row">Tip chord</th><td>120.30</td><td>120.50</td><td>120.50</td></tr>
+    <tr><th scope="row">Winglet, base</th><td>135.6</td><td>120.5</td><td>136.0</td></tr>
+    <tr><th scope="row">Winglet, height</th><td>94.9</td><td>95.5</td><td>95.2</td></tr>
+    <tr><th scope="row">Elevon, inner end</th><td>81.3</td><td>–</td><td>81.6</td></tr>
+    <tr><th scope="row">Elevon, outer end</th><td>40.6</td><td>–</td><td>40.7</td></tr>
+    <tr><th scope="row">Thickness at the centre</th><td>46.2</td><td>46.6</td><td>39.0</td></tr>
+    <tr><th scope="row">Thickness at the kink</th><td>23.6</td><td>24.7</td><td>17.3</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>For the thickness, the plan's column is the height of the rib plus the two sheets of foam. In the outline, the largest error is 1.4 mm in FreeCAD, at the tip, and 0.7 mm in Inventor, over a half wing of 66 cm.</p>
+
+<p>The area needs an explanation. The bottom panels of the plan add up to 31.6 dm², and the first page says 36.54 dm². Most of the difference is the elevons: with both of them, at 2.1 dm² each, the parts reach 35.8 dm². Without elevons, my outline measures 31.75 dm² in FreeCAD and 31.65 dm² in Inventor.</p>
+
+<h2>What the model leaves out</h2>
+<ul>
+  <li><strong>The inside.</strong> It is a solid block, without ribs, spars, hatch, servos or motor mount. It is good for shape, area and volume, but not for weight.</li>
+  <li><strong>The foam around the ribs.</strong> The Inventor model is 6 to 7 mm thinner than the aircraft you would build from the plan.</li>
+  <li><strong>The angle of the elevons.</strong> The plan has a 166° template to set them, so at rest they point 14° up. That angle, called reflex, is part of what keeps a wing without a tail balanced. In the model they are flat.</li>
+</ul>
+
+<p>This solid is the base for the versions I drew next, which change the trailing edge, the motor fairing and the winglets. They are the subject of the second part.</p>
+
+<h3>Files and tools</h3>
+<ul>
+  <li>The plan of the Berkik 3, by Julius Perdana (<a href="https://paper-replika.com">paper-replika.com</a>)</li>
+  <li>FreeCAD 1.1 and Autodesk Inventor 2026</li>
+  <li>The Inventor model, with its STEP and STL files, is on GitHub as <code>contourn</code>: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

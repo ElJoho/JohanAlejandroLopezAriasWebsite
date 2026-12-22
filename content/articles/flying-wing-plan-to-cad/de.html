@@ -1,0 +1,236 @@
+---
+title: Vom Papierplan zum CAD-Modell: der Nurflügler Berkik 3, Teil 1
+description: Die Blätter des Bauplans für einen Nurflügler aus Schaumstoff in FreeCAD in Originalgröße zusammensetzen, Umriss und Rippen nachzeichnen, den Volumenkörper aufbauen und jedes Maß mit dem Plan vergleichen.
+---
+<p>Der Berkik 3 ist ein Nurflügler aus Schaumstoff mit rund 1,3 m Spannweite, den <a href="https://paper-replika.com">Julius Perdana</a> 2021 entworfen hat. Er hat weder Rumpf noch Leitwerk. Er besteht nur aus einem Flügel mit einem Motor am Heck, einer kleinen senkrechten Flosse (dem Winglet) an jeder Spitze und zwei Elevons, den beweglichen Klappen, die Höhen- und Querruder zugleich ersetzen.</p>
+
+<p>Kennengelernt habe ich diesen Flügel durch Xwings, eine studentische PGP-Gruppe der Universidad Nacional de Colombia, die gerade einen baut. Die Gruppe hat den Entwurf gewählt, weil er nach den Videos auf YouTube einfach zu bauen schien. Sie baute den Flügel komplett von Hand, und nichts davon war modelliert. Also habe ich angefangen, ihn zu modellieren, auch weil es mir Spaß machte. Einen Volumenkörper kann man vermessen und ändern, bevor man Schaumstoff zuschneidet. Die Modelle und Messungen in diesem Artikel sind meine eigene Arbeit, unabhängig von der Arbeit der Gruppe.</p>
+
+<p>Was ich hatte, war der Plan: ein PDF mit 23 Seiten zum Ausdrucken, Zusammenkleben und Ausschneiden in Schaumstoff. Es enthält den Umriss jedes Teils in Originalgröße, aber keine Maße, kein Flügelprofil und kein 3D-Modell. In diesem ersten Teil beschreibe ich, wie ich aus diesem PDF einen Volumenkörper gemacht habe, zuerst in FreeCAD und dann in Autodesk Inventor, und wie nah das Ergebnis am Original liegt.</p>
+
+<figure>
+  <img src="img/model.webp" srcset="img/model-700.webp 700w, img/model.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Graues 3D-Modell des vollständigen Nurflüglers von vorn, mit zwei Winglets, zwei Elevons und einer runden Motorverkleidung am Heck.">
+  <figcaption>Das Modell am Ende dieses ersten Teils. Die Quadrate auf dem Boden messen 100 mm.</figcaption>
+</figure>
+
+<h2>Was der Plan enthält</h2>
+<p>Auf der ersten Seite stehen ein Foto des Flugzeugs und seine technischen Daten:</p>
+
+<div class="table-scroll">
+<table>
+  <tbody>
+    <tr><th scope="row">Spannweite</th><td>1300 mm</td></tr>
+    <tr><th scope="row">Flügelfläche</th><td>36,54 dm²</td></tr>
+    <tr><th scope="row">Fluggewicht</th><td>700 g</td></tr>
+    <tr><th scope="row">Flächenbelastung</th><td>19,2 g/dm²</td></tr>
+    <tr><th scope="row">Schwerpunkt</th><td>26 cm hinter der Vorderkante</td></tr>
+    <tr><th scope="row">Propeller</th><td>5 bis 9 Zoll</td></tr>
+    <tr><th scope="row">Getestet mit</th><td>Motor Turnigy 2826 mit 2200 KV, 3S-Akku mit 2200 mAh, Propeller 5×5×3 und zwei 9-g-Servos</td></tr>
+    <tr><th scope="row">Material</th><td>5 mm Schaumstoff (Foamboard, Depron oder Polyfoam) und 3 mm Sperrholz für den Motorträger</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Die übrigen 22 Seiten enthalten die Teile. Der Flügel ist hohl: eine untere und eine obere Platte aus 5 mm Schaumstoff, dazwischen eingeklebt Rippen und Holme aus demselben Material. Insgesamt sind es 28 Teile aus Schaumstoff, vier aus Sperrholz und drei dünne Abdeckungen.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Seiten</th><th scope="col">Teile</th><th scope="col">Was sie sind</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2–3</td><td>W1, W3, W4</td><td>Unterseite des Mittelstücks und seine zwei Holme</td></tr>
+    <tr><td>4–6</td><td>W2, W5, M1, M2, M3</td><td>Mittelrippen, Oberseite des Mittelstücks mit der Klappe und Motorträger aus Sperrholz</td></tr>
+    <tr><td>7–10</td><td>W6, W7, W8, W9</td><td>Unterseite des Innenflügels, seine Rippe und seine zwei Holme</td></tr>
+    <tr><td>11–14</td><td>W11</td><td>Oberseite des Innenflügels</td></tr>
+    <tr><td>15–18</td><td>W12, W13, W14</td><td>Unterseite des Außenflügels, seine Rippe und sein Holm</td></tr>
+    <tr><td>19–22</td><td>W15, W16, W17, W18, T1</td><td>Oberseite des Außenflügels, Elevon, Winglet, Servoabdeckung und eine Schablone für den Winkel der Elevons</td></tr>
+    <tr><td>23</td><td>M4</td><td>Motorverkleidung</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Zweiundzwanzig Blätter an ihrem Platz</h2>
+<p>Ich habe die Seiten als PNG-Bilder mit 300 dpi exportiert und in FreeCAD als Bildebenen geladen. Die Datei speichert ihre eigene Auflösung, deshalb kam jedes Blatt in Originalgröße an: 2481 × 3508 Pixel sind 210,06 × 297,01 mm, also fast 12 Pixel pro Millimeter. Bei den Scans für meinen <a href="/de/articles/trunk-motorcycle-adapter/">Motorrad-Adapter</a> musste ich jedes Bild an einer bekannten Strecke kalibrieren. Hier stimmte der Maßstab schon.</p>
+
+<p>Jedes Blatt hat einen gestrichelten Rahmen mit den Worten „JOIN HERE“ („hier verbinden“), und benachbarte Blätter teilen sich die Linien dieses Rahmens. Zwei Blätter liegen richtig, wenn sich ihre gestrichelten Linien decken. Weil das PDF eine Vektordatei ist, lässt sich der Rahmen exakt messen: 193,01 × 257,79 mm. Meine Blätter liegen nebeneinander zwischen 193,00 und 193,25 mm auseinander und übereinander zwischen 258,05 und 258,10 mm. Keine Verbindung weicht um mehr als 0,31 mm ab.</p>
+
+<p>Die Blätter bilden sieben Gruppen, eine für jeden Satz von Teilen. Für den Flügel in der Draufsicht brauchte ich drei davon: die Unterseiten des Mittelstücks (W1), des Innenflügels (W6) und des Außenflügels (W12). Auf dem Papier sind sie in verschiedenen Richtungen gezeichnet. Deshalb habe ich die Gruppe von W6 um 180° und die von W12 um 107,5° gedreht, bis die Kanten, die verklebt werden, aufeinanderlagen.</p>
+
+<figure>
+  <img src="img/sheets.de.svg" width="1280" height="1199" alt="Zehn überlappende A4-Blätter in drei Gruppen mit Seitenzahlen und gestrichelten Rahmen, darüber der orangefarbene Umriss des halben Flügels." loading="lazy">
+  <figcaption>Die zehn Blätter des Flügels, wie sie in der FreeCAD-Datei liegen, mit dem Umriss, den ich darauf nachgezeichnet habe. Die Zahlen sind die Seiten des Plans.</figcaption>
+</figure>
+
+<h2>Ein halber Flügel in sechs Punkten</h2>
+<p>Von oben gesehen sind alle Kanten des Flügels gerade. Für die Hälfte des Umrisses reichen deshalb sechs Punkte: Vorder- und Hinterkante in drei Abständen von der Mitte. Das sind der Rand des Mittelstücks, der Knick, an dem sich die Pfeilung ändert, und die Spitze.</p>
+
+<figure>
+  <img src="img/outline.de.svg" width="1280" height="1131" alt="Bemaßte Zeichnung des halben Flügels von oben mit sechs orangefarbenen Punkten bei 83, 284,65 und 663,9 mm von der Mitte." loading="lazy">
+  <figcaption>Die sechs Punkte in der FreeCAD-Skizze, in Millimetern. Die senkrechten Abstände beginnen an der Nase.</figcaption>
+</figure>
+
+<p>Die Flügeltiefe, also die Länge des Flügels von vorn nach hinten, geht von 402 mm in der Mitte auf 213,5 mm am Knick und 120,5 mm an der Spitze zurück. Der Innenflügel hat eine Pfeilung von 49,9°, der Außenflügel von 29,2°.</p>
+
+<p>Die Größe stimmt nicht genau mit der ersten Seite überein. In den technischen Daten stehen 1300 mm, die gezeichneten Teile ergeben aber 1325 mm von Spitze zu Spitze, ohne die Winglets. Ich habe die Größe der Zeichnungen beibehalten.</p>
+
+<h2>Die Rippe liegt im Inneren</h2>
+<p>Für die Dicke enthält der Plan die Rippen: W2 am Mittelstück sowie W7 und W13 am Knick. Eine Rippe ist aber nicht die Außenseite des Flügels. Sie sitzt zwischen den beiden Schaumstoffplatten, und die Fläche, die mit der Luft in Berührung kommt, liegt auf jeder Seite 5 mm weiter außen.</p>
+
+<p>Deshalb hat jeder Querschnitt in FreeCAD zwei Linien. Ich habe die Blätter mit den Rippen aufrecht gestellt, W2 auf der Mittellinie und W7 am Knick, und jede Rippe mit Konstruktionslinien nachgezeichnet. Dann habe ich jede Linie 5 mm weiter außen noch einmal gezeichnet und die Linien mit Bögen von 5 mm Radius verbunden, deren Mittelpunkte auf den Ecken der Rippe liegen. Diese äußere Linie ist die Oberfläche des Schaumstoffs.</p>
+
+<figure>
+  <img src="img/sections.de.svg" width="1280" height="919" alt="Drei Flügelquerschnitte im selben Maßstab, 402, 213,5 und 120,5 mm lang, jeweils mit der grauen Rippe innen und einem orangefarbenen Streifen Schaumstoff ringsum." loading="lazy">
+  <figcaption>Die drei Querschnitte des FreeCAD-Modells im selben Maßstab, in Millimetern. Umrisse der Rippen: Julius Perdana.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Schnitt</th><th scope="col">Von der Mitte</th><th scope="col">Tiefe</th><th scope="col">Dicke, % der Tiefe</th><th scope="col">Linien und Bögen</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Mitte</th><td>0 und 83 mm</td><td>402 mm</td><td>46,6 mm, 11,6 %</td><td>21 + 15</td></tr>
+    <tr><th scope="row">Knick</th><td>284,65 mm</td><td>213,5 mm</td><td>24,7 mm, 11,6 %</td><td>15 + 13</td></tr>
+    <tr><th scope="row">Spitze</th><td>663,9 mm</td><td>120,5 mm</td><td>15,4 mm, 12,8 %</td><td>12 + 12</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>An drei Stellen reichte das Nachzeichnen nicht:</p>
+<ul>
+  <li><strong>Die Hinterkante.</strong> Die Rippen enden vor dem Flügel: W2 ist 373,6 mm lang bei einer Flügeltiefe von 401,4 mm, W7 ist 176,8 mm lang bei 213,1 mm. Dahinter liegen nur noch die beiden Schaumstoffplatten aufeinander. Ich habe die Linien der Rippe bis zu einem Punkt 5 mm vor der Kante verlängert und den Querschnitt mit demselben Radius von 5 mm geschlossen. Die Hinterkante ist dadurch 10 mm dick.</li>
+  <li><strong>Der Winkel der Rippe am Knick.</strong> Im Plan liegt die Nase von W7 2,9 mm höher als ihr hinteres Ende. Ich habe das Blatt um 0,95° gedreht, bis beide auf derselben Höhe lagen, wie bei W2. So ist der Querschnitt am Knick gegenüber der Mitte nicht verdreht.</li>
+  <li><strong>Die Spitze, die keine Rippe hat.</strong> W13 ist neben dem Außenflügel abgedruckt, ist aber dasselbe Teil wie W7: Ihre 16 Seiten stimmen auf 0,002 mm überein. Mit 176,8 mm ist sie außerdem länger als die Spitze, die 120,3 mm misst. Sie ist die Rippe auf der anderen Seite derselben Verbindung, und die Spitze selbst wird vom Winglet abgeschlossen. Um dort einen Querschnitt zu haben, habe ich das Blatt mit der Rippe auf 61,7 % skaliert und die äußere Linie mit 3,5 mm statt 5 gezeichnet. Das ergibt die 120,5 mm der Spitze.</li>
+</ul>
+
+<h2>Drei Lofts und eine Spiegelung</h2>
+<p>Mit dem Umriss und den Querschnitten an ihrem Platz konnte ich den Volumenkörper aufbauen. Der Flügel besteht aus Lofts. Ein Loft verbindet zwei Querschnitte mit einer Fläche, die allmählich vom einen in den anderen übergeht.</p>
+
+<figure>
+  <img src="img/ribs.webp" srcset="img/ribs-700.webp 700w, img/ribs.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="Der flach liegende Umriss des halben Flügels, auf dem vier orangefarbene Querschnitte stehen: zwei am Mittelstück, einer am Knick und einer an der Spitze." loading="lazy">
+  <figcaption>Der Umriss und die Querschnitte vor den Lofts. Der mittlere Querschnitt wird zweimal verwendet, bei 0 und bei 83 mm.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Mittelstück.</strong> Von der Mittellinie bis 83 mm, mit demselben Querschnitt an beiden Enden.</li>
+  <li><strong>Innenflügel.</strong> Von 83 mm bis zum Knick.</li>
+  <li><strong>Außenflügel.</strong> Vom Knick bis zur Spitze.</li>
+  <li><strong>Winglet.</strong> Der Umriss von W17, auf seinem an der Spitze aufgestellten Blatt nachgezeichnet und um 5 mm extrudiert, die Dicke des Schaumstoffs.</li>
+  <li><strong>Spiegelung.</strong> Die andere Hälfte des Flügels.</li>
+</ol>
+
+<figure>
+  <img src="img/lofts.webp" srcset="img/lofts-700.webp 700w, img/lofts.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="Der halbe Flügel in vier Teile zerlegt: Mittelstück, Innenflügel, Außenflügel und ein orangefarbenes Winglet." loading="lazy">
+  <figcaption>Die Teile des halben Flügels, auseinandergezogen, damit man die Querschnitte sieht: Mittelstück, Innenflügel, Außenflügel und Winglet.</figcaption>
+</figure>
+
+<p>Jede Linie und jeder Bogen eines Querschnitts wird zu einem Streifen auf der Oberfläche. Die Querschnitte haben nicht gleich viele Abschnitte (36 in der Mitte, 28 am Knick und 24 an der Spitze), deshalb teilt der Loft sie in schmalere Streifen, bis beide Enden zusammenpassen. Das Modell hat nach dem ersten Loft 38 Flächen, nach dem zweiten 95 und nach dem dritten 175. Mit den Winglets und der Spiegelung sind es 380.</p>
+
+<figure>
+  <img src="img/freecad.webp" srcset="img/freecad-700.webp 700w, img/freecad.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Das vollständige FreeCAD-Modell: ein Flügel aus vielen schmalen Streifen, die von der Mitte zu den Spitzen laufen, ohne Elevons und Motorverkleidung." loading="lazy">
+  <figcaption>Das vollständige FreeCAD-Modell mit seinen 380 Flächen.</figcaption>
+</figure>
+
+<p>Das Ergebnis ist ein geschlossener, gültiger Volumenkörper mit 7,44 Litern und 1338 mm Breite einschließlich der Winglets, den ich als STEP-Datei exportiert habe.</p>
+
+<h2>Von FreeCAD zu Inventor</h2>
+<p>Wegen der Verrundungen habe ich das Projekt in Autodesk Inventor fortgesetzt. In FreeCAD schlugen sie oft fehl: Jede kleine Unstetigkeit und jedes überzählige Liniensegment in der Skizze machte die Arbeit viel schwieriger, und dieser Flügel steckt voller kurzer Segmente. Inventor kam gut damit zurecht. Außerdem konnte ich dort mehrere Bereiche einer Skizze für eine einzige Extrusion auswählen, was ich in FreeCAD nicht zum Laufen gebracht habe.</p>
+
+<p>Statt die STEP-Datei zu importieren, habe ich den Plan noch einmal nachgezeichnet, diesmal auf einem einzigen Bild mit den zehn schon zusammengesetzten Blättern. Dieses Bild stammt aus einem FreeCAD-Makro, das Lage und Drehung jedes Blattes einer Gruppe liest und alle in ein PNG zeichnet:</p>
+<ul>
+  <li>Für jedes Blatt berechnet es, wo drei seiner Ecken im Modell liegen. Aus diesen drei Punkten ergeben sich Lage und Drehung des Blattes im fertigen Bild.</li>
+  <li>Es verwendet die Originalpixel der Seiten und keinen Screenshot, deshalb bleiben die 300 dpi erhalten. Der halbe Flügel ist ein Bild mit 10.333 × 9.669 Pixeln, das sind 874,9 × 818,6 mm.</li>
+  <li>Wo sich zwei Blätter überlappen, behält es den dunkleren Pixel. So verdeckt der weiße Rand des einen Blattes nicht die Linien des anderen.</li>
+  <li>Es fügt einen weißen Rand von 5 mm hinzu und schreibt die Auflösung in die Datei. Der zusammengesetzte Plan lässt sich also auch in Originalgröße drucken.</li>
+  <li>Die erste Version funktionierte nur mit dem Flügel in der Draufsicht. Die zweite nimmt jede Gruppe in jeder Ebene, zum Beispiel die Blätter mit den Rippen, die aufrecht stehen.</li>
+</ul>
+
+<p>Der Umriss hat dieselben sechs Punkte, neu gemessen: 83, 284 und 663 mm von der Mitte, mit Flügeltiefen von 401,25, 213 und 120,5 mm. Der Unterschied zwischen den beiden Modellen liegt in den Querschnitten. In diesem ersten Inventor-Modell folgen sie der Linie der Rippe selbst, vergrößert, bis sie die Flügeltiefe ausfüllt: um etwa 7 % in der Mitte und 20 % am Knick. Der Schaumstoff ringsum fehlt, deshalb ist der Flügel dünner, und seine Hinterkante läuft in eine scharfe Linie aus statt in eine runde Kante von 10 mm.</p>
+
+<figure>
+  <img src="img/compare.de.svg" width="1280" height="434" alt="Querschnitte beider Modelle in der Mitte und am Knick übereinandergelegt: Die orangefarbenen aus Inventor passen in die dickeren aus FreeCAD." loading="lazy">
+  <figcaption>Dieselben zwei Querschnitte in beiden Programmen, im selben Maßstab.</figcaption>
+</figure>
+
+<p>Auch das Winglet hat sich geändert. In FreeCAD ist seine Unterkante so lang wie die Spitze, 120,5 mm, beide enden also am selben Punkt. In Inventor behält es die Größe aus dem Plan, 136 mm, und steht 15 mm über die Hinterkante des Flügels hinaus.</p>
+
+<figure>
+  <img src="img/winglet.de.svg" width="1280" height="791" alt="Seitenansicht des Winglets in beiden Modellen, mit Seiten von 162,7, 60, 136 und 10,5 mm in Inventor und einer kürzeren Unterkante von 120,5 mm in FreeCAD." loading="lazy">
+  <figcaption>Das Winglet in beiden Modellen, in Millimetern.</figcaption>
+</figure>
+
+<p>Das Inventor-Modell hat außerdem zwei Teile, die im FreeCAD-Modell fehlen: die Motorverkleidung und die Elevons. So ist jedes Teil aufgebaut:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Teil</th><th scope="col">Aufbau</th><th scope="col">Maße</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Umriss</th><td>Skizze auf dem Bild der zehn Blätter</td><td>83, 284 und 663 mm von der Mitte</td></tr>
+    <tr><th scope="row">Schnitte</th><td>Drei Ebenen, jede mit dem Bild ihrer Rippe</td><td>Tiefen von 401,25, 213 und 120,5 mm</td></tr>
+    <tr><th scope="row">Flügel</th><td>Extrusion für das Mittelstück und zwei Lofts</td><td>1326 mm von Spitze zu Spitze</td></tr>
+    <tr><th scope="row">Winglet</th><td>Extrusion von 5 mm, Außenkanten mit 2,5 mm Radius verrundet</td><td>Seiten von 162,7, 60, 136 und 10,5 mm</td></tr>
+    <tr><th scope="row">Elevon</th><td>5-mm-Platte hinter dem Außenflügel, hintere Kante mit 45° angefast</td><td>81,6 mm am inneren Ende und 40,7 mm an der Spitze</td></tr>
+    <tr><th scope="row">Motor&shy;verkleidung</th><td>Loft vom Heck in Richtung Nase, mit dem Teil von Seite 23 als Vorlage</td><td>175 mm lang, 147 × 56 mm am Heck</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure>
+  <img src="img/rear.webp" srcset="img/rear-700.webp 700w, img/rear.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Das vollständige Inventor-Modell von hinten in Grau, Motorverkleidung und beide Elevons in Orange." loading="lazy">
+  <figcaption>Das Inventor-Modell von hinten. In Orange die beiden Teile, die im FreeCAD-Modell fehlen.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/three-view.de.svg" width="1280" height="1099" alt="Ansichten des Inventor-Modells von oben, von hinten und von der Seite, 1336 mm breit, 649 mm lang und 100 mm hoch." loading="lazy">
+  <figcaption>Drei Ansichten des Inventor-Modells, in Millimetern.</figcaption>
+</figure>
+
+<h2>Wie nah es am Plan liegt</h2>
+<p>Mit dem PDF lässt sich auch das Ergebnis prüfen, denn seine ursprünglichen Linien kann man messen, ohne etwas nachzuzeichnen. Hier sind die drei Versionen nebeneinander, in Millimetern:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Maß</th><th scope="col">Plan</th><th scope="col">FreeCAD</th><th scope="col">Inventor</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Mittelstück, halbe Breite</th><td>82,96</td><td>83,00</td><td>83,00</td></tr>
+    <tr><th scope="row">Flügeltiefe in der Mitte</th><td>401,36</td><td>402,00</td><td>401,25</td></tr>
+    <tr><th scope="row">Knick, von der Mitte</th><td>283,97</td><td>284,65</td><td>284,00</td></tr>
+    <tr><th scope="row">Knick, Vorderkante hinter der Nase</th><td>239,10</td><td>239,30</td><td>239,13</td></tr>
+    <tr><th scope="row">Flügeltiefe am Knick</th><td>213,12</td><td>213,50</td><td>213,00</td></tr>
+    <tr><th scope="row">Spitze, von der Mitte</th><td>662,49</td><td>663,90</td><td>663,00</td></tr>
+    <tr><th scope="row">Spitze, Vorderkante hinter der Nase</th><td>451,86</td><td>451,62</td><td>451,13</td></tr>
+    <tr><th scope="row">Flügeltiefe an der Spitze</th><td>120,30</td><td>120,50</td><td>120,50</td></tr>
+    <tr><th scope="row">Winglet, Unterkante</th><td>135,6</td><td>120,5</td><td>136,0</td></tr>
+    <tr><th scope="row">Winglet, Höhe</th><td>94,9</td><td>95,5</td><td>95,2</td></tr>
+    <tr><th scope="row">Elevon, inneres Ende</th><td>81,3</td><td>–</td><td>81,6</td></tr>
+    <tr><th scope="row">Elevon, äußeres Ende</th><td>40,6</td><td>–</td><td>40,7</td></tr>
+    <tr><th scope="row">Dicke in der Mitte</th><td>46,2</td><td>46,6</td><td>39,0</td></tr>
+    <tr><th scope="row">Dicke am Knick</th><td>23,6</td><td>24,7</td><td>17,3</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Bei der Dicke steht in der Spalte des Plans die Höhe der Rippe plus die beiden Schaumstoffplatten. Beim Umriss beträgt die größte Abweichung 1,4 mm in FreeCAD, an der Spitze, und 0,7 mm in Inventor, bei einem halben Flügel von 66 cm.</p>
+
+<p>Die Fläche braucht eine Erklärung. Die unteren Platten des Plans ergeben zusammen 31,6 dm², auf der ersten Seite stehen 36,54 dm². Den größten Teil des Unterschieds machen die Elevons aus: Mit beiden, je 2,1 dm², kommen die Teile auf 35,8 dm². Ohne Elevons misst mein Umriss 31,75 dm² in FreeCAD und 31,65 dm² in Inventor.</p>
+
+<h2>Was dem Modell fehlt</h2>
+<ul>
+  <li><strong>Das Innere.</strong> Es ist ein massiver Block ohne Rippen, Holme, Klappe, Servos und Motorträger. Für Form, Fläche und Volumen ist es brauchbar, für das Gewicht nicht.</li>
+  <li><strong>Der Schaumstoff um die Rippen.</strong> Das Inventor-Modell ist 6 bis 7 mm dünner als das Flugzeug, das nach dem Plan entstehen würde.</li>
+  <li><strong>Der Winkel der Elevons.</strong> Der Plan enthält eine 166°-Schablone, um sie einzustellen. In Ruhe zeigen sie also 14° nach oben. Dieser Winkel, Reflex genannt, trägt dazu bei, dass ein Flügel ohne Leitwerk im Gleichgewicht bleibt. Im Modell sind sie flach.</li>
+</ul>
+
+<p>Dieser Volumenkörper ist die Grundlage für die Versionen, die ich danach gezeichnet habe. Sie ändern die Hinterkante, die Motorverkleidung und die Winglets. Um sie geht es im zweiten Teil.</p>
+
+<h3>Dateien und Werkzeuge</h3>
+<ul>
+  <li>Der Plan des Berkik 3 von Julius Perdana (<a href="https://paper-replika.com">paper-replika.com</a>)</li>
+  <li>FreeCAD 1.1 und Autodesk Inventor 2026</li>
+  <li>Das Inventor-Modell mit seinen STEP- und STL-Dateien liegt auf GitHub unter dem Namen <code>contourn</code>: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

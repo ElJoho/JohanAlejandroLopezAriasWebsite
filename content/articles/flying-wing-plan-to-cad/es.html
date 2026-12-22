@@ -1,0 +1,236 @@
+---
+title: Del plano en papel al modelo CAD: el ala volante Berkik 3, parte 1
+description: Ensamblar a tamaño real en FreeCAD las hojas del plano de un ala volante de espuma, calcar su contorno y sus costillas, construir el sólido y revisar cada medida contra el plano.
+---
+<p>El Berkik 3 es un ala volante de espuma, de más o menos 1,3 m de lado a lado, que diseñó <a href="https://paper-replika.com">Julius Perdana</a> en 2021. No tiene fuselaje ni cola. Es solo un ala, con un motor atrás, una aleta vertical pequeña (el winglet) en cada punta y dos elevones, las superficies móviles que hacen el trabajo del elevador y de los alerones.</p>
+
+<p>Conocí esta ala por Xwings, un grupo PGP de la Universidad Nacional de Colombia que está construyendo una. Escogieron el diseño porque, por los videos que había en YouTube, les pareció fácil de fabricar. Estaban construyendo el ala toda a mano y no había nada modelado, así que empecé a modelarla, también porque me pareció divertido. Un sólido se puede medir y modificar antes de cortar la espuma. Los modelos y las medidas de este artículo son trabajo mío, aparte del que hace el grupo.</p>
+
+<p>Lo que tenía era el plano: un PDF de 23 páginas hecho para imprimirlo, pegar las hojas y cortar las piezas en espuma. Trae el contorno de cada pieza a tamaño real, pero no trae cotas, ni perfil aerodinámico, ni modelo 3D. En esta primera parte cuento cómo pasé de ese PDF a un sólido, primero en FreeCAD y después en Autodesk Inventor, y qué tan parecido quedó al original.</p>
+
+<figure>
+  <img src="img/model.webp" srcset="img/model-700.webp 700w, img/model.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Modelo 3D gris del ala volante completa vista de frente, con dos winglets, dos elevones y un carenado redondeado para el motor en la parte de atrás.">
+  <figcaption>El modelo al final de esta primera parte. Los cuadros del piso son de 100 mm.</figcaption>
+</figure>
+
+<h2>Qué trae el plano</h2>
+<p>La primera página tiene una foto del avión y sus especificaciones:</p>
+
+<div class="table-scroll">
+<table>
+  <tbody>
+    <tr><th scope="row">Envergadura</th><td>1300 mm</td></tr>
+    <tr><th scope="row">Área del ala</th><td>36,54 dm²</td></tr>
+    <tr><th scope="row">Peso en vuelo</th><td>700 g</td></tr>
+    <tr><th scope="row">Carga alar</th><td>19,2 g/dm²</td></tr>
+    <tr><th scope="row">Centro de gravedad</th><td>26 cm detrás del borde de ataque</td></tr>
+    <tr><th scope="row">Hélice</th><td>De 5 a 9 pulgadas</td></tr>
+    <tr><th scope="row">Probado con</th><td>Motor Turnigy 2826 de 2200 KV, batería 3S de 2200 mAh, hélice 5×5×3 y dos servos de 9 g</td></tr>
+    <tr><th scope="row">Material</th><td>Espuma de 5 mm (foamboard, Depron o polyfoam) y triplex de 3 mm para el soporte del motor</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Las otras 22 páginas tienen las piezas. El ala es hueca: una lámina de abajo y una de arriba de espuma de 5 mm, con costillas y largueros de la misma espuma pegados entre las dos. En total son 28 piezas de espuma, cuatro de triplex y tres tapas delgadas.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Páginas</th><th scope="col">Piezas</th><th scope="col">Qué son</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2–3</td><td>W1, W3, W4</td><td>Lámina inferior del panel central y sus dos largueros</td></tr>
+    <tr><td>4–6</td><td>W2, W5, M1, M2, M3</td><td>Costillas del centro, lámina superior del panel central con la escotilla y soporte del motor en triplex</td></tr>
+    <tr><td>7–10</td><td>W6, W7, W8, W9</td><td>Lámina inferior del panel interior, su costilla y sus dos largueros</td></tr>
+    <tr><td>11–14</td><td>W11</td><td>Lámina superior del panel interior</td></tr>
+    <tr><td>15–18</td><td>W12, W13, W14</td><td>Lámina inferior del panel exterior, su costilla y su larguero</td></tr>
+    <tr><td>19–22</td><td>W15, W16, W17, W18, T1</td><td>Lámina superior del panel exterior, elevón, winglet, tapa del servo y una plantilla para el ángulo de los elevones</td></tr>
+    <tr><td>23</td><td>M4</td><td>Carenado del motor</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Veintidós hojas en su sitio</h2>
+<p>Exporté las páginas como imágenes PNG a 300 ppp y las cargué en FreeCAD como planos de imagen. El archivo guarda su propia resolución, así que cada hoja entró en su tamaño real: 2481 × 3508 píxeles son 210,06 × 297,01 mm, casi 12 píxeles por milímetro. Con los escaneos del <a href="/es/articles/trunk-motorcycle-adapter/">adaptador de la moto</a> tuve que calibrar cada imagen con una distancia conocida. Aquí la escala ya estaba bien.</p>
+
+<p>Cada hoja tiene un marco punteado con las palabras «JOIN HERE» («unir aquí»), y las hojas vecinas comparten las líneas de ese marco. Dos hojas están en su sitio cuando sus líneas punteadas coinciden. Como el PDF es un archivo vectorial, el marco se puede medir con exactitud: 193,01 × 257,79 mm. Mis hojas quedaron separadas entre 193,00 y 193,25 mm de lado, y entre 258,05 y 258,10 mm una encima de la otra. Ninguna unión tiene más de 0,31 mm de error.</p>
+
+<p>Las hojas forman siete grupos, uno por cada conjunto de piezas. Para el ala vista desde arriba necesitaba tres: las láminas inferiores del panel central (W1), del interior (W6) y del exterior (W12). En el papel están dibujadas en direcciones distintas, así que giré 180° el grupo de W6 y 107,5° el de W12, hasta que coincidieron los bordes que van pegados.</p>
+
+<figure>
+  <img src="img/sheets.es.svg" width="1280" height="1199" alt="Diez hojas A4 superpuestas en tres grupos, con sus números de página y sus marcos punteados de unión, y encima el contorno naranja de media ala." loading="lazy">
+  <figcaption>Las diez hojas del ala en la posición que tienen en el archivo de FreeCAD, con el contorno que calqué encima. Los números son las páginas del plano.</figcaption>
+</figure>
+
+<h2>Media ala en seis puntos</h2>
+<p>Vista desde arriba, todos los bordes del ala son rectos, así que para la mitad del contorno bastan seis puntos: el borde de ataque y el borde de salida a tres distancias del centro. Esas distancias son el lado del panel central, el quiebre donde cambia la flecha del ala y la punta.</p>
+
+<figure>
+  <img src="img/outline.es.svg" width="1280" height="1131" alt="Dibujo acotado de media ala vista desde arriba, con seis puntos naranjas a 83, 284,65 y 663,9 mm del centro." loading="lazy">
+  <figcaption>Los seis puntos en el boceto de FreeCAD, en milímetros. Las distancias verticales se miden desde la nariz.</figcaption>
+</figure>
+
+<p>La cuerda, que es el largo del ala de adelante hacia atrás, va de 402 mm en el centro a 213,5 mm en el quiebre y 120,5 mm en la punta. El panel interior tiene una flecha de 49,9° y el exterior de 29,2°.</p>
+
+<p>El tamaño no coincide exactamente con el de la primera página. Las especificaciones dicen 1300 mm, pero las piezas, tal como están dibujadas, suman 1325 mm entre puntas, sin contar los winglets. Dejé el tamaño de los dibujos.</p>
+
+<h2>La costilla va por dentro</h2>
+<p>Para el espesor, el plano trae las costillas: W2 en el panel central, y W7 y W13 en el quiebre. Pero una costilla no es el exterior del ala. Va entre las dos láminas de espuma, así que la superficie que toca el aire queda 5 mm más afuera por cada lado.</p>
+
+<p>Por eso cada sección en FreeCAD tiene dos líneas. Puse de pie las hojas con las costillas, la de W2 en la línea de centro y la de W7 en el quiebre, y calqué cada costilla con líneas de construcción. Después dibujé cada línea otra vez 5 mm más afuera y las uní con arcos de 5 mm de radio, centrados en las esquinas de la costilla. Esa línea exterior es la superficie de la espuma.</p>
+
+<figure>
+  <img src="img/sections.es.svg" width="1280" height="919" alt="Tres secciones del ala a la misma escala, de 402, 213,5 y 120,5 mm de largo, cada una con la costilla gris por dentro y una franja naranja de espuma alrededor." loading="lazy">
+  <figcaption>Las tres secciones del modelo de FreeCAD a la misma escala, en milímetros. Contornos de las costillas: Julius Perdana.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Sección</th><th scope="col">Desde el centro</th><th scope="col">Cuerda</th><th scope="col">Espesor, % de la cuerda</th><th scope="col">Líneas y arcos</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Centro</th><td>0 y 83 mm</td><td>402 mm</td><td>46,6 mm, 11,6 %</td><td>21 + 15</td></tr>
+    <tr><th scope="row">Quiebre</th><td>284,65 mm</td><td>213,5 mm</td><td>24,7 mm, 11,6 %</td><td>15 + 13</td></tr>
+    <tr><th scope="row">Punta</th><td>663,9 mm</td><td>120,5 mm</td><td>15,4 mm, 12,8 %</td><td>12 + 12</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>En tres cosas no bastó con calcar:</p>
+<ul>
+  <li><strong>El borde de salida.</strong> Las costillas terminan antes que el ala: W2 mide 373,6 mm en una cuerda de 401,4 mm, y W7 mide 176,8 mm en una de 213,1 mm. Detrás de ellas solo están las dos láminas de espuma, una encima de la otra. Continué las líneas de la costilla hasta un punto a 5 mm del borde y cerré la sección con el mismo radio de 5 mm, así que el borde de salida tiene 10 mm de espesor.</li>
+  <li><strong>El ángulo de la costilla del quiebre.</strong> En el plano, la nariz de W7 está 2,9 mm más alta que su cola. Giré esa hoja 0,95° hasta que las dos quedaron a la misma altura, como en W2. Así la sección del quiebre no queda torcida con respecto al centro.</li>
+  <li><strong>La punta, que no tiene costilla.</strong> W13 está impresa al lado del panel exterior, pero es la misma pieza que W7: sus 16 lados son iguales, con una diferencia de menos de 0,002 mm. Además, con 176,8 mm es más larga que la punta, que mide 120,3 mm. Es la costilla del otro lado de la misma unión, y la punta la cierra el winglet. Para tener una sección ahí, escalé la hoja de la costilla al 61,7 % y dibujé la línea exterior a 3,5 mm en vez de 5, con lo que da los 120,5 mm de la punta.</li>
+</ul>
+
+<h2>Tres lofts y una simetría</h2>
+<p>Con el contorno y las secciones en su sitio ya podía construir el sólido. El ala está hecha con lofts. Un loft une dos secciones con una superficie que cambia poco a poco de una a la otra.</p>
+
+<figure>
+  <img src="img/ribs.webp" srcset="img/ribs-700.webp 700w, img/ribs.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="El contorno de media ala acostado, con cuatro secciones naranjas de pie sobre él: dos en el panel central, una en el quiebre y una en la punta." loading="lazy">
+  <figcaption>El contorno y las secciones antes de los lofts. La sección del centro se usa dos veces, a 0 y a 83 mm.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Panel central.</strong> De la línea de centro a los 83 mm, con la misma sección en los dos extremos.</li>
+  <li><strong>Panel interior.</strong> De los 83 mm al quiebre.</li>
+  <li><strong>Panel exterior.</strong> Del quiebre a la punta.</li>
+  <li><strong>Winglet.</strong> El contorno de W17, calcado sobre su hoja puesta de pie en la punta, y extruido 5 mm, el espesor de la espuma.</li>
+  <li><strong>Simetría.</strong> La otra mitad del ala.</li>
+</ol>
+
+<figure>
+  <img src="img/lofts.webp" srcset="img/lofts-700.webp 700w, img/lofts.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="Media ala separada en cuatro piezas: panel central, panel interior, panel exterior y un winglet naranja." loading="lazy">
+  <figcaption>Las piezas de media ala, separadas para que se vean las secciones: panel central, panel interior, panel exterior y winglet.</figcaption>
+</figure>
+
+<p>Cada línea y cada arco de una sección se convierte en una franja de la superficie. Las secciones no tienen la misma cantidad de tramos (36 en el centro, 28 en el quiebre y 24 en la punta), así que el loft los corta en franjas más angostas hasta que los dos extremos coinciden. El modelo tiene 38 caras después del primer loft, 95 después del segundo y 175 después del tercero. Con los winglets y la simetría llega a 380.</p>
+
+<figure>
+  <img src="img/freecad.webp" srcset="img/freecad-700.webp 700w, img/freecad.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="El modelo completo de FreeCAD: un ala cubierta de franjas angostas que van del centro a las puntas, sin elevones ni carenado del motor." loading="lazy">
+  <figcaption>El modelo completo de FreeCAD, con sus 380 caras.</figcaption>
+</figure>
+
+<p>El resultado es un sólido cerrado y válido de 7,44 litros y 1338 mm de ancho con los winglets, que exporté como archivo STEP.</p>
+
+<h2>De FreeCAD a Inventor</h2>
+<p>Seguí el proyecto en Autodesk Inventor por los redondeos. En FreeCAD fallaban mucho: cualquier discontinuidad pequeña o segmento de línea de más en el boceto dificultaba muchísimo el trabajo, y esta ala está llena de segmentos cortos. Inventor los manejó bien. Además me dejó escoger varias áreas de un mismo boceto para una sola extrusión, algo que en FreeCAD no logré hacer funcionar.</p>
+
+<p>En vez de importar el archivo STEP volví a calcar el plano, esta vez sobre una sola imagen con las diez hojas ya ensambladas. Esa imagen sale de una macro de FreeCAD que lee la posición y el giro de cada hoja de un grupo y las pinta todas en un mismo PNG:</p>
+<ul>
+  <li>De cada hoja calcula dónde están tres de sus esquinas en el modelo. Con esos tres puntos salen la posición y el giro de la hoja en la imagen final.</li>
+  <li>Usa los píxeles originales de las páginas y no una captura de pantalla, así que conserva los 300 ppp. Media ala es una imagen de 10.333 × 9.669 píxeles, que son 874,9 × 818,6 mm.</li>
+  <li>Donde dos hojas se superponen deja el píxel más oscuro, para que el margen blanco de una no tape las líneas de la otra.</li>
+  <li>Agrega un borde blanco de 5 mm y guarda la resolución en el archivo, así que el plano ensamblado también se puede imprimir a tamaño real.</li>
+  <li>La primera versión solo servía para el ala vista desde arriba. La segunda toma cualquier grupo en cualquier plano, como las hojas con las costillas, que están de pie.</li>
+</ul>
+
+<p>El contorno tiene los mismos seis puntos, medidos otra vez: 83, 284 y 663 mm desde el centro, con cuerdas de 401,25, 213 y 120,5 mm. En lo que se diferencian los dos modelos es en las secciones. En este primer modelo de Inventor siguen la línea de la propia costilla, ampliada hasta llenar la cuerda: más o menos un 7 % en el centro y un 20 % en el quiebre. No tiene la espuma alrededor, así que el ala es más delgada y su borde de salida termina en una línea afilada en vez de un borde redondo de 10 mm.</p>
+
+<figure>
+  <img src="img/compare.es.svg" width="1280" height="434" alt="Secciones del centro y del quiebre de los dos modelos superpuestas: las de Inventor, en naranja, caben dentro de las de FreeCAD, que son más gruesas." loading="lazy">
+  <figcaption>Las mismas dos secciones en los dos programas, a la misma escala.</figcaption>
+</figure>
+
+<p>El winglet también cambió. En FreeCAD su base mide lo mismo que la punta, 120,5 mm, así que los dos terminan en el mismo punto. En Inventor conserva el tamaño del plano, 136 mm, y sobresale 15 mm del borde de salida del ala.</p>
+
+<figure>
+  <img src="img/winglet.es.svg" width="1280" height="791" alt="Vista lateral del winglet en los dos modelos, con lados de 162,7, 60, 136 y 10,5 mm en Inventor y una base más corta, de 120,5 mm, en FreeCAD." loading="lazy">
+  <figcaption>El winglet en los dos modelos, en milímetros.</figcaption>
+</figure>
+
+<p>El modelo de Inventor tiene además dos partes que el de FreeCAD no tiene: el carenado del motor y los elevones. Así está hecha cada parte:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Parte</th><th scope="col">Cómo está hecha</th><th scope="col">Dimensiones</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Contorno</th><td>Boceto sobre la imagen de las diez hojas</td><td>83, 284 y 663 mm desde el centro</td></tr>
+    <tr><th scope="row">Secciones</th><td>Tres planos, cada uno con la imagen de su costilla</td><td>Cuerdas de 401,25, 213 y 120,5 mm</td></tr>
+    <tr><th scope="row">Ala</th><td>Extrusión para el panel central y dos lofts</td><td>1326 mm entre puntas</td></tr>
+    <tr><th scope="row">Winglet</th><td>Extrusión de 5 mm, con los bordes exteriores redondeados a 2,5 mm de radio</td><td>Lados de 162,7, 60, 136 y 10,5 mm</td></tr>
+    <tr><th scope="row">Elevón</th><td>Placa de 5 mm detrás del panel exterior, con el borde trasero en chaflán de 45°</td><td>81,6 mm en el extremo interior y 40,7 mm en la punta</td></tr>
+    <tr><th scope="row">Carenado del motor</th><td>Loft desde la cola hacia la nariz, con la pieza de la página 23 como referencia</td><td>175 mm de largo, 147 × 56 mm en la cola</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure>
+  <img src="img/rear.webp" srcset="img/rear-700.webp 700w, img/rear.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="El modelo completo de Inventor visto desde atrás, en gris, con el carenado del motor y los dos elevones en naranja." loading="lazy">
+  <figcaption>El modelo de Inventor visto desde atrás. En naranja, las dos partes que no tiene el de FreeCAD.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/three-view.es.svg" width="1280" height="1099" alt="Vistas superior, trasera y lateral del modelo de Inventor, de 1336 mm de ancho, 649 mm de largo y 100 mm de alto." loading="lazy">
+  <figcaption>Tres vistas del modelo de Inventor, en milímetros.</figcaption>
+</figure>
+
+<h2>Qué tan cerca quedó del plano</h2>
+<p>El PDF también sirve para revisar el resultado, porque sus líneas originales se pueden medir sin calcar nada. Estas son las tres versiones una al lado de la otra, en milímetros:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Medida</th><th scope="col">Plano</th><th scope="col">FreeCAD</th><th scope="col">Inventor</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Panel central, medio ancho</th><td>82,96</td><td>83,00</td><td>83,00</td></tr>
+    <tr><th scope="row">Cuerda en el centro</th><td>401,36</td><td>402,00</td><td>401,25</td></tr>
+    <tr><th scope="row">Quiebre, desde el centro</th><td>283,97</td><td>284,65</td><td>284,00</td></tr>
+    <tr><th scope="row">Quiebre, borde de ataque detrás de la nariz</th><td>239,10</td><td>239,30</td><td>239,13</td></tr>
+    <tr><th scope="row">Cuerda en el quiebre</th><td>213,12</td><td>213,50</td><td>213,00</td></tr>
+    <tr><th scope="row">Punta, desde el centro</th><td>662,49</td><td>663,90</td><td>663,00</td></tr>
+    <tr><th scope="row">Punta, borde de ataque detrás de la nariz</th><td>451,86</td><td>451,62</td><td>451,13</td></tr>
+    <tr><th scope="row">Cuerda en la punta</th><td>120,30</td><td>120,50</td><td>120,50</td></tr>
+    <tr><th scope="row">Winglet, base</th><td>135,6</td><td>120,5</td><td>136,0</td></tr>
+    <tr><th scope="row">Winglet, altura</th><td>94,9</td><td>95,5</td><td>95,2</td></tr>
+    <tr><th scope="row">Elevón, extremo interior</th><td>81,3</td><td>–</td><td>81,6</td></tr>
+    <tr><th scope="row">Elevón, extremo exterior</th><td>40,6</td><td>–</td><td>40,7</td></tr>
+    <tr><th scope="row">Espesor en el centro</th><td>46,2</td><td>46,6</td><td>39,0</td></tr>
+    <tr><th scope="row">Espesor en el quiebre</th><td>23,6</td><td>24,7</td><td>17,3</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>En el espesor, la columna del plano es la altura de la costilla más las dos láminas de espuma. En el contorno, el mayor error es de 1,4 mm en FreeCAD, en la punta, y de 0,7 mm en Inventor, en media ala de 66 cm.</p>
+
+<p>El área necesita una explicación. Las láminas inferiores del plano suman 31,6 dm², y la primera página dice 36,54 dm². La mayor parte de la diferencia son los elevones: con los dos, de 2,1 dm² cada uno, las piezas llegan a 35,8 dm². Sin elevones, mi contorno mide 31,75 dm² en FreeCAD y 31,65 dm² en Inventor.</p>
+
+<h2>Lo que el modelo no incluye</h2>
+<ul>
+  <li><strong>El interior.</strong> Es un bloque sólido, sin costillas, largueros, escotilla, servos ni soporte del motor. Sirve para la forma, el área y el volumen, pero no para el peso.</li>
+  <li><strong>La espuma alrededor de las costillas.</strong> El modelo de Inventor es entre 6 y 7 mm más delgado que el avión que saldría del plano.</li>
+  <li><strong>El ángulo de los elevones.</strong> El plano trae una plantilla de 166° para montarlos, así que en reposo apuntan 14° hacia arriba. Ese ángulo, llamado reflex, es parte de lo que mantiene equilibrada un ala sin cola. En el modelo están planos.</li>
+</ul>
+
+<p>Este sólido es la base de las versiones que dibujé después, que cambian el borde de salida, el carenado del motor y los winglets. De ellas trata la segunda parte.</p>
+
+<h3>Archivos y herramientas</h3>
+<ul>
+  <li>El plano del Berkik 3, de Julius Perdana (<a href="https://paper-replika.com">paper-replika.com</a>)</li>
+  <li>FreeCAD 1.1 y Autodesk Inventor 2026</li>
+  <li>El modelo de Inventor, con sus archivos STEP y STL, está en GitHub con el nombre <code>contourn</code>: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

@@ -1,6 +1,9 @@
 <li class="card">
-  <h2 class="card-title"><a href="{{url}}">{{title}}</a>{{lang_badge}}</h2>
-  <p class="card-meta"><time datetime="{{date}}">{{date_display}}</time> · {{discipline}}</p>
-  <p class="card-description">{{description}}</p>
-  {{tech_list}}
+  {{cover}}
+  <div class="card-text">
+    <h2 class="card-title"><a href="{{url}}">{{title}}</a>{{lang_badge}}</h2>
+    <p class="card-meta"><time datetime="{{date}}">{{date_display}}</time> · {{discipline}}</p>
+    <p class="card-description">{{description}}</p>
+    {{tech_list}}
+  </div>
 </li>

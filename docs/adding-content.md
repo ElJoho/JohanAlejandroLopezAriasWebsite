@@ -72,6 +72,12 @@ Field by field:
 | `discipline` | **Exactly one**, from the `discipline` list in `docs/taxonomies.md`. Unknown values fail the build. |
 | `tech` | Comma-separated, zero or more, all from the `tech` list in `docs/taxonomies.md`. The key must be present even if empty (`tech:`). Unknown values fail the build. |
 
+One optional field: `cover: images/photo-700.webp`, a path inside the bundle.
+It is the photo shown on cards (home page, indexes, tag pages), cropped to
+4:3, so about 700 px wide is enough. A path that doesn't exist fails the
+build; without a cover, the card is text only. Like `date`, it goes only in
+`en.html`.
+
 Frontmatter is flat `key: value` lines only — no lists, no nesting, no quotes
 needed.
 
@@ -146,8 +152,30 @@ A minimal project skeleton:
 
   <h2>Result</h2>
   <p>…</p>
+
+  <h2>Media</h2>
+  <figure>
+    <img src="images/photo.webp" width="1280" height="960" loading="lazy" alt="…">
+    <figcaption>…</figcaption>
+  </figure>
+
+  <h2>Links</h2>
+  <ul>
+    <li><a href="https://github.com/…">Source code</a></li>
+  </ul>
 </section>
 ```
+
+What each section is for:
+
+| Section | Answer this |
+|---|---|
+| Context | What problem existed, and for whom? |
+| My role | What did *you* do, as opposed to teammates or off-the-shelf parts? |
+| Constraints & tradeoffs | What limited you (budget, weight, time), and what did you give up? |
+| Approach | How does it work? Name the hardware, software, and key decisions. |
+| Result | What happened, in real measured numbers? |
+| Media / Links | Photos, video, repository, CAD files. Drop the section if empty. |
 
 ## Step 5 — Translations (optional, add them whenever)
 
@@ -163,7 +191,7 @@ from the language registry in `build.py` (currently `es`, `de` — a filename
 that isn't in the registry fails the build). Rules:
 
 - Frontmatter carries **only `title` and `description`**, translated.
-  Repeating `date`, `discipline`, or `tech` fails the build — shared
+  Repeating `date`, `discipline`, `tech`, or `cover` fails the build — shared
   metadata lives in `en.html` alone.
 - The body is a full translation of the English body, same structure.
 - **Root-relative internal links must point into the same language's tree**
@@ -261,6 +289,7 @@ regenerated on every deploy.
 | `… belong(s) only in en.html` | A translation file redefines `date`, `discipline`, or `tech` — delete those lines; translations carry only `title` and `description`. |
 | `missing frontmatter (expected two '---' lines)` | The file doesn't start with a `---` block, or the closing `---` is missing. |
 | `missing frontmatter field(s): …` | Add the named fields. `tech` may be empty but the key must exist. |
+| `cover image '…' is not in the bundle` | Fix the `cover:` path or add the image to the bundle folder. |
 | `date must be YYYY-MM-DD` | Fix the date format (e.g. `2026-07-11`). |
 | `unknown discipline '…'` / `unknown tech tag(s): …` | Typo, or the tag isn't in `docs/taxonomies.md` yet — add it there first (Step 3). |
 | `fixed-page bundles can't hold assets` | Bundles under `content/pages/` are chrome, not content — move the asset to `static/images/`. |

@@ -1,11 +1,13 @@
 <article class="detail">
-  <header class="detail-header">
-    <h1>{{title}}</h1>
-    <p class="detail-meta">
+  <h1 class="detail-title">{{title}}</h1>
+  <aside class="detail-meta">
+    <p>
       <time datetime="{{date}}">{{date_display}}</time>
       · {{s.filed_under}} <a href="{{discipline_url}}">{{discipline}}</a>
     </p>
     {{tech_list}}
-  </header>
-  {{content}}
+  </aside>
+  <div class="detail-body">
+    {{content}}
+  </div>
 </article>

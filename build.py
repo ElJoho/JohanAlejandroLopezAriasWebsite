@@ -89,6 +89,7 @@ LANGUAGES = {
             "projects_lede": "Things I've built across robotics, automation, and manufacturing.",
             "articles_title": "Articles",
             "articles_lede": "Occasional writing about engineering, tooling, and this site itself.",
+            "latest_heading": "Latest work",
             "empty_listing": "Nothing here yet — check back soon.",
             # tag pages
             "discipline_lede": "Everything filed under the {tag} discipline.",
@@ -154,6 +155,7 @@ LANGUAGES = {
             "projects_lede": "Cosas que he construido en robótica, automatización y manufactura.",
             "articles_title": "Artículos",
             "articles_lede": "Escritura ocasional sobre ingeniería, herramientas y este mismo sitio.",
+            "latest_heading": "Trabajo reciente",
             "empty_listing": "Aún no hay nada aquí — vuelve pronto.",
             # tag pages
             "discipline_lede": "Todo lo archivado en la disciplina {tag}.",
@@ -222,6 +224,7 @@ LANGUAGES = {
             "projects_lede": "Dinge, die ich in Robotik, Automatisierung und Fertigung gebaut habe.",
             "articles_title": "Artikel",
             "articles_lede": "Gelegentliche Texte über Technik, Werkzeuge und diese Website selbst.",
+            "latest_heading": "Neueste Arbeiten",
             "empty_listing": "Hier gibt es noch nichts — schau bald wieder vorbei.",
             # tag pages
             "discipline_lede": "Alles aus der Disziplin {tag}.",
@@ -271,12 +274,16 @@ REQUIRED_ITEM_FIELDS = REQUIRED_PAGE_FIELDS + ("date", "discipline", "tech")
 
 # Shared metadata lives only in en.html so it can never drift between
 # translations; a translation file redefining it is a build error.
-FORBIDDEN_TRANSLATION_FIELDS = ("date", "discipline", "tech")
+FORBIDDEN_TRANSLATION_FIELDS = ("date", "discipline", "tech", "cover")
 
 # The two sections that share the item pipeline, mapped to their type
 # templates. Their index titles and ledes live in the language registry
 # as <section>_title / <section>_lede.
 SECTIONS = {"projects": "project.html", "articles": "article.html"}
+
+
+# How many items the home page's "latest work" section shows.
+LATEST_COUNT = 4
 
 
 def fail(message):
@@ -363,6 +370,14 @@ def switcher_html(variants, lang):
         for code in LANGUAGES)
     aria = LANGUAGES[lang]["strings"]["lang_switcher_aria"]
     return f'<nav class="lang-switcher" aria-label="{aria}"><ul>{links}</ul></nav>'
+
+
+def mark_current(header, url):
+    """Flag the main-nav link whose section contains this page's URL."""
+    return re.sub(
+        r'<li><a href="([^"]+)"',
+        lambda m: m[0] + (' aria-current="page"' if url.startswith(m[1]) else ""),
+        header)
 
 
 def fallback_body(body, lang):
@@ -485,8 +500,13 @@ def load_items(section, vocab):
             fail(f"{source}: unknown tech tag(s): {', '.join(unknown)}"
                  " — add them to docs/taxonomies.md first")
 
+        cover = fields.get("cover", "")
+        if cover and not (source.parent / cover).is_file():
+            fail(f"{source}: cover image '{cover}' is not in the bundle")
+
         items.append({
             **fields,
+            "cover": cover,
             "slug": slug,
             "section": section,
             "tech": tech,
@@ -508,8 +528,13 @@ def card_html(card_template, item, lang, root):
     txt = item["i18n"].get(lang) or item["i18n"][DEFAULT_LANG]
     badge = ("" if lang in item["i18n"]
              else f' <span class="lang-badge">{DEFAULT_LANG.upper()}</span>')
+    url = f"{root}{item['section']}/{item['slug']}/"
+    # Decorative (empty alt): the title right next to it is the real link.
+    cover = (f'<img class="card-cover" src="{url}{item["cover"]}" alt="" loading="lazy">'
+             if item["cover"] else "")
     return render(card_template, {
-        "url": f"{root}{item['section']}/{item['slug']}/",
+        "url": url,
+        "cover": cover,
         "title": txt["title"],
         "date": item["date"],
         "date_display": display_date(item["when"], lang),
@@ -530,25 +555,51 @@ def listing_body(heading, lede, items, card_template, lang, root):
     return f'<h1>{heading}</h1>\n<p class="lede">{lede}</p>\n{cards_block}'
 
 
+def latest_html(items, card_template, lang, root):
+    """The home page's newest-work section, filling its {{latest}} slot."""
+    heading = LANGUAGES[lang]["strings"]["latest_heading"]
+    cards = "\n".join(card_html(card_template, i, lang, root)
+                      for i in items[:LATEST_COUNT])
+    return (f'<section class="latest" lang="{lang}">\n<h2>{heading}</h2>\n'
+            f'<ul class="card-grid">\n{cards}\n</ul>\n</section>')
+
+
+JS_IMPORT_RE = re.compile(r'from "\./([^"]+)"')
+
+
 def copy_static():
     """Copy static/ into dist/static/, giving CSS and JS files a short
     content-hash suffix (styles.css -> styles.1a2b3c4d.css) so browsers can
-    cache them forever yet pick up changes immediately. Returns the mapping
-    of original -> hashed URLs so emitted HTML can be rewritten to match.
+    cache them forever yet pick up changes immediately. Imports between JS
+    modules are rewritten too, before hashing, so a change in one module
+    also renames everything that imports it. Returns the mapping of
+    original -> hashed URLs so emitted HTML can be rewritten to match.
     """
     asset_map = {}
-    for source in sorted(STATIC.rglob("*")):
-        if source.is_dir() or source.name.startswith("."):
-            continue
+
+    def publish(source):
+        """Copy one file (its imports first) and return its output name."""
         rel = source.relative_to(STATIC)
-        dest_rel = rel
+        url = f"/static/{rel.as_posix()}"
+        if url in asset_map:
+            return Path(asset_map[url]).name
+        data, name = source.read_bytes(), source.name
+        if source.suffix == ".js":
+            data = JS_IMPORT_RE.sub(
+                lambda m: f'from "./{publish(source.parent / m[1])}"',
+                data.decode("utf-8")).encode("utf-8")
         if source.suffix in (".css", ".js"):
-            digest = hashlib.sha256(source.read_bytes()).hexdigest()[:8]
-            dest_rel = rel.with_name(f"{source.stem}.{digest}{source.suffix}")
-            asset_map[f"/static/{rel.as_posix()}"] = f"/static/{dest_rel.as_posix()}"
-        dest = DIST / "static" / dest_rel
+            digest = hashlib.sha256(data).hexdigest()[:8]
+            name = f"{source.stem}.{digest}{source.suffix}"
+            asset_map[url] = f"/static/{rel.with_name(name).as_posix()}"
+        dest = DIST / "static" / rel.with_name(name)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, dest)
+        dest.write_bytes(data)
+        return name
+
+    for source in sorted(STATIC.rglob("*")):
+        if source.is_file() and not source.name.startswith("."):
+            publish(source)
     print(f"copied static/ -> dist/static/ ({len(asset_map)} hashed assets)")
     return asset_map
 
@@ -815,8 +866,8 @@ def build():
                 "og_image": f"{SITE_URL}/static/images/og-default.png",
                 "lang": lang,
                 "feed_url": f"{root}feed.xml",
-                "header": header.replace("{{switcher}}",
-                                         switcher_html(variants, lang)),
+                "header": mark_current(header, variants[lang]).replace(
+                    "{{switcher}}", switcher_html(variants, lang)),
                 "content": content,
                 "footer": footer,
             })
@@ -844,6 +895,9 @@ def build():
             if lang not in page["i18n"]:
                 body = fallback_body(body, lang)
                 original = variants[DEFAULT_LANG]
+            if "{{latest}}" in body:
+                body = render(body, {"latest": latest_html(
+                    everything, card_template, lang, root)})
             emit(f"{prefix}{page['slug']}.html",
                  title=txt["title"], description=txt["description"],
                  content=body, variants=variants,

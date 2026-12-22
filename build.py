@@ -84,6 +84,10 @@ LANGUAGES = {
             "footer_copyright": "&copy; 2026 Johan Alejandro López Arias.",
             # detail pages
             "filed_under": "filed under",
+            "part_of": "Part {n} of the project",
+            "parts_heading": "Parts of this project",
+            "part_previous": "Previous part",
+            "part_next": "Next part",
             # section index pages (the lede doubles as the meta description)
             "projects_title": "Projects",
             "projects_lede": "Things I've built across robotics, automation, and manufacturing.",
@@ -150,6 +154,10 @@ LANGUAGES = {
             "footer_copyright": "&copy; 2026 Johan Alejandro López Arias.",
             # detail pages
             "filed_under": "archivado en",
+            "part_of": "Parte {n} del proyecto",
+            "parts_heading": "Partes de este proyecto",
+            "part_previous": "Parte anterior",
+            "part_next": "Parte siguiente",
             # section index pages (the lede doubles as the meta description)
             "projects_title": "Proyectos",
             "projects_lede": "Cosas que he construido en robótica, automatización y manufactura.",
@@ -219,6 +227,10 @@ LANGUAGES = {
             "footer_copyright": "&copy; 2026 Johan Alejandro López Arias.",
             # detail pages
             "filed_under": "abgelegt unter",
+            "part_of": "Teil {n} des Projekts",
+            "parts_heading": "Teile dieses Projekts",
+            "part_previous": "Voriger Teil",
+            "part_next": "Nächster Teil",
             # section index pages (the lede doubles as the meta description)
             "projects_title": "Projekte",
             "projects_lede": "Dinge, die ich in Robotik, Automatisierung und Fertigung gebaut habe.",
@@ -274,7 +286,8 @@ REQUIRED_ITEM_FIELDS = REQUIRED_PAGE_FIELDS + ("date", "discipline", "tech")
 
 # Shared metadata lives only in en.html so it can never drift between
 # translations; a translation file redefining it is a build error.
-FORBIDDEN_TRANSLATION_FIELDS = ("date", "discipline", "tech", "cover")
+FORBIDDEN_TRANSLATION_FIELDS = ("date", "discipline", "tech", "cover",
+                                "project", "part")
 
 # The two sections that share the item pipeline, mapped to their type
 # templates. Their index titles and ledes live in the language registry
@@ -519,6 +532,70 @@ def load_items(section, vocab):
 
     items.sort(key=lambda i: i["when"], reverse=True)
     return items
+
+
+def link_parts(items):
+    """Attach the articles that tell a project's story to that project.
+
+    An article joins one with two optional fields in en.html: `project`
+    (the project's slug) and `part` (its position, 1, 2, 3…). It keeps its
+    own page, but the project is what the home page and the articles index
+    show; its parts are listed, in order, on the project page.
+    """
+    projects = {p["slug"]: p for p in items["projects"]}
+    for project in items["projects"]:
+        project["parts"] = []
+    for article in items["articles"]:
+        source = article["bundle"] / "en.html"
+        if ("project" in article) != ("part" in article):
+            fail(f"{source}: 'project' and 'part' go together")
+        if "project" not in article:
+            continue
+        if article["project"] not in projects:
+            fail(f"{source}: unknown project '{article['project']}'")
+        projects[article["project"]]["parts"].append(article)
+    for project in items["projects"]:
+        project["parts"].sort(key=lambda a: a["part"].zfill(3))
+        numbers = [a["part"] for a in project["parts"]]
+        if numbers != [str(n + 1) for n in range(len(numbers))]:
+            fail(f"project '{project['slug']}': parts must be numbered"
+                 f" 1, 2, 3… (found: {', '.join(numbers)})")
+
+
+def item_text(item, lang):
+    """An item's title, description and body, in English if untranslated."""
+    return item["i18n"].get(lang) or item["i18n"][DEFAULT_LANG]
+
+
+def parts_html(project, card_template, lang, root):
+    """The project page's list of parts, as cards."""
+    if not project["parts"]:
+        return ""
+    heading = LANGUAGES[lang]["strings"]["parts_heading"]
+    cards = "\n".join(card_html(card_template, a, lang, root)
+                      for a in project["parts"])
+    return (f'<section class="parts">\n<h2>{heading}</h2>\n'
+            f'<ul class="card-grid">\n{cards}\n</ul>\n</section>')
+
+
+def part_links(article, projects, lang, root):
+    """For an article that is part of a project: the line that leads back to
+    the project, and the previous/next links that close the page."""
+    project = next((p for p in projects if p["slug"] == article.get("project")), None)
+    if project is None:
+        return "", ""
+    S = LANGUAGES[lang]["strings"]
+    part_of = (f'<p>{S["part_of"].format(n=article["part"])} '
+               f'<a href="{root}projects/{project["slug"]}/">'
+               f'{item_text(project, lang)["title"]}</a></p>')
+    here = project["parts"].index(article)
+    links = "\n".join(
+        f'<p>{S[key]}: <a href="{root}articles/{project["parts"][i]["slug"]}/"'
+        f' rel="{rel}">{item_text(project["parts"][i], lang)["title"]}</a></p>'
+        for key, rel, i in (("part_previous", "prev", here - 1),
+                            ("part_next", "next", here + 1))
+        if 0 <= i < len(project["parts"]))
+    return part_of, f'<nav class="part-nav">\n{links}\n</nav>' if links else ""
 
 
 def card_html(card_template, item, lang, root):
@@ -808,9 +885,12 @@ def build():
 
     # Content loads once; the language loop below only renders it.
     items = {section: load_items(section, vocab) for section in SECTIONS}
+    link_parts(items)
     pages = load_pages()
     everything = sorted(items["projects"] + items["articles"],
                         key=lambda i: i["when"], reverse=True)
+    # A project's parts are reached through it, not listed next to it.
+    listed = [i for i in everything if "project" not in i]
     disciplines = sorted({i["discipline"] for i in everything})
     tech_tags = sorted({t for i in everything for t in i["tech"]})
 
@@ -897,7 +977,7 @@ def build():
                 original = variants[DEFAULT_LANG]
             if "{{latest}}" in body:
                 body = render(body, {"latest": latest_html(
-                    everything, card_template, lang, root)})
+                    listed, card_template, lang, root)})
             emit(f"{prefix}{page['slug']}.html",
                  title=txt["title"], description=txt["description"],
                  content=body, variants=variants,
@@ -914,6 +994,11 @@ def build():
                 if lang not in item["i18n"]:
                     body = fallback_body(body, lang)
                     original = variants[DEFAULT_LANG]
+                part_of = part_nav = parts = ""
+                if section == "projects":
+                    parts = parts_html(item, card_template, lang, root)
+                else:
+                    part_of, part_nav = part_links(item, items["projects"], lang, root)
                 content = render(type_template, {
                     "title": txt["title"],
                     "date": item["date"],
@@ -921,6 +1006,9 @@ def build():
                     "discipline": item["discipline"],
                     "discipline_url": f"{root}discipline/{item['discipline']}/",
                     "tech_list": tag_list_html(item["tech"], root),
+                    "part_of": part_of,
+                    "part_nav": part_nav,
+                    "parts": parts,
                     "content": body,
                 })
                 copy_bundle_assets(item["bundle"],
@@ -936,7 +1024,8 @@ def build():
             emit(f"{prefix}{section}/index.html",
                  title=f"{index_title} — {SITE_NAME}",
                  description=lede,
-                 content=listing_body(index_title, lede, items[section],
+                 content=listing_body(index_title, lede,
+                                      [i for i in listed if i["section"] == section],
                                       card_template, lang, root),
                  variants={c: f"{lang_root(c)}{section}/" for c in LANGUAGES},
                  genuine=set(LANGUAGES))

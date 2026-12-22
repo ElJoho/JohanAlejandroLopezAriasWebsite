@@ -570,6 +570,17 @@ ascii-robot img {
   max-width: var(--content-width);
 }
 
+/* A project's parts, and the links between them */
+.parts,
+.part-nav {
+  margin-top: var(--space-5);
+}
+
+.part-nav {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
 /* Wide screens: date and tags move into a margin column beside the text */
 @media (min-width: 60rem) {
   .detail {

@@ -78,6 +78,14 @@ It is the photo shown on cards (home page, indexes, tag pages), cropped to
 build; without a cover, the card is text only. Like `date`, it goes only in
 `en.html`.
 
+A long project can be told in several articles. Each of those articles adds
+two fields to its `en.html`: `project: <project-slug>` and `part: 1` (then 2,
+3…). The article keeps its own page and still appears in search, tag pages,
+and the feed, but the home page and the articles index show only the project.
+The project page lists its parts in order, and each part links back to the
+project and to the previous and next parts. An unknown project or a gap in
+the numbering fails the build.
+
 Frontmatter is flat `key: value` lines only — no lists, no nesting, no quotes
 needed.
 
@@ -191,7 +199,7 @@ from the language registry in `build.py` (currently `es`, `de` — a filename
 that isn't in the registry fails the build). Rules:
 
 - Frontmatter carries **only `title` and `description`**, translated.
-  Repeating `date`, `discipline`, `tech`, or `cover` fails the build — shared
+  Repeating `date`, `discipline`, `tech`, `cover`, `project`, or `part` fails the build — shared
   metadata lives in `en.html` alone.
 - The body is a full translation of the English body, same structure.
 - **Root-relative internal links must point into the same language's tree**

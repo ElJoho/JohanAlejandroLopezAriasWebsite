@@ -1,0 +1,205 @@
+---
+title: One Wing, Eight Versions: the Berkik 3 Flying Wing, Part 2
+description: Three changes to the CAD model of a foam flying wing, combined into eight versions, with the reason for each change and what the measurements of the solids show.
+date: 2026-12-22
+discipline: manufacturing
+tech: autodesk-inventor, freecad
+cover: img/eight-700.webp
+---
+<p>In the <a href="/articles/flying-wing-plan-to-cad/">first part</a> I turned the paper plan of the Berkik 3, a foam flying wing designed by <a href="https://paper-replika.com">Julius Perdana</a>, into a solid in Autodesk Inventor. In this part I modify that solid. I had three ideas, two of them to make the wing easier to build and two to improve its aerodynamics, and I drew every combination of them. This article explains the reason for each change and what it does to the geometry.</p>
+
+<figure>
+  <img src="img/eight.webp" srcset="img/eight-700.webp 700w, img/eight.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Eight grey flying wings seen from behind and above in two columns, with the modified trailing edges, fairings and winglets in orange.">
+  <figcaption>The eight versions from behind, with what changes in orange. Left column: Base, CW, RT and RT + CW. Right column: the same four with constant corners.</figcaption>
+</figure>
+
+<h2>Three changes, eight models</h2>
+<p>These are the changes, with the names they have in the files:</p>
+<ul>
+  <li><strong>ConstantCorners (CC).</strong> The rounded edges of the wing keep the same radius from the centre to the tip. The purpose is to make it easier to manufacture with a mould.</li>
+  <li><strong>ReducedTail (RT).</strong> The motor fairing becomes as small as possible, to reduce the frontal area.</li>
+  <li><strong>ChangedWings (CW).</strong> The winglets change shape to fit the section of the wing at its tip, for the aerodynamics and also for the manufacturing.</li>
+</ul>
+<p>Each change can be there or not, so there are 2 × 2 × 2 = 8 models. With all the combinations, the effect of one change can be seen by comparing two models that differ only in that. It also shows whether a change behaves the same way when the others are present.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">CC</th><th scope="col">RT</th><th scope="col">CW</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>–</td><td>–</td><td>–</td></tr>
+    <tr><th scope="row">CW</th><td>–</td><td>–</td><td>yes</td></tr>
+    <tr><th scope="row">RT</th><td>–</td><td>yes</td><td>–</td></tr>
+    <tr><th scope="row">RT + CW</th><td>–</td><td>yes</td><td>yes</td></tr>
+    <tr><th scope="row">CC</th><td>yes</td><td>–</td><td>–</td></tr>
+    <tr><th scope="row">CC + CW</th><td>yes</td><td>–</td><td>yes</td></tr>
+    <tr><th scope="row">CC + RT</th><td>yes</td><td>yes</td><td>–</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>yes</td><td>yes</td><td>yes</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The base is not the model of part 1</h2>
+<p>The Base already has rounded edges. The model of the first part ended in a sharp line, and its sections were 6 to 7 mm thinner than the plan. The Base is a little thicker, though still thinner than the plan, which has 46.2 mm at the centre and 23.6 mm at the kink where the sweep changes.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Measurement</th><th scope="col">Part 1</th><th scope="col">Base</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Height of the section, centre</th><td>39.0 mm</td><td>41.2 mm</td></tr>
+    <tr><th scope="row">Height of the section, kink</th><td>17.3 mm</td><td>19.9 mm</td></tr>
+    <tr><th scope="row">Trailing edge</th><td>sharp</td><td>radius of 4.0 to 3.1 mm</td></tr>
+    <tr><th scope="row">Rear face of the fairing</th><td>146 × 56 mm</td><td>134 × 52 mm</td></tr>
+    <tr><th scope="row">Volume</th><td>5.79 l</td><td>6.97 l</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Constant corners</h2>
+<p>If the wing is made in a mould in the future, it is easier when the edges don't change along the span. So I tried to keep their diameter constant, or almost. The question was how much this affects the aerodynamics. If the effect is small, the constant corners can be used.</p>
+
+<figure>
+  <img src="img/edges.webp" srcset="img/edges-700.webp 700w, img/edges.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Grey flying wing seen from behind with a thin orange strip along the whole trailing edge." loading="lazy">
+  <figcaption>The trailing edge with a constant radius, in orange.</figcaption>
+</figure>
+
+<p>To check the result I cut the solids at eleven distances from the centre and measured the curvature of the edges. These are the radii at seven of them, in millimetres. For the leading edge it is the smallest arc, the one at the nose:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">From the centre</th><th scope="col">Trailing edge, Base</th><th scope="col">Trailing edge, CC</th><th scope="col">Leading edge, Base</th><th scope="col">Leading edge, CC</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">83 mm</th><td>4.0</td><td>5.0</td><td>3.0</td><td>1.5</td></tr>
+    <tr><th scope="row">120 mm</th><td>3.9</td><td>5.0</td><td>2.8</td><td>1.5</td></tr>
+    <tr><th scope="row">200 mm</th><td>3.7</td><td>5.0</td><td>2.7</td><td>1.5</td></tr>
+    <tr><th scope="row">280 mm</th><td>3.5</td><td>5.0</td><td>2.9</td><td>1.5</td></tr>
+    <tr><th scope="row">400 mm</th><td>3.4</td><td>5.0</td><td>3.0</td><td>1.5</td></tr>
+    <tr><th scope="row">500 mm</th><td>3.3</td><td>5.0</td><td>3.1</td><td>1.5</td></tr>
+    <tr><th scope="row">640 mm</th><td>3.1</td><td>5.0</td><td>3.1</td><td>1.5</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>In the Base, the radius of the trailing edge drops by 22 % from the centre panel to the tip. With constant corners it is 5.0 mm in all the sections, and the leading edge is 1.5 mm in all of them. The leading edge was already almost constant in the Base, but it was rounder. The new one is sharper.</p>
+
+<figure>
+  <img src="img/edges.en.svg" width="1280" height="1508" alt="Leading and trailing edges of both versions overlaid at 150, 400 and 600 mm from the centre. The orange trailing edge keeps its size and the black one gets smaller." loading="lazy">
+  <figcaption>The edges of both versions at three distances from the centre, all at the same scale and without the elevon.</figcaption>
+</figure>
+
+<p>In the files the elevon is joined to the wing, because the aerodynamic analysis needed a single solid. On the real aircraft the wing is fixed and the elevon moves, so the edge of the wing is round along the whole span. The drawing shows it that way, with the trailing edges taken from the models I exported before adding the elevons.</p>
+
+<p>The constant radius has other consequences:</p>
+<ul>
+  <li><strong>The wing is thicker.</strong> A trailing edge of 10 mm needs more height behind. The section grows by 1.0 mm at the centre panel and by 2.4 mm at the kink, the volume by 0.66 litres and the frontal area by 8 %.</li>
+  <li><strong>There is a larger step at the elevon.</strong> The elevon is a 5 mm plate, level with the bottom of the wing. In the Base the wing ends 1 to 2 mm above it. With constant corners it ends 5 mm above it along the whole joint.</li>
+  <li><strong>The solid is simpler.</strong> It has 132 to 138 faces instead of 163 to 167.</li>
+</ul>
+
+<h2>Reduced tail</h2>
+<p>Where the motor goes, the first version had a sort of large cone. I reduced it as much as I could, so that it only takes up the space of the motor. The new fairing is a half cylinder of 30 mm in diameter, a little more than the 28 mm of an A2212 motor, and it joins the wing with a curve on each side.</p>
+
+<figure>
+  <img src="img/fairing.webp" srcset="img/fairing-700.webp 700w, img/fairing.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Two centre panels side by side: one with a wide orange cone at the back, the other with a narrow orange fairing." loading="lazy">
+  <figcaption>The centre panel of the Base and of ReducedTail. The squares are 100 mm.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/fairing.en.svg" width="1280" height="840" alt="Rear view of the centre panel in both versions, with fairings of 134.1 by 51.9 mm and 55.9 by 36.0 mm." loading="lazy">
+  <figcaption>The same panel from behind, in millimetres. In orange, the flat face where the fairing ends.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Measurement</th><th scope="col">Base</th><th scope="col">ReducedTail</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Rear face</th><td>134 × 52 mm</td><td>56 × 36 mm</td></tr>
+    <tr><th scope="row">Area of the rear face</th><td>45.4 cm²</td><td>12.2 cm²</td></tr>
+    <tr><th scope="row">Height above the wing</th><td>14.7 mm</td><td>none</td></tr>
+    <tr><th scope="row">Frontal area, whole aircraft</th><td>331 cm²</td><td>323 cm²</td></tr>
+    <tr><th scope="row">Volume</th><td>6.97 l</td><td>6.80 l</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The rear face loses 73 % of its area. From the front the difference is much smaller, 2 % of the total, because most of the cone was already hidden behind the wing. Only the top 14.7 mm stood out. The new fairing is lower than the highest point of the wing, so it can't be seen from the front at all, and there is nothing left to gain there. What changes most is the flat face at the back, just in front of the propeller.</p>
+
+<h2>Changed wings</h2>
+<p>In spite of the name, this change is in the winglets. The original one is the piece of the plan, a flat plate with its own outline that doesn't follow the wing. It starts with a vertical edge 6 mm ahead of the leading edge and ends 16 mm behind the trailing edge, next to the elevon.</p>
+
+<figure>
+  <img src="img/winglets.webp" srcset="img/winglets-700.webp 700w, img/winglets.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Two wing tips with their orange winglets, seen from outside and slightly from the front." loading="lazy">
+  <figcaption>The tip of ChangedWings, on the left, and of the Base, on the right.</figcaption>
+</figure>
+
+<p>In the new one the base follows the section of the wing at the tip. It has the same rounded nose, starts at the leading edge and ends at the trailing edge, to within a millimetre. There is no piece of winglet next to the elevon any more.</p>
+
+<figure>
+  <img src="img/winglets.en.svg" width="1280" height="2151" alt="Side view of three winglets over the wing section, with bases of 136, 117 and 114 mm and heights of 95.2, 95.2 and 87.1 mm." loading="lazy">
+  <figcaption>The winglets from the side, in millimetres. The section of the wing is taken 10 mm before the tip. Because of the sweep, its nose is 6 mm ahead of the edge at the winglet.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Measurement</th><th scope="col">Base</th><th scope="col">CW</th><th scope="col">RT + CW</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base of the winglet</th><td>136 mm</td><td>117 mm</td><td>114 mm</td></tr>
+    <tr><th scope="row">Height</th><td>95.2 mm</td><td>95.2 mm</td><td>87.1 mm</td></tr>
+    <tr><th scope="row">Distance to the leading edge</th><td>6 mm</td><td>&lt; 1 mm</td><td>&lt; 1 mm</td></tr>
+    <tr><th scope="row">Distance to the trailing edge</th><td>16 mm</td><td>&lt; 1 mm</td><td>&lt; 1 mm</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>One of the four combinations is different. In RT + CW the winglet is 87.1 mm tall, 8 mm less than in the others. That is intentional, but it means that this model can't be used to see the effect of the winglet alone.</p>
+
+<h2>The eight in numbers</h2>
+<p>I measured all of them the same way, on the STEP and STL files exported from Inventor. The frontal area is the shadow of the whole aircraft seen from the front, and the fairing face is the flat surface at the back.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">Span, mm</th><th scope="col">Length, mm</th><th scope="col">Height, mm</th><th scope="col">Volume, l</th><th scope="col">Frontal area, cm²</th><th scope="col">Fairing face, cm²</th><th scope="col">Faces</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>1336</td><td>648.1</td><td>95.2</td><td>6.97</td><td>331</td><td>45.4</td><td>165</td></tr>
+    <tr><th scope="row">CW</th><td>1336</td><td>649.5</td><td>95.2</td><td>6.97</td><td>331</td><td>45.4</td><td>167</td></tr>
+    <tr><th scope="row">RT</th><td>1336</td><td>648.1</td><td>95.2</td><td>6.80</td><td>323</td><td>12.2</td><td>163</td></tr>
+    <tr><th scope="row">RT + CW</th><td>1336</td><td>653.4</td><td>87.1</td><td>6.79</td><td>323</td><td>12.2</td><td>165</td></tr>
+    <tr><th scope="row">CC</th><td>1346</td><td>649.5</td><td>95.2</td><td>7.64</td><td>358</td><td>44.3</td><td>138</td></tr>
+    <tr><th scope="row">CC + CW</th><td>1346</td><td>650.4</td><td>95.3</td><td>7.62</td><td>358</td><td>44.3</td><td>132</td></tr>
+    <tr><th scope="row">CC + RT</th><td>1346</td><td>649.5</td><td>95.2</td><td>7.47</td><td>351</td><td>12.1</td><td>138</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>1346</td><td>650.4</td><td>95.3</td><td>7.46</td><td>351</td><td>12.1</td><td>132</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The constant corners add more frontal area than the reduced tail removes: 27 cm² against 7. The version with all three changes has 351 cm², more than the Base. This doesn't mean that it has more drag, because the shape matters too, but the reduced tail doesn't compensate for the thicker wing.</p>
+
+<h2>What I found when measuring</h2>
+<p><strong>A fairing out of place.</strong> The four versions with constant corners are 10 mm wider than the others. All the extra width is on one side of the centre panel, which measures 93 mm to the left of the motor and 83 mm to the right. The fairing is therefore 5 mm away from the middle of the wing. It still has to be corrected in the models before building any of these versions.</p>
+
+<figure>
+  <img src="img/offset.en.svg" width="1280" height="500" alt="Rear view of the centre panel with constant corners. The fairing is 5 mm to the right of the middle, with 93 mm of panel on one side and 83 on the other." loading="lazy">
+  <figcaption>The centre panel with constant corners from behind, in millimetres.</figcaption>
+</figure>
+
+<p><strong>A face that crosses itself.</strong> In the four versions without constant corners, FreeCAD marks the STEP file as invalid. The cause is one face on each side, the upper surface of the inner panel. FreeCAD can repair it, and the volume changes by 0.02 % or less. The four with constant corners didn't have this problem.</p>
+
+<h2>What the geometry doesn't say</h2>
+<p>These measurements show that the three changes do what I wanted in the shape. They don't show whether the aircraft flies better. For that I have to calculate the stability, the drag and the angle of the elevons for each version, with the real weights of the components. That is the subject of the third part, and it is also where the question about the constant corners gets its answer.</p>
+
+<h3>Files and tools</h3>
+<ul>
+  <li>Autodesk Inventor 2026 for the models, and FreeCAD 1.1 and Python for the measurements</li>
+  <li>The eight models, with their STEP and STL files, are on GitHub. Their names start with <code>berkirkSiloute</code>, followed by the changes: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

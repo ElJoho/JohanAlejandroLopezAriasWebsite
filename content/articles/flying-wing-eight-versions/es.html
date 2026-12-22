@@ -1,0 +1,201 @@
+---
+title: Un ala, ocho versiones: el ala volante Berkik 3, parte 2
+description: Tres cambios al modelo CAD de un ala volante de espuma, combinados en ocho versiones, con la razón de cada uno y lo que muestran las medidas de los sólidos.
+---
+<p>En la <a href="/es/articles/flying-wing-plan-to-cad/">primera parte</a> convertí el plano en papel del Berkik 3, un ala volante de espuma diseñada por <a href="https://paper-replika.com">Julius Perdana</a>, en un sólido en Autodesk Inventor. En esta parte modifico ese sólido. Tenía tres ideas, dos de ellas para que el ala fuera más fácil de construir y dos para mejorar su aerodinámica, y dibujé todas las combinaciones. Este artículo explica la razón de cada cambio y lo que le hace a la geometría.</p>
+
+<figure>
+  <img src="img/eight.webp" srcset="img/eight-700.webp 700w, img/eight.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Ocho alas volantes grises vistas desde atrás y desde arriba en dos columnas, con los bordes de salida, carenados y winglets modificados en naranja.">
+  <figcaption>Las ocho versiones desde atrás, con lo que cambia en naranja. Columna izquierda: Base, CW, RT y RT + CW. Columna derecha: las mismas cuatro con esquinas constantes.</figcaption>
+</figure>
+
+<h2>Tres cambios, ocho modelos</h2>
+<p>Estos son los cambios, con los nombres que tienen en los archivos:</p>
+<ul>
+  <li><strong>ConstantCorners (CC).</strong> Los bordes redondeados del ala conservan el mismo radio desde el centro hasta la punta. El propósito es que sea más fácil de fabricar con un molde.</li>
+  <li><strong>ReducedTail (RT).</strong> El carenado del motor queda lo más pequeño posible, para reducir el área frontal.</li>
+  <li><strong>ChangedWings (CW).</strong> Los winglets cambian de forma para ajustarse a la sección del ala en la punta, por la aerodinámica y también por la fabricación.</li>
+</ul>
+<p>Cada cambio puede estar o no estar, así que hay 2 × 2 × 2 = 8 modelos. Con todas las combinaciones, el efecto de un cambio se puede ver comparando dos modelos que solo se diferencian en eso. También se ve si un cambio se comporta igual cuando están los demás.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Versión</th><th scope="col">CC</th><th scope="col">RT</th><th scope="col">CW</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>–</td><td>–</td><td>–</td></tr>
+    <tr><th scope="row">CW</th><td>–</td><td>–</td><td>sí</td></tr>
+    <tr><th scope="row">RT</th><td>–</td><td>sí</td><td>–</td></tr>
+    <tr><th scope="row">RT + CW</th><td>–</td><td>sí</td><td>sí</td></tr>
+    <tr><th scope="row">CC</th><td>sí</td><td>–</td><td>–</td></tr>
+    <tr><th scope="row">CC + CW</th><td>sí</td><td>–</td><td>sí</td></tr>
+    <tr><th scope="row">CC + RT</th><td>sí</td><td>sí</td><td>–</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>sí</td><td>sí</td><td>sí</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>La base no es el modelo de la parte 1</h2>
+<p>La Base ya tiene los bordes redondeados. El modelo de la primera parte terminaba en una línea afilada, y sus secciones eran de 6 a 7 mm más delgadas que las del plano. La Base es un poco más gruesa, aunque sigue siendo más delgada que el plano, que tiene 46,2 mm en el centro y 23,6 mm en el quiebre donde cambia la flecha.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Medida</th><th scope="col">Parte 1</th><th scope="col">Base</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Altura de la sección, centro</th><td>39,0 mm</td><td>41,2 mm</td></tr>
+    <tr><th scope="row">Altura de la sección, quiebre</th><td>17,3 mm</td><td>19,9 mm</td></tr>
+    <tr><th scope="row">Borde de salida</th><td>afilado</td><td>radio de 4,0 a 3,1 mm</td></tr>
+    <tr><th scope="row">Cara trasera del carenado</th><td>146 × 56 mm</td><td>134 × 52 mm</td></tr>
+    <tr><th scope="row">Volumen</th><td>5,79 l</td><td>6,97 l</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Esquinas constantes</h2>
+<p>Si a futuro el ala se hace en un molde, es más fácil cuando los bordes no cambian a lo largo de la envergadura. Por eso traté de mantener su diámetro constante, o casi. La pregunta era cuánto afecta eso a la aerodinámica. Si la afectación es poca, las esquinas constantes se pueden usar.</p>
+
+<figure>
+  <img src="img/edges.webp" srcset="img/edges-700.webp 700w, img/edges.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Ala volante gris vista desde atrás con una franja naranja delgada a lo largo de todo el borde de salida." loading="lazy">
+  <figcaption>El borde de salida con radio constante, en naranja.</figcaption>
+</figure>
+
+<p>Para revisar el resultado corté los sólidos a once distancias del centro y medí la curvatura de los bordes. Estos son los radios en siete de ellas, en milímetros. En el borde de ataque es el arco más pequeño, el de la nariz:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Desde el centro</th><th scope="col">Borde de salida, Base</th><th scope="col">Borde de salida, CC</th><th scope="col">Borde de ataque, Base</th><th scope="col">Borde de ataque, CC</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">83 mm</th><td>4,0</td><td>5,0</td><td>3,0</td><td>1,5</td></tr>
+    <tr><th scope="row">120 mm</th><td>3,9</td><td>5,0</td><td>2,8</td><td>1,5</td></tr>
+    <tr><th scope="row">200 mm</th><td>3,7</td><td>5,0</td><td>2,7</td><td>1,5</td></tr>
+    <tr><th scope="row">280 mm</th><td>3,5</td><td>5,0</td><td>2,9</td><td>1,5</td></tr>
+    <tr><th scope="row">400 mm</th><td>3,4</td><td>5,0</td><td>3,0</td><td>1,5</td></tr>
+    <tr><th scope="row">500 mm</th><td>3,3</td><td>5,0</td><td>3,1</td><td>1,5</td></tr>
+    <tr><th scope="row">640 mm</th><td>3,1</td><td>5,0</td><td>3,1</td><td>1,5</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>En la Base, el radio del borde de salida baja un 22 % desde el panel central hasta la punta. Con las esquinas constantes es de 5,0 mm en todas las secciones, y el del borde de ataque es de 1,5 mm en todas. El borde de ataque ya era casi constante en la Base, pero más redondo. El nuevo es más afilado.</p>
+
+<figure>
+  <img src="img/edges.es.svg" width="1280" height="1508" alt="Bordes de ataque y de salida de las dos versiones superpuestos a 150, 400 y 600 mm del centro. El borde de salida naranja conserva su tamaño y el negro se hace más pequeño." loading="lazy">
+  <figcaption>Los bordes de las dos versiones a tres distancias del centro, todos a la misma escala y sin el elevón.</figcaption>
+</figure>
+
+<p>En los archivos el elevón está unido al ala, porque el análisis aerodinámico necesitaba un solo sólido. En el avión real el ala es fija y el elevón se mueve, así que el borde del ala es redondo en toda la envergadura. El dibujo lo muestra así, con los bordes de salida tomados de los modelos que exporté antes de agregar los elevones.</p>
+
+<p>El radio constante tiene otras consecuencias:</p>
+<ul>
+  <li><strong>El ala es más gruesa.</strong> Un borde de salida de 10 mm necesita más altura atrás. La sección crece 1,0 mm en el panel central y 2,4 mm en el quiebre, el volumen 0,66 litros y el área frontal un 8 %.</li>
+  <li><strong>El escalón con el elevón es más grande.</strong> El elevón es una placa de 5 mm, a ras con la parte de abajo del ala. En la Base, el ala termina entre 1 y 2 mm por encima de él. Con las esquinas constantes termina 5 mm por encima en toda la unión.</li>
+  <li><strong>El sólido es más simple.</strong> Tiene de 132 a 138 caras en vez de 163 a 167.</li>
+</ul>
+
+<h2>Cola reducida</h2>
+<p>En el área donde va el motor, la versión inicial tenía una especie de cono grande. Lo reduje al máximo posible, para que ocupara solo la parte que corresponde al motor. El carenado nuevo es medio cilindro de 30 mm de diámetro, un poco más que los 28 mm de un motor A2212, y se une al ala con una curva a cada lado.</p>
+
+<figure>
+  <img src="img/fairing.webp" srcset="img/fairing-700.webp 700w, img/fairing.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Dos paneles centrales, uno al lado del otro: uno con un cono naranja ancho atrás y el otro con un carenado naranja angosto." loading="lazy">
+  <figcaption>El panel central de la Base y el de ReducedTail. Los cuadros son de 100 mm.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/fairing.es.svg" width="1280" height="840" alt="Vista trasera del panel central en las dos versiones, con carenados de 134,1 por 51,9 mm y de 55,9 por 36,0 mm." loading="lazy">
+  <figcaption>El mismo panel desde atrás, en milímetros. En naranja, la cara plana donde termina el carenado.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Medida</th><th scope="col">Base</th><th scope="col">ReducedTail</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Cara trasera</th><td>134 × 52 mm</td><td>56 × 36 mm</td></tr>
+    <tr><th scope="row">Área de la cara trasera</th><td>45,4 cm²</td><td>12,2 cm²</td></tr>
+    <tr><th scope="row">Altura sobre el ala</th><td>14,7 mm</td><td>ninguna</td></tr>
+    <tr><th scope="row">Área frontal, avión completo</th><td>331 cm²</td><td>323 cm²</td></tr>
+    <tr><th scope="row">Volumen</th><td>6,97 l</td><td>6,80 l</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>La cara trasera pierde el 73 % de su área. De frente la diferencia es mucho menor, un 2 % del total, porque la mayor parte del cono ya quedaba escondida detrás del ala. Solo sobresalían los 14,7 mm de arriba. El carenado nuevo es más bajo que el punto más alto del ala, así que de frente ya no se ve, y ahí no queda nada más por ganar. Lo que más cambia es la cara plana de atrás, justo delante de la hélice.</p>
+
+<h2>Winglets modificados</h2>
+<p>A pesar del nombre, ChangedWings es un cambio en los winglets. El original es la pieza del plano, una placa plana con su propio contorno, que no sigue al ala. Empieza con un borde vertical 6 mm adelante del borde de ataque y termina 16 mm detrás del borde de salida, al lado del elevón.</p>
+
+<figure>
+  <img src="img/winglets.webp" srcset="img/winglets-700.webp 700w, img/winglets.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Dos puntas de ala con sus winglets naranjas, vistas desde afuera y un poco de frente." loading="lazy">
+  <figcaption>La punta de ChangedWings, a la izquierda, y la de la Base, a la derecha.</figcaption>
+</figure>
+
+<p>En el nuevo, la base sigue la sección del ala en la punta. Tiene la misma nariz redondeada, empieza en el borde de ataque y termina en el borde de salida, con menos de un milímetro de diferencia. Ya no queda un pedazo de winglet al lado del elevón.</p>
+
+<figure>
+  <img src="img/winglets.es.svg" width="1280" height="2151" alt="Vista lateral de tres winglets sobre la sección del ala, con bases de 136, 117 y 114 mm y alturas de 95,2, 95,2 y 87,1 mm." loading="lazy">
+  <figcaption>Los winglets de lado, en milímetros. La sección del ala está tomada 10 mm antes de la punta. Por la flecha, su nariz queda 6 mm adelante del borde que hay en el winglet.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Medida</th><th scope="col">Base</th><th scope="col">CW</th><th scope="col">RT + CW</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base del winglet</th><td>136 mm</td><td>117 mm</td><td>114 mm</td></tr>
+    <tr><th scope="row">Altura</th><td>95,2 mm</td><td>95,2 mm</td><td>87,1 mm</td></tr>
+    <tr><th scope="row">Distancia al borde de ataque</th><td>6 mm</td><td>&lt; 1 mm</td><td>&lt; 1 mm</td></tr>
+    <tr><th scope="row">Distancia al borde de salida</th><td>16 mm</td><td>&lt; 1 mm</td><td>&lt; 1 mm</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Una de las cuatro combinaciones es distinta. En RT + CW el winglet mide 87,1 mm de alto, 8 mm menos que en las demás. Es intencional, pero significa que ese modelo no sirve para ver el efecto del winglet por sí solo.</p>
+
+<h2>Las ocho en números</h2>
+<p>Las medí todas de la misma manera, sobre los archivos STEP y STL exportados de Inventor. El área frontal es la sombra del avión completo visto de frente, y la cara del carenado es la superficie plana de atrás.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Versión</th><th scope="col">Envergadura, mm</th><th scope="col">Largo, mm</th><th scope="col">Alto, mm</th><th scope="col">Volumen, l</th><th scope="col">Área frontal, cm²</th><th scope="col">Cara del carenado, cm²</th><th scope="col">Caras</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>1336</td><td>648,1</td><td>95,2</td><td>6,97</td><td>331</td><td>45,4</td><td>165</td></tr>
+    <tr><th scope="row">CW</th><td>1336</td><td>649,5</td><td>95,2</td><td>6,97</td><td>331</td><td>45,4</td><td>167</td></tr>
+    <tr><th scope="row">RT</th><td>1336</td><td>648,1</td><td>95,2</td><td>6,80</td><td>323</td><td>12,2</td><td>163</td></tr>
+    <tr><th scope="row">RT + CW</th><td>1336</td><td>653,4</td><td>87,1</td><td>6,79</td><td>323</td><td>12,2</td><td>165</td></tr>
+    <tr><th scope="row">CC</th><td>1346</td><td>649,5</td><td>95,2</td><td>7,64</td><td>358</td><td>44,3</td><td>138</td></tr>
+    <tr><th scope="row">CC + CW</th><td>1346</td><td>650,4</td><td>95,3</td><td>7,62</td><td>358</td><td>44,3</td><td>132</td></tr>
+    <tr><th scope="row">CC + RT</th><td>1346</td><td>649,5</td><td>95,2</td><td>7,47</td><td>351</td><td>12,1</td><td>138</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>1346</td><td>650,4</td><td>95,3</td><td>7,46</td><td>351</td><td>12,1</td><td>132</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Las esquinas constantes agregan más área frontal de la que quita la cola reducida: 27 cm² contra 7. La versión con los tres cambios tiene 351 cm², más que la Base. Eso no quiere decir que tenga más arrastre, porque la forma también importa, pero la cola reducida no compensa el ala más gruesa.</p>
+
+<h2>Lo que encontré al medir</h2>
+<p><strong>Un carenado fuera de su sitio.</strong> Las cuatro versiones con esquinas constantes son 10 mm más anchas que las otras. Todo el ancho adicional está a un solo lado del panel central, que mide 93 mm a la izquierda del motor y 83 mm a la derecha. Por eso el carenado está a 5 mm del centro del ala. Falta corregirlo en los modelos antes de construir cualquiera de estas versiones.</p>
+
+<figure>
+  <img src="img/offset.es.svg" width="1280" height="500" alt="Vista trasera del panel central con esquinas constantes. El carenado está 5 mm a la derecha del centro, con 93 mm de panel a un lado y 83 al otro." loading="lazy">
+  <figcaption>El panel central con esquinas constantes desde atrás, en milímetros.</figcaption>
+</figure>
+
+<p><strong>Una cara que se cruza consigo misma.</strong> En las cuatro versiones sin esquinas constantes, FreeCAD marca el archivo STEP como inválido. La causa es una cara a cada lado, la superficie superior del panel interior. FreeCAD la puede reparar, y el volumen cambia un 0,02 % o menos. Las cuatro con esquinas constantes no tenían ese problema.</p>
+
+<h2>Lo que la geometría no dice</h2>
+<p>Estas medidas muestran que los tres cambios hacen en la forma lo que yo quería. No muestran si el avión vuela mejor. Para eso hay que calcular la estabilidad, el arrastre y el ángulo de los elevones de cada versión, con los pesos reales de los componentes. De eso trata la tercera parte, y ahí también se responde la pregunta de las esquinas constantes.</p>
+
+<h3>Archivos y herramientas</h3>
+<ul>
+  <li>Autodesk Inventor 2026 para los modelos, y FreeCAD 1.1 y Python para las medidas</li>
+  <li>Los ocho modelos, con sus archivos STEP y STL, están en GitHub. Sus nombres empiezan con <code>berkirkSiloute</code>, seguido de los cambios: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

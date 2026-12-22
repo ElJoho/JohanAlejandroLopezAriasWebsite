@@ -1,0 +1,201 @@
+---
+title: Ein Flügel, acht Versionen: der Nurflügler Berkik 3, Teil 2
+description: Drei Änderungen am CAD-Modell eines Nurflüglers aus Schaumstoff, kombiniert zu acht Versionen, mit dem Grund für jede Änderung und dem, was die Maße der Volumenkörper zeigen.
+---
+<p>Im <a href="/de/articles/flying-wing-plan-to-cad/">ersten Teil</a> habe ich den Papierplan des Berkik 3, eines Nurflüglers aus Schaumstoff von <a href="https://paper-replika.com">Julius Perdana</a>, in Autodesk Inventor in einen Volumenkörper verwandelt. In diesem Teil ändere ich diesen Körper. Ich hatte drei Ideen, zwei davon für einen einfacheren Bau und zwei für eine bessere Aerodynamik, und habe alle Kombinationen gezeichnet. Dieser Artikel erklärt den Grund für jede Änderung und was sie an der Geometrie bewirkt.</p>
+
+<figure>
+  <img src="img/eight.webp" srcset="img/eight-700.webp 700w, img/eight.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Acht graue Nurflügler von hinten oben in zwei Spalten, die geänderten Hinterkanten, Verkleidungen und Winglets in Orange.">
+  <figcaption>Die acht Versionen von hinten, die Änderungen in Orange. Linke Spalte: Basis, CW, RT und RT + CW. Rechte Spalte: dieselben vier mit konstanten Kantenradien.</figcaption>
+</figure>
+
+<h2>Drei Änderungen, acht Modelle</h2>
+<p>Das sind die Änderungen, mit den Namen aus den Dateien:</p>
+<ul>
+  <li><strong>ConstantCorners (CC).</strong> Die verrundeten Kanten des Flügels behalten von der Mitte bis zur Spitze denselben Radius. So soll er sich leichter in einer Form herstellen lassen.</li>
+  <li><strong>ReducedTail (RT).</strong> Die Motorverkleidung wird so klein wie möglich, um die Stirnfläche zu verringern.</li>
+  <li><strong>ChangedWings (CW).</strong> Die Winglets bekommen eine andere Form, die zum Flügelquerschnitt an der Spitze passt, wegen der Aerodynamik und auch wegen der Herstellung.</li>
+</ul>
+<p>Jede Änderung kann vorhanden sein oder nicht, das ergibt 2 × 2 × 2 = 8 Modelle. Mit allen Kombinationen lässt sich die Wirkung einer Änderung an zwei Modellen ablesen, die sich nur darin unterscheiden. Man sieht auch, ob sie sich gleich verhält, wenn die anderen dazukommen.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">CC</th><th scope="col">RT</th><th scope="col">CW</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Basis</th><td>–</td><td>–</td><td>–</td></tr>
+    <tr><th scope="row">CW</th><td>–</td><td>–</td><td>ja</td></tr>
+    <tr><th scope="row">RT</th><td>–</td><td>ja</td><td>–</td></tr>
+    <tr><th scope="row">RT + CW</th><td>–</td><td>ja</td><td>ja</td></tr>
+    <tr><th scope="row">CC</th><td>ja</td><td>–</td><td>–</td></tr>
+    <tr><th scope="row">CC + CW</th><td>ja</td><td>–</td><td>ja</td></tr>
+    <tr><th scope="row">CC + RT</th><td>ja</td><td>ja</td><td>–</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>ja</td><td>ja</td><td>ja</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Die Basis ist nicht das Modell aus Teil 1</h2>
+<p>Die Basis hat bereits verrundete Kanten. Das Modell aus dem ersten Teil endete in einer scharfen Linie, und seine Querschnitte waren 6 bis 7 mm dünner als im Plan. Die Basis ist etwas dicker, aber immer noch dünner als der Plan mit 46,2 mm in der Mitte und 23,6 mm am Knick, wo sich die Pfeilung ändert.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Maß</th><th scope="col">Teil 1</th><th scope="col">Basis</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Höhe des Querschnitts, Mitte</th><td>39,0 mm</td><td>41,2 mm</td></tr>
+    <tr><th scope="row">Höhe des Querschnitts, Knick</th><td>17,3 mm</td><td>19,9 mm</td></tr>
+    <tr><th scope="row">Hinterkante</th><td>scharf</td><td>Radius von 4,0 bis 3,1 mm</td></tr>
+    <tr><th scope="row">Heckfläche der Verkleidung</th><td>146 × 56 mm</td><td>134 × 52 mm</td></tr>
+    <tr><th scope="row">Volumen</th><td>5,79 l</td><td>6,97 l</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Konstante Kantenradien</h2>
+<p>Falls der Flügel später in einer Form entsteht, ist das einfacher, wenn sich die Kanten entlang der Spannweite nicht ändern. Deshalb habe ich versucht, ihren Durchmesser konstant zu halten, oder fast. Die Frage war, wie stark das die Aerodynamik beeinflusst. Ist der Einfluss klein, kann man die konstanten Radien verwenden.</p>
+
+<figure>
+  <img src="img/edges.webp" srcset="img/edges-700.webp 700w, img/edges.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Grauer Nurflügler von hinten mit einem schmalen orangefarbenen Streifen entlang der ganzen Hinterkante." loading="lazy">
+  <figcaption>Die Hinterkante mit konstantem Radius, in Orange.</figcaption>
+</figure>
+
+<p>Zur Kontrolle habe ich die Volumenkörper in elf Abständen von der Mitte geschnitten und die Krümmung der Kanten gemessen. Das sind die Radien an sieben davon, in Millimetern. An der Vorderkante ist es der kleinste Bogen, der an der Nase:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Von der Mitte</th><th scope="col">Hinten, Basis</th><th scope="col">Hinten, CC</th><th scope="col">Vorn, Basis</th><th scope="col">Vorn, CC</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">83 mm</th><td>4,0</td><td>5,0</td><td>3,0</td><td>1,5</td></tr>
+    <tr><th scope="row">120 mm</th><td>3,9</td><td>5,0</td><td>2,8</td><td>1,5</td></tr>
+    <tr><th scope="row">200 mm</th><td>3,7</td><td>5,0</td><td>2,7</td><td>1,5</td></tr>
+    <tr><th scope="row">280 mm</th><td>3,5</td><td>5,0</td><td>2,9</td><td>1,5</td></tr>
+    <tr><th scope="row">400 mm</th><td>3,4</td><td>5,0</td><td>3,0</td><td>1,5</td></tr>
+    <tr><th scope="row">500 mm</th><td>3,3</td><td>5,0</td><td>3,1</td><td>1,5</td></tr>
+    <tr><th scope="row">640 mm</th><td>3,1</td><td>5,0</td><td>3,1</td><td>1,5</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Bei der Basis nimmt der Radius der Hinterkante vom Mittelstück bis zur Spitze um 22 % ab. Mit konstanten Kantenradien beträgt er in allen Querschnitten 5,0 mm, an der Vorderkante überall 1,5 mm. Die Vorderkante war schon bei der Basis fast konstant, aber runder. Die neue ist schärfer.</p>
+
+<figure>
+  <img src="img/edges.de.svg" width="1280" height="1508" alt="Vorder- und Hinterkanten beider Versionen übereinander, 150, 400 und 600 mm von der Mitte. Die orangefarbene Hinterkante behält ihre Größe, die schwarze wird kleiner." loading="lazy">
+  <figcaption>Die Kanten beider Versionen in drei Abständen von der Mitte, alle im selben Maßstab und ohne Elevon.</figcaption>
+</figure>
+
+<p>In den Dateien ist das Elevon mit dem Flügel verbunden, weil die aerodynamische Analyse einen einzigen Volumenkörper brauchte. Am echten Flugzeug ist der Flügel fest und das Elevon beweglich, die Kante des Flügels ist also über die ganze Spannweite rund. So zeigt es die Zeichnung, mit Hinterkanten aus den Modellen, die ich vor dem Hinzufügen der Elevons exportiert habe.</p>
+
+<p>Der konstante Radius hat weitere Folgen:</p>
+<ul>
+  <li><strong>Der Flügel ist dicker.</strong> Eine 10 mm dicke Hinterkante braucht hinten mehr Höhe. Der Querschnitt wächst am Mittelstück um 1,0 mm und am Knick um 2,4 mm, das Volumen um 0,66 Liter und die Stirnfläche um 8 %.</li>
+  <li><strong>Die Stufe zum Elevon ist größer.</strong> Das Elevon ist eine 5 mm dicke Platte, bündig mit der Unterseite des Flügels. Bei der Basis endet der Flügel 1 bis 2 mm darüber. Mit konstanten Kantenradien sind es an der ganzen Verbindung 5 mm.</li>
+  <li><strong>Der Volumenkörper ist einfacher.</strong> Er hat 132 bis 138 Flächen statt 163 bis 167.</li>
+</ul>
+
+<h2>Verkleinertes Heck</h2>
+<p>An der Stelle des Motors hatte die erste Version eine Art großen Kegel. Ich habe ihn so weit wie möglich verkleinert, damit er nur noch den Platz des Motors einnimmt. Die neue Verkleidung ist ein halber Zylinder mit 30 mm Durchmesser, etwas mehr als die 28 mm eines A2212-Motors, und geht auf beiden Seiten mit einer Rundung in den Flügel über.</p>
+
+<figure>
+  <img src="img/fairing.webp" srcset="img/fairing-700.webp 700w, img/fairing.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Zwei Mittelstücke nebeneinander: eines mit einem breiten orangefarbenen Kegel am Heck, das andere mit einer schmalen orangefarbenen Verkleidung." loading="lazy">
+  <figcaption>Das Mittelstück der Basis und von ReducedTail. Die Quadrate messen 100 mm.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/fairing.de.svg" width="1280" height="840" alt="Rückansicht des Mittelstücks in beiden Versionen, mit Verkleidungen von 134,1 mal 51,9 mm und 55,9 mal 36,0 mm." loading="lazy">
+  <figcaption>Dasselbe Mittelstück von hinten, in Millimetern. In Orange die ebene Fläche, an der die Verkleidung endet.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Maß</th><th scope="col">Basis</th><th scope="col">ReducedTail</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Heckfläche</th><td>134 × 52 mm</td><td>56 × 36 mm</td></tr>
+    <tr><th scope="row">Größe der Heckfläche</th><td>45,4 cm²</td><td>12,2 cm²</td></tr>
+    <tr><th scope="row">Höhe über dem Flügel</th><td>14,7 mm</td><td>keine</td></tr>
+    <tr><th scope="row">Stirnfläche, ganzes Flugzeug</th><td>331 cm²</td><td>323 cm²</td></tr>
+    <tr><th scope="row">Volumen</th><td>6,97 l</td><td>6,80 l</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Die Heckfläche verliert 73 % ihrer Größe. Von vorn ist der Unterschied viel kleiner, 2 % der gesamten Stirnfläche, weil der größte Teil des Kegels schon hinter dem Flügel verborgen war. Nur die oberen 14,7 mm ragten heraus. Die neue Verkleidung ist niedriger als der höchste Punkt des Flügels. Von vorn ist sie nicht mehr zu sehen, und dort gibt es nichts mehr zu gewinnen. Am meisten ändert sich die ebene Fläche am Heck, direkt vor dem Propeller.</p>
+
+<h2>Geänderte Winglets</h2>
+<p>Trotz des Namens betrifft ChangedWings die Winglets. Das ursprüngliche ist das Teil aus dem Plan, eine flache Platte mit eigenem Umriss, der dem Flügel nicht folgt. Es beginnt mit einer senkrechten Kante 6 mm vor der Vorderkante und endet 16 mm hinter der Hinterkante, neben dem Elevon.</p>
+
+<figure>
+  <img src="img/winglets.webp" srcset="img/winglets-700.webp 700w, img/winglets.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="Zwei Flügelspitzen mit orangefarbenen Winglets, von außen und leicht von vorn gesehen." loading="lazy">
+  <figcaption>Die Spitze von ChangedWings, links, und der Basis, rechts.</figcaption>
+</figure>
+
+<p>Beim neuen folgt die Unterkante dem Flügelquerschnitt an der Spitze. Sie hat dieselbe runde Nase, beginnt an der Vorderkante und endet an der Hinterkante, auf einen Millimeter genau. Neben dem Elevon steht kein Stück Winglet mehr.</p>
+
+<figure>
+  <img src="img/winglets.de.svg" width="1280" height="2151" alt="Seitenansicht von drei Winglets über dem Flügelquerschnitt, mit Unterkanten von 136, 117 und 114 mm und Höhen von 95,2, 95,2 und 87,1 mm." loading="lazy">
+  <figcaption>Die Winglets von der Seite, in Millimetern. Der Flügelquerschnitt liegt 10 mm vor der Spitze. Wegen der Pfeilung liegt seine Nase 6 mm weiter vorn als die Kante am Winglet.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Maß</th><th scope="col">Basis</th><th scope="col">CW</th><th scope="col">RT + CW</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Unterkante des Winglets</th><td>136 mm</td><td>117 mm</td><td>114 mm</td></tr>
+    <tr><th scope="row">Höhe</th><td>95,2 mm</td><td>95,2 mm</td><td>87,1 mm</td></tr>
+    <tr><th scope="row">Abstand zur Vorderkante</th><td>6 mm</td><td>&lt; 1 mm</td><td>&lt; 1 mm</td></tr>
+    <tr><th scope="row">Abstand zur Hinterkante</th><td>16 mm</td><td>&lt; 1 mm</td><td>&lt; 1 mm</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Eine der vier Kombinationen ist anders. Bei RT + CW ist das Winglet 87,1 mm hoch, 8 mm niedriger als bei den übrigen. Das ist Absicht, aber dieses Modell eignet sich dadurch nicht, um die Wirkung des Winglets allein zu sehen.</p>
+
+<h2>Die acht in Zahlen</h2>
+<p>Ich habe alle auf dieselbe Weise gemessen, an den STEP- und STL-Dateien aus Inventor. Die Stirnfläche ist der Schatten des ganzen Flugzeugs von vorn, die Heckfläche ist die ebene Fläche am Ende der Verkleidung.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">Spannweite, mm</th><th scope="col">Länge, mm</th><th scope="col">Höhe, mm</th><th scope="col">Volumen, l</th><th scope="col">Stirnfläche, cm²</th><th scope="col">Heckfläche, cm²</th><th scope="col">Flächen</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Basis</th><td>1336</td><td>648,1</td><td>95,2</td><td>6,97</td><td>331</td><td>45,4</td><td>165</td></tr>
+    <tr><th scope="row">CW</th><td>1336</td><td>649,5</td><td>95,2</td><td>6,97</td><td>331</td><td>45,4</td><td>167</td></tr>
+    <tr><th scope="row">RT</th><td>1336</td><td>648,1</td><td>95,2</td><td>6,80</td><td>323</td><td>12,2</td><td>163</td></tr>
+    <tr><th scope="row">RT + CW</th><td>1336</td><td>653,4</td><td>87,1</td><td>6,79</td><td>323</td><td>12,2</td><td>165</td></tr>
+    <tr><th scope="row">CC</th><td>1346</td><td>649,5</td><td>95,2</td><td>7,64</td><td>358</td><td>44,3</td><td>138</td></tr>
+    <tr><th scope="row">CC + CW</th><td>1346</td><td>650,4</td><td>95,3</td><td>7,62</td><td>358</td><td>44,3</td><td>132</td></tr>
+    <tr><th scope="row">CC + RT</th><td>1346</td><td>649,5</td><td>95,2</td><td>7,47</td><td>351</td><td>12,1</td><td>138</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>1346</td><td>650,4</td><td>95,3</td><td>7,46</td><td>351</td><td>12,1</td><td>132</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Die konstanten Kantenradien bringen mehr Stirnfläche, als das verkleinerte Heck einspart: 27 cm² gegen 7. Die Version mit allen drei Änderungen hat 351 cm², mehr als die Basis. Das heißt nicht, dass sie mehr Widerstand hat, denn auch die Form zählt, aber das kleinere Heck gleicht den dickeren Flügel nicht aus.</p>
+
+<h2>Was beim Messen auffiel</h2>
+<p><strong>Eine Verkleidung am falschen Platz.</strong> Die vier Versionen mit konstanten Kantenradien sind 10 mm breiter als die anderen. Die zusätzliche Breite liegt ganz auf einer Seite des Mittelstücks, das links vom Motor 93 mm und rechts 83 mm misst. Die Verkleidung sitzt deshalb 5 mm neben der Mitte des Flügels. Das muss in den Modellen noch korrigiert werden, bevor eine dieser Versionen gebaut wird.</p>
+
+<figure>
+  <img src="img/offset.de.svg" width="1280" height="500" alt="Rückansicht des Mittelstücks mit konstanten Kantenradien. Die Verkleidung sitzt 5 mm rechts der Mitte, mit 93 mm auf der einen und 83 mm auf der anderen Seite." loading="lazy">
+  <figcaption>Das Mittelstück mit konstanten Kantenradien von hinten, in Millimetern.</figcaption>
+</figure>
+
+<p><strong>Eine Fläche, die sich selbst schneidet.</strong> Bei den vier Versionen ohne konstante Kantenradien meldet FreeCAD die STEP-Datei als ungültig. Ursache ist auf jeder Seite eine Fläche, die Oberseite des Innenflügels. FreeCAD kann sie reparieren, und das Volumen ändert sich um höchstens 0,02 %. Die vier mit konstanten Kantenradien hatten dieses Problem nicht.</p>
+
+<h2>Was die Geometrie nicht verrät</h2>
+<p>Diese Maße zeigen, dass die drei Änderungen an der Form das tun, was ich wollte. Sie zeigen nicht, ob das Flugzeug besser fliegt. Dafür muss ich für jede Version die Stabilität, den Widerstand und den Winkel der Elevons berechnen, mit den echten Gewichten der Bauteile. Darum geht es im dritten Teil, und dort wird auch die Frage nach den konstanten Kantenradien beantwortet.</p>
+
+<h3>Dateien und Werkzeuge</h3>
+<ul>
+  <li>Autodesk Inventor 2026 für die Modelle, FreeCAD 1.1 und Python für die Messungen</li>
+  <li>Die acht Modelle mit ihren STEP- und STL-Dateien liegen auf GitHub. Ihre Namen beginnen mit <code>berkirkSiloute</code>, gefolgt von den Änderungen: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

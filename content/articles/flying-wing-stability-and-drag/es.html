@@ -1,0 +1,182 @@
+---
+title: Estabilidad y arrastre de ocho alas: el ala volante Berkik 3, parte 3
+description: Comparar con AVL y XFoil ocho versiones de un ala volante de espuma antes de construir una: balance, ángulo de los elevones, arrastre, pesos de los componentes y hasta dónde se puede confiar en los números.
+---
+<p>En la <a href="/es/articles/flying-wing-eight-versions/">segunda parte</a> terminé con ocho versiones de la misma ala volante y una pregunta: ¿las esquinas constantes, que la harían más fácil de fabricar, dañan la aerodinámica? En esta parte busco la respuesta con cálculos. También reviso si el ala puede volar nivelada, que importa más que cualquier diferencia entre las versiones.</p>
+
+<figure>
+  <img src="img/sections.webp" srcset="img/sections-700.webp 700w, img/sections.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Cincuenta y siete secciones de ala naranjas, de pie una al lado de la otra, que juntas dibujan la forma del ala volante.">
+  <figcaption>Lo que recibe el programa: no el sólido, sino sus secciones. Son 29 en cada mitad del ala, contando la del centro.</figcaption>
+</figure>
+
+<p>Nada de esto ha volado ni ha pasado por un túnel de viento. Son estimaciones para comparar las versiones entre sí, hechas con los valores del plano original: 700 g y el centro de gravedad a 260 mm de la nariz. Al final explico qué cambia con los pesos reales.</p>
+
+<h2>Dos programas y lo que pueden ver</h2>
+<p>Usé dos programas gratuitos que se complementan:</p>
+<ul>
+  <li><strong>AVL</strong> reduce el ala a una lámina delgada con curvatura y torsión, y calcula cómo se reparte la sustentación sobre ella. De ahí salen el balance, la estabilidad y la parte del arrastre que causa la sustentación. No sabe nada de fricción ni de espesor.</li>
+  <li><strong>XFoil</strong> toma una sola sección y calcula su sustentación y su arrastre incluyendo la fricción del aire. Lo usé a 11 distancias del centro en cada versión, y corregí el modelo de AVL con sus resultados.</li>
+</ul>
+<p>Los dos necesitan secciones y no un sólido, así que un script corta los archivos STEP con FreeCAD y les pasa los contornos. Toda la comparación está hecha a 12 m/s, unos 43 km/h, con aire a nivel del mar.</p>
+<p>Este método no lo ve todo. El carenado del motor no entra en el modelo de AVL, y el escalón entre el ala y el elevón se tiene en cuenta solo en parte. Sirve para ordenar versiones, no para predecir números exactos. Por la forma en que funciona, no considero significativas estas diferencias: menos de 1° de elevón, menos de 0,0010 en el coeficiente de arrastre o menos de 0,3 en la relación entre sustentación y arrastre.</p>
+
+<h2>Balance</h2>
+<p>Un avión es estable en cabeceo cuando su centro de gravedad está adelante de su punto neutro. Si una ráfaga le sube la nariz, la misma sustentación la vuelve a bajar. La distancia entre los dos puntos, como porcentaje de la cuerda promedio, es el margen estático. En un ala volante, entre el 5 y el 10 % es un rango común. Con menos es nerviosa. Con más necesita mucho elevón.</p>
+
+<figure>
+  <img src="img/balance.es.svg" width="1280" height="721" alt="Ala vista desde arriba con el centro de gravedad a 260 mm de la nariz y los puntos neutros a 274,6 y 278,1 mm." loading="lazy">
+  <figcaption>El centro de gravedad del plano y los puntos neutros, medidos desde la nariz. CC es la versión con esquinas constantes.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Versión</th><th scope="col">Punto neutro, mm</th><th scope="col">Margen, %</th><th scope="col">Elevón a 12 m/s, °</th><th scope="col">Guiñada</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>278,1</td><td>6,3</td><td>5,0</td><td>0,0103</td></tr>
+    <tr><th scope="row">CW</th><td>277,9</td><td>6,2</td><td>5,1</td><td>0,0098</td></tr>
+    <tr><th scope="row">RT</th><td>278,1</td><td>6,3</td><td>5,2</td><td>0,0103</td></tr>
+    <tr><th scope="row">RT + CW</th><td>278,0</td><td>6,3</td><td>5,2</td><td>0,0081</td></tr>
+    <tr><th scope="row">CC</th><td>274,5</td><td>5,0</td><td>4,2</td><td>0,0101</td></tr>
+    <tr><th scope="row">CC + CW</th><td>274,6</td><td>5,0</td><td>4,1</td><td>0,0103</td></tr>
+    <tr><th scope="row">CC + RT</th><td>274,5</td><td>5,0</td><td>4,4</td><td>0,0101</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>274,6</td><td>5,0</td><td>4,3</td><td>0,0104</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Las ocho son estables con el centro de gravedad del plano, así que en eso el diseño original se sostiene. Las esquinas constantes adelantan el punto neutro 3,5 mm y dejan el margen en 5,0 %, al borde del rango. Es fácil de corregir: con el centro de gravedad a 255 mm, esas cuatro tienen 6,7 % y las otras cuatro 8,0 %.</p>
+<p>La última columna mide con qué fuerza vuelve el ala a su rumbo después de una ráfaga de lado. Siete versiones son casi iguales. La excepción es RT + CW, un 21 % más baja que RT, y la razón es su winglet: es el que mide 87 mm en vez de 95.</p>
+
+<h2>La nariz se va hacia abajo</h2>
+<p>Este es el resultado más importante, y es igual en todas las versiones. Con los elevones a nivel, el ala no vuela nivelada: baja la nariz. El elevón es una placa plana alineada con la parte de abajo del ala, así que la sección termina más abajo de lo que debería, como si tuviera un flap extendido. Un avión normal lo compensaría con la cola. Este no tiene cola.</p>
+
+<figure>
+  <img src="img/elevon.es.svg" width="1280" height="696" alt="La misma sección del ala tres veces, con el elevón a nivel, 4,3 grados arriba y 14 grados arriba." loading="lazy">
+  <figcaption>Sección a 400 mm del centro, con esquinas constantes. Los 4,3° son los de la versión con los tres cambios.</figcaption>
+</figure>
+
+<p>Para volar nivelada a 12 m/s hay que subir los elevones entre 4,1° y 5,2°. Eso es incluyendo la fricción del aire. Sin ella, AVL solo pide de 10° a 12°. El valor real debería estar más cerca de la primera cifra, pero la distancia entre las dos muestra lo incierto que es este resultado.</p>
+
+<figure>
+  <img src="img/trim.es.svg" width="1280" height="804" alt="Gráfica de líneas: el ángulo del elevón va de 7,4 a 4 grados sin esquinas constantes y de 6 a 3,3 con ellas, entre 8 y 20 m/s." loading="lazy">
+  <figcaption>Entre más lento el vuelo, más elevón necesita. Cada línea es el promedio de cuatro versiones, y la banda de atrás cubre las cuatro.</figcaption>
+</figure>
+
+<p>El plano ya resuelve esto. Trae una plantilla de 166° para pegar los elevones, que los deja 14° hacia arriba. En la parte 1 anoté que en mis modelos están planos. Ahora es claro que no se pueden quedar así: o los elevones se montan levantados, o la sección del ala cambia para que su parte de atrás se curve hacia arriba.</p>
+<p>Las esquinas constantes ayudan un poco. Necesitan alrededor de 0,9° menos que las otras, aunque eso está dentro del error del método.</p>
+
+<h2>Arrastre</h2>
+<p>Sumé tres partes: la fricción y la forma del ala y los winglets, el arrastre que causa la sustentación, y la succión de la cara plana detrás del carenado del motor.</p>
+
+<figure>
+  <img src="img/drag.es.svg" width="1280" height="840" alt="Barras apiladas con el arrastre de las ocho versiones, desde 201 en la Base hasta 176 en RT + CW." loading="lazy">
+  <figcaption>Arrastre estimado a 12 m/s. Las tres partes son la fricción y la forma, lo que cuesta producir la sustentación y la cara plana detrás del carenado del motor.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Versión</th><th scope="col">Arrastre × 10.000</th><th scope="col">L/D a 12 m/s</th><th scope="col">L/D a 8 m/s</th><th scope="col">Potencia, W</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>201</td><td>10,9</td><td>14,7</td><td>7,6</td></tr>
+    <tr><th scope="row">CW</th><td>192</td><td>11,3</td><td>14,8</td><td>7,3</td></tr>
+    <tr><th scope="row">RT</th><td>184</td><td>11,9</td><td>15,4</td><td>6,9</td></tr>
+    <tr><th scope="row">RT + CW</th><td>176</td><td>12,4</td><td>15,6</td><td>6,7</td></tr>
+    <tr><th scope="row">CC</th><td>189</td><td>11,3</td><td>14,9</td><td>7,3</td></tr>
+    <tr><th scope="row">CC + CW</th><td>189</td><td>11,3</td><td>15,0</td><td>7,3</td></tr>
+    <tr><th scope="row">CC + RT</th><td>177</td><td>12,1</td><td>15,5</td><td>6,8</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>177</td><td>12,1</td><td>15,6</td><td>6,8</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>L/D es la relación entre sustentación y arrastre. Un valor de 12 significa que, con el motor apagado, el ala avanzaría 12 m por cada metro que baja. 8 m/s es la velocidad más baja que calculé, y ahí a todas les va mejor. La potencia, a 12 m/s, es la que se lleva el aire. El motor necesita más, porque la hélice y el motor también tienen pérdidas.</p>
+<p>De la mejor a la peor hay una diferencia del 12 %. Para saber de dónde sale, comparé las versiones en pares que solo se diferencian en un cambio. Para cada cambio hay cuatro pares:</p>
+
+<figure>
+  <img src="img/effects.es.svg" width="1280" height="684" alt="Gráfica de puntos: ReducedTail baja el arrastre entre 11 y 17 unidades, ConstantCorners entre −12 y +1, y ChangedWings entre −8 y 0. El error del método es 10." loading="lazy">
+  <figcaption>Cada círculo es un par de versiones que solo se diferencian en ese cambio. RT es ReducedTail, CC es ConstantCorners y CW es ChangedWings.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>ReducedTail</strong> baja el arrastre en los cuatro pares, un 7 % en promedio. Es el único cambio que sobresale del error del método.</li>
+  <li><strong>ConstantCorners</strong> da entre 12 menos y 1 más. En promedio baja un poco el arrastre, pero no se puede distinguir de cero.</li>
+  <li><strong>ChangedWings</strong> da entre 8 menos y nada. Tampoco se puede distinguir de cero.</li>
+</ul>
+<p>El primer resultado viene con una advertencia. AVL no ve el carenado, así que calculé su arrastre aparte, multiplicando el área de la cara plana por un coeficiente de 0,15. Ese coeficiente es una suposición. Además, la hélice gira justo detrás de esa cara y puede cambiar el flujo por completo. Si la suposición está mal, la ventaja de la cola reducida se achica o desaparece.</p>
+
+<h2>¿Se pueden usar las esquinas constantes?</h2>
+<p>Según este análisis, sí. Mi condición era que no afectaran mucho la aerodinámica, y no lo hacen: el arrastre no sube, los elevones necesitan un ángulo un poco menor, y el único costo son 1,3 puntos de margen estático, que se recuperan adelantando el centro de gravedad 5 mm. La duda que queda es el escalón de 5 mm delante del elevón, justo lo que este método ve peor.</p>
+<p>Entre las ocho, el análisis apunta a CC + RT + CW, la versión con los tres cambios, con CC + RT prácticamente empatada. RT + CW tiene el arrastre más bajo por una unidad, que no significa nada, y a cambio tiene la estabilidad en guiñada más débil.</p>
+
+<h2>Lo que pesa de verdad</h2>
+<p>Los 700 g son del avión original, que usa una batería de 2200 mAh. El mío lleva una de 6000 mAh y un controlador de vuelo, así que pesé lo que tengo hasta ahora:</p>
+
+<figure>
+  <picture>
+    <source media="(max-width: 42rem)" srcset="img/scale-phone.webp" width="708" height="940">
+    <img src="img/scale.webp" width="1599" height="520" loading="lazy" alt="Cuatro fotos de una balanza de cocina: controlador de vuelo 40 g, controlador de velocidad 56 g, cámara 12 g y servo 14 g.">
+  </picture>
+  <figcaption>Controlador de vuelo, controlador de velocidad, cámara y un servo en una balanza de cocina con 1 g de resolución.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Componente</th><th scope="col">Peso</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Batería LiPo de 6000 mAh</th><td>367 g</td></tr>
+    <tr><th scope="row">Controlador de velocidad Hobbywing Skywalker 60A V2</th><td>56 g</td></tr>
+    <tr><th scope="row">Controlador de vuelo Pixhawk</th><td>40 g</td></tr>
+    <tr><th scope="row">Dos servos MG90D</th><td>28 g</td></tr>
+    <tr><th scope="row">Cable de potencia XT60</th><td>18 g</td></tr>
+    <tr><th scope="row">Transmisor de video, en su bolsa</th><td>17 g</td></tr>
+    <tr><th scope="row">Cámara FPV</th><td>12 g</td></tr>
+    <tr><th scope="row">Interruptor de seguridad y zumbador</th><td>10 g</td></tr>
+    <tr><th scope="row">Tarjeta de LED y USB</th><td>5 g</td></tr>
+    <tr><th scope="row">Tarjeta USB-C</th><td>4 g</td></tr>
+    <tr><th scope="row">Receptor RadioMaster</th><td>4 g</td></tr>
+    <tr><th scope="row">Codificador PPM</th><td>2 g</td></tr>
+    <tr><th scope="row">Total</th><td><strong>563 g</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Solo la batería es el 65 % de eso. De los 700 g quedarían 137 para el motor, la hélice, el soporte del motor y toda la estructura del ala. Es muy poco, así que el avión terminado probablemente pesará más.</p>
+<p>Eso no invalida la comparación. Un ala más pesada, o en un aire menos denso, vuela de la misma manera pero más rápido. Con el mismo ángulo del ala y de los elevones, y la misma relación entre sustentación y arrastre, solo cambia la velocidad. Estos son los equivalentes de los 12 m/s del análisis para CC + RT + CW, con el aire de Bogotá a 2600 m, que es más o menos un 26 % menos denso:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Caso</th><th scope="col">Velocidad equivalente</th><th scope="col">Potencia</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">700 g, nivel del mar</th><td>12,0 m/s</td><td>6,8 W</td></tr>
+    <tr><th scope="row">700 g, Bogotá</th><td>13,9 m/s</td><td>7,9 W</td></tr>
+    <tr><th scope="row">900 g, Bogotá</th><td>15,8 m/s</td><td>11,5 W</td></tr>
+    <tr><th scope="row">1100 g, Bogotá</th><td>17,5 m/s</td><td>15,6 W</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>El orden de las versiones es el mismo en todos estos casos. Lo que sí cambia es el despegue, porque la velocidad mínima sube en la misma proporción.</p>
+<p>La posición de la batería también es decisiva. Con ese peso, moverla 10 mm mueve 5 mm el centro de gravedad de un avión de 700 g, casi 2 puntos de margen estático. Es la mejor herramienta para balancear el ala, y también la forma más fácil de dañarla.</p>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li>Pesar el motor, la hélice y la estructura, y decidir dónde va cada componente, para repetir el cálculo con el centro de gravedad real.</li>
+  <li>Decidir entre levantar los elevones y cambiar la sección del ala.</li>
+  <li>Simular el aire alrededor del sólido completo (CFD). Es la forma de comprobar el arrastre de la cara trasera y el del escalón delante del elevón.</li>
+</ul>
+<p>Cambiar a mano la sección de ocho modelos sería mucho trabajo. Por eso el paso siguiente es un ala paramétrica, en la que la forma depende de unos pocos números.</p>
+
+<h3>Archivos y herramientas</h3>
+<ul>
+  <li>AVL, de Mark Drela y Harold Youngren, y XFoil, de Mark Drela</li>
+  <li>FreeCAD 1.1 para cortar los sólidos y Python para conectar los programas</li>
+  <li>Los scripts, los resultados y la tabla de pesos están en las carpetas <code>analysis</code> y <code>weights</code> del repositorio: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

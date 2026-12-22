@@ -1,0 +1,188 @@
+---
+title: Stability and Drag of Eight Wings: the Berkik 3 Flying Wing, Part 3
+description: Comparing eight versions of a foam flying wing with AVL and XFoil before building one: balance, elevon angle, drag, the weights of the components, and how far the numbers can be trusted.
+date: 2026-12-22
+discipline: manufacturing
+tech: avl, xfoil, python, freecad
+cover: img/sections-700.webp
+project: zagi-flying-wing-redesign
+part: 3
+---
+<p>In the <a href="/articles/flying-wing-eight-versions/">second part</a> I ended up with eight versions of the same flying wing and one question: do the constant corners, which would make it easier to manufacture, spoil the aerodynamics? In this part I look for the answer with calculations. I also check whether the wing can fly level at all, which matters more than any difference between the versions.</p>
+
+<figure>
+  <img src="img/sections.webp" srcset="img/sections-700.webp 700w, img/sections.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Fifty-seven orange wing sections standing one beside the other, which together draw the shape of the flying wing.">
+  <figcaption>What the program receives: not the solid, but its sections. There are 29 in each half of the wing, counting the one at the centre.</figcaption>
+</figure>
+
+<p>None of this has flown, and there is no wind tunnel behind it. They are estimates to compare the versions with each other, made with the values of the original plan: 700 g and the centre of gravity at 260 mm from the nose. At the end I explain what changes with the real weights.</p>
+
+<h2>Two programs and what they can see</h2>
+<p>I used two free programs that complement each other:</p>
+<ul>
+  <li><strong>AVL</strong> reduces the wing to a thin sheet with camber and twist, and calculates how the lift is distributed over it. From that come the balance, the stability and the part of the drag that is caused by the lift. It doesn't know about friction or thickness.</li>
+  <li><strong>XFoil</strong> takes a single section and calculates its lift and drag with the friction of the air included. I used it at 11 distances from the centre in each version, and corrected the AVL model with its results.</li>
+</ul>
+<p>Both need sections and not a solid, so a script cuts the STEP files with FreeCAD and passes the outlines on. The whole comparison is done at 12 m/s, about 43 km/h, with air at sea level.</p>
+<p>This method doesn't see everything. The motor fairing doesn't enter the AVL model, and the step between the wing and the elevon is only taken into account in part. It is useful for ranking versions, not for predicting exact numbers. From the way it works, I don't consider these differences significant: less than 1° of elevon, less than 0.0010 in the drag coefficient, or less than 0.3 in the ratio between lift and drag.</p>
+
+<h2>Balance</h2>
+<p>An aircraft is stable in pitch when its centre of gravity is ahead of its neutral point. If a gust raises the nose, the lift itself brings it down again. The distance between the two points, as a percentage of the average chord, is the static margin. In a flying wing, from 5 to 10 % is a common range. With less, it is nervous. With more, it needs a lot of elevon.</p>
+
+<figure>
+  <img src="img/balance.en.svg" width="1280" height="721" alt="Top view of the wing with the centre of gravity at 260 mm from the nose and the neutral points at 274.6 and 278.1 mm." loading="lazy">
+  <figcaption>The centre of gravity of the plan and the neutral points, measured from the nose. CC is the version with constant corners.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">Neutral point, mm</th><th scope="col">Static margin, %</th><th scope="col">Elevon at 12 m/s, °</th><th scope="col">Yaw</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>278.1</td><td>6.3</td><td>5.0</td><td>0.0103</td></tr>
+    <tr><th scope="row">CW</th><td>277.9</td><td>6.2</td><td>5.1</td><td>0.0098</td></tr>
+    <tr><th scope="row">RT</th><td>278.1</td><td>6.3</td><td>5.2</td><td>0.0103</td></tr>
+    <tr><th scope="row">RT + CW</th><td>278.0</td><td>6.3</td><td>5.2</td><td>0.0081</td></tr>
+    <tr><th scope="row">CC</th><td>274.5</td><td>5.0</td><td>4.2</td><td>0.0101</td></tr>
+    <tr><th scope="row">CC + CW</th><td>274.6</td><td>5.0</td><td>4.1</td><td>0.0103</td></tr>
+    <tr><th scope="row">CC + RT</th><td>274.5</td><td>5.0</td><td>4.4</td><td>0.0101</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>274.6</td><td>5.0</td><td>4.3</td><td>0.0104</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>All eight are stable with the centre of gravity of the plan, so there the original design holds up. The constant corners bring the neutral point 3.5 mm forward and leave the margin at 5.0 %, at the edge of the range. It is easy to correct: with the centre of gravity at 255 mm, those four have 6.7 % and the other four 8.0 %.</p>
+<p>The last column measures how strongly the wing returns to its course after a gust from the side. Seven versions are almost equal. The exception is RT + CW, 21 % lower than RT, and the reason is its winglet: it is the one that measures 87 mm instead of 95.</p>
+
+<h2>The nose goes down</h2>
+<p>This is the most important result, and it is the same in all the versions. With the elevons level, the wing doesn't fly level: it lowers its nose. The elevon is a flat plate aligned with the bottom of the wing, so the section ends lower than it should, as if it had a flap lowered. A normal aircraft would compensate with its tail. This one has no tail.</p>
+
+<figure>
+  <img src="img/elevon.en.svg" width="1280" height="696" alt="The same wing section three times, with the elevon level, raised 4.3 degrees and raised 14 degrees." loading="lazy">
+  <figcaption>Section at 400 mm from the centre, with constant corners. The 4.3° are those of the version with the three changes.</figcaption>
+</figure>
+
+<p>To fly level at 12 m/s the elevons have to be raised between 4.1° and 5.2°. That is with the friction of the air included. Without it, AVL alone asks for 10° to 12°. The real value should be closer to the first figure, but the distance between the two shows how uncertain this result is.</p>
+
+<figure>
+  <img src="img/trim.en.svg" width="1280" height="804" alt="Line chart: the elevon angle goes from 7.4 to 4 degrees without constant corners and from 6 to 3.3 with them, between 8 and 20 m/s." loading="lazy">
+  <figcaption>The slower the flight, the more elevon it needs. Each line is the average of four versions, and the band behind it covers the four.</figcaption>
+</figure>
+
+<p>The plan already solves this. It includes a template of 166° to glue the elevons, which leaves them 14° up. In part 1 I noted that my models have them flat. Now it is clear that this can't stay that way: either the elevons are mounted raised, or the section of the wing changes so that its rear end curves upwards.</p>
+<p>The constant corners help a little. They need about 0.9° less than the others, although that is within the error of the method.</p>
+
+<h2>Drag</h2>
+<p>I added three parts: the friction and shape of the wing and the winglets, the drag caused by the lift, and the suction of the flat face behind the motor fairing.</p>
+
+<figure>
+  <img src="img/drag.en.svg" width="1280" height="840" alt="Stacked bars with the drag of the eight versions, from 201 in the Base to 176 in RT + CW." loading="lazy">
+  <figcaption>Estimated drag at 12 m/s. The three parts are friction and shape, what it costs to produce lift, and the flat face behind the motor fairing.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">Drag × 10,000</th><th scope="col">L/D at 12 m/s</th><th scope="col">L/D at 8 m/s</th><th scope="col">Power, W</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Base</th><td>201</td><td>10.9</td><td>14.7</td><td>7.6</td></tr>
+    <tr><th scope="row">CW</th><td>192</td><td>11.3</td><td>14.8</td><td>7.3</td></tr>
+    <tr><th scope="row">RT</th><td>184</td><td>11.9</td><td>15.4</td><td>6.9</td></tr>
+    <tr><th scope="row">RT + CW</th><td>176</td><td>12.4</td><td>15.6</td><td>6.7</td></tr>
+    <tr><th scope="row">CC</th><td>189</td><td>11.3</td><td>14.9</td><td>7.3</td></tr>
+    <tr><th scope="row">CC + CW</th><td>189</td><td>11.3</td><td>15.0</td><td>7.3</td></tr>
+    <tr><th scope="row">CC + RT</th><td>177</td><td>12.1</td><td>15.5</td><td>6.8</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>177</td><td>12.1</td><td>15.6</td><td>6.8</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>L/D is the ratio between lift and drag. A value of 12 means that, with the motor off, the wing would advance 12 m for every metre it descends. 8 m/s is the lowest speed I calculated, and there all of them do better. The power, at 12 m/s, is what the air takes. The motor needs more, because the propeller and the motor also have losses.</p>
+<p>From best to worst there is a difference of 12 %. To know where it comes from, I compared the versions in pairs that differ in only one change. For each change there are four pairs:</p>
+
+<figure>
+  <img src="img/effects.en.svg" width="1280" height="684" alt="Dot chart: ReducedTail lowers drag by 11 to 17 units, ConstantCorners between −12 and +1, and ChangedWings between −8 and 0. The error of the method is 10." loading="lazy">
+  <figcaption>Each circle is a pair of versions that differ only in that change. RT is ReducedTail, CC is ConstantCorners and CW is ChangedWings.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>ReducedTail</strong> lowers the drag in all four pairs, by 7 % on average. It is the only change that stands out from the error of the method.</li>
+  <li><strong>ConstantCorners</strong> gives between 12 less and 1 more. On average it lowers the drag a little, but it can't be told apart from zero.</li>
+  <li><strong>ChangedWings</strong> gives between 8 less and nothing. It can't be told apart from zero either.</li>
+</ul>
+<p>The first result comes with a warning. AVL doesn't see the fairing, so I calculated its drag separately, multiplying the area of the flat face by a coefficient of 0.15. That coefficient is an assumption. Besides, the propeller turns just behind that face and can change the flow completely. If the assumption is wrong, the advantage of the reduced tail shrinks or disappears.</p>
+
+<h2>Can the constant corners be used?</h2>
+<p>According to this analysis, yes. My condition was that they shouldn't affect the aerodynamics much, and they don't: the drag doesn't go up, the elevons need a slightly smaller angle, and the only cost is 1.3 points of static margin, which are recovered by moving the centre of gravity 5 mm forward. The doubt that remains is the 5 mm step in front of the elevon, precisely what this method sees worst.</p>
+<p>Among the eight, the analysis points to CC + RT + CW, the version with the three changes, with CC + RT practically tied. RT + CW has the lowest drag by one unit, which means nothing, and in exchange it has the weakest yaw stability.</p>
+
+<h2>What it really weighs</h2>
+<p>The 700 g belong to the original aircraft, which uses a 2200 mAh battery. Mine carries one of 6000 mAh and a flight controller, so I weighed what I have so far:</p>
+
+<figure>
+  <picture>
+    <source media="(max-width: 42rem)" srcset="img/scale-phone.webp" width="708" height="940">
+    <img src="img/scale.webp" width="1599" height="520" loading="lazy" alt="Four photos of a kitchen scale: flight controller 40 g, speed controller 56 g, camera 12 g and servo 14 g.">
+  </picture>
+  <figcaption>Flight controller, speed controller, camera and one servo on a kitchen scale with 1 g of resolution.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Component</th><th scope="col">Weight</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Battery, LiPo 6000 mAh</th><td>367 g</td></tr>
+    <tr><th scope="row">Speed controller, Hobbywing Skywalker 60A V2</th><td>56 g</td></tr>
+    <tr><th scope="row">Flight controller, Pixhawk</th><td>40 g</td></tr>
+    <tr><th scope="row">Two MG90D servos</th><td>28 g</td></tr>
+    <tr><th scope="row">XT60 power lead</th><td>18 g</td></tr>
+    <tr><th scope="row">Video transmitter, in its bag</th><td>17 g</td></tr>
+    <tr><th scope="row">FPV camera</th><td>12 g</td></tr>
+    <tr><th scope="row">Safety switch and buzzer</th><td>10 g</td></tr>
+    <tr><th scope="row">LED and USB board</th><td>5 g</td></tr>
+    <tr><th scope="row">USB-C board</th><td>4 g</td></tr>
+    <tr><th scope="row">RadioMaster receiver</th><td>4 g</td></tr>
+    <tr><th scope="row">PPM encoder</th><td>2 g</td></tr>
+    <tr><th scope="row">Total</th><td><strong>563 g</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The battery alone is 65 % of that. Of the 700 g, 137 would be left for the motor, the propeller, the motor mount and the whole structure of the wing. It is very little, so the finished aircraft will probably weigh more.</p>
+<p>This doesn't invalidate the comparison. A heavier wing, or one in thinner air, flies in the same way but faster. With the same angle of the wing and of the elevons, and the same ratio between lift and drag, only the speed changes. These are the equivalents of the 12 m/s of the analysis for CC + RT + CW, with the air of Bogotá at 2600 m, which is about 26 % less dense:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Case</th><th scope="col">Equivalent speed</th><th scope="col">Power</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">700 g, sea level</th><td>12.0 m/s</td><td>6.8 W</td></tr>
+    <tr><th scope="row">700 g, Bogotá</th><td>13.9 m/s</td><td>7.9 W</td></tr>
+    <tr><th scope="row">900 g, Bogotá</th><td>15.8 m/s</td><td>11.5 W</td></tr>
+    <tr><th scope="row">1100 g, Bogotá</th><td>17.5 m/s</td><td>15.6 W</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The order of the versions is the same in all these cases. What does change is the take-off, because the minimum speed rises in the same proportion.</p>
+<p>The position of the battery is also decisive. Being so heavy, moving it 10 mm moves the centre of gravity of a 700 g aircraft by 5 mm, almost 2 points of static margin. It is the best tool to balance the wing, and also the easiest way to spoil it.</p>
+
+<h2>What is missing</h2>
+<ul>
+  <li>Weighing the motor, the propeller and the structure, and deciding where each component goes, to repeat the calculation with the real centre of gravity.</li>
+  <li>Deciding between raising the elevons and changing the section of the wing.</li>
+  <li>Simulating the air around the complete solid (CFD). It is the way to check the drag of the rear face and the step in front of the elevon.</li>
+</ul>
+<p>Changing the section of eight models by hand would be a lot of work. That is why the next step is a parametric wing, where the shape depends on a few numbers.</p>
+
+<h3>Files and tools</h3>
+<ul>
+  <li>AVL, by Mark Drela and Harold Youngren, and XFoil, by Mark Drela</li>
+  <li>FreeCAD 1.1 to cut the solids and Python to connect the programs</li>
+  <li>The scripts, the results and the table of weights are in the folders <code>analysis</code> and <code>weights</code> of the repository: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

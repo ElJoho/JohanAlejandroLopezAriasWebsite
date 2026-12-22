@@ -1,0 +1,182 @@
+---
+title: Stabilität und Widerstand von acht Flügeln: der Nurflügler Berkik 3, Teil 3
+description: Acht Versionen eines Nurflüglers aus Schaumstoff mit AVL und XFoil vergleichen, bevor eine gebaut wird: Balance, Elevonwinkel, Widerstand, Gewichte der Bauteile und wie weit man den Zahlen trauen kann.
+---
+<p>Am Ende des <a href="/de/articles/flying-wing-eight-versions/">zweiten Teils</a> hatte ich acht Versionen desselben Nurflüglers und eine Frage: Schaden die konstanten Kantenradien, die ihn einfacher herstellbar machen würden, der Aerodynamik? In diesem Teil suche ich die Antwort mit Berechnungen. Ich prüfe auch, ob der Flügel überhaupt horizontal fliegen kann, was wichtiger ist als jeder Unterschied zwischen den Versionen.</p>
+
+<figure>
+  <img src="img/sections.webp" srcset="img/sections-700.webp 700w, img/sections.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Siebenundfünfzig orangefarbene Flügelquerschnitte, die nebeneinander stehen und zusammen die Form des Nurflüglers zeichnen.">
+  <figcaption>Was das Programm bekommt: nicht den Volumenkörper, sondern seine Querschnitte. Es sind 29 pro Flügelhälfte, den in der Mitte mitgezählt.</figcaption>
+</figure>
+
+<p>Nichts davon ist geflogen oder war in einem Windkanal. Es sind Schätzungen, um die Versionen miteinander zu vergleichen, mit den Werten des ursprünglichen Plans: 700 g und Schwerpunkt 260 mm hinter der Nase. Am Ende erkläre ich, was sich mit den echten Gewichten ändert.</p>
+
+<h2>Zwei Programme und was sie sehen</h2>
+<p>Ich habe zwei kostenlose Programme verwendet, die sich ergänzen:</p>
+<ul>
+  <li><strong>AVL</strong> reduziert den Flügel auf eine dünne Fläche mit Wölbung und Verwindung und berechnet, wie sich der Auftrieb darauf verteilt. Daraus ergeben sich Balance, Stabilität und der Teil des Widerstands, den der Auftrieb verursacht. Von Reibung und Dicke weiß es nichts.</li>
+  <li><strong>XFoil</strong> nimmt einen einzelnen Querschnitt und berechnet Auftrieb und Widerstand samt Luftreibung. Ich habe es bei jeder Version in 11 Abständen von der Mitte verwendet und das AVL-Modell mit den Ergebnissen korrigiert.</li>
+</ul>
+<p>Beide brauchen Querschnitte und keinen Volumenkörper. Deshalb schneidet ein Skript die STEP-Dateien mit FreeCAD und gibt die Umrisse weiter. Der ganze Vergleich gilt für 12 m/s, rund 43 km/h, und Luft auf Meereshöhe.</p>
+<p>Diese Methode sieht nicht alles. Die Motorverkleidung kommt im AVL-Modell nicht vor, und die Stufe zwischen Flügel und Elevon wird nur teilweise berücksichtigt. Sie taugt dazu, Versionen zu ordnen, nicht dazu, genaue Zahlen vorherzusagen. So wie sie funktioniert, halte ich folgende Unterschiede nicht für aussagekräftig: weniger als 1° am Elevon, weniger als 0,0010 beim Widerstandsbeiwert oder weniger als 0,3 beim Verhältnis von Auftrieb zu Widerstand.</p>
+
+<h2>Balance</h2>
+<p>Ein Flugzeug ist um die Querachse stabil, wenn sein Schwerpunkt vor dem Neutralpunkt liegt. Hebt eine Böe die Nase, senkt der Auftrieb selbst sie wieder. Der Abstand der beiden Punkte, in Prozent der mittleren Flügeltiefe, ist das Stabilitätsmaß. Bei einem Nurflügler sind 5 bis 10 % ein üblicher Bereich. Darunter wird er nervös. Darüber braucht er viel Elevon.</p>
+
+<figure>
+  <img src="img/balance.de.svg" width="1280" height="721" alt="Draufsicht des Flügels mit dem Schwerpunkt 260 mm hinter der Nase und den Neutralpunkten bei 274,6 und 278,1 mm." loading="lazy">
+  <figcaption>Der Schwerpunkt aus dem Plan und die Neutralpunkte, von der Nase gemessen. CC ist die Version mit konstanten Kantenradien.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">Neutral&shy;punkt, mm</th><th scope="col">Stabilitäts&shy;maß, %</th><th scope="col">Elevon bei 12 m/s, °</th><th scope="col">Gieren</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Basis</th><td>278,1</td><td>6,3</td><td>5,0</td><td>0,0103</td></tr>
+    <tr><th scope="row">CW</th><td>277,9</td><td>6,2</td><td>5,1</td><td>0,0098</td></tr>
+    <tr><th scope="row">RT</th><td>278,1</td><td>6,3</td><td>5,2</td><td>0,0103</td></tr>
+    <tr><th scope="row">RT + CW</th><td>278,0</td><td>6,3</td><td>5,2</td><td>0,0081</td></tr>
+    <tr><th scope="row">CC</th><td>274,5</td><td>5,0</td><td>4,2</td><td>0,0101</td></tr>
+    <tr><th scope="row">CC + CW</th><td>274,6</td><td>5,0</td><td>4,1</td><td>0,0103</td></tr>
+    <tr><th scope="row">CC + RT</th><td>274,5</td><td>5,0</td><td>4,4</td><td>0,0101</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>274,6</td><td>5,0</td><td>4,3</td><td>0,0104</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Alle acht sind mit dem Schwerpunkt aus dem Plan stabil, darin bewährt sich der ursprüngliche Entwurf. Die konstanten Kantenradien verschieben den Neutralpunkt um 3,5 mm nach vorn und lassen ein Stabilitätsmaß von 5,0 %, am Rand des Bereichs. Das ist leicht zu korrigieren: Mit dem Schwerpunkt bei 255 mm haben diese vier 6,7 % und die anderen vier 8,0 %.</p>
+<p>Die letzte Spalte misst, wie stark der Flügel nach einer seitlichen Böe in seine Richtung zurückkehrt. Sieben Versionen sind fast gleich. Die Ausnahme ist RT + CW, 21 % niedriger als RT, und der Grund ist das Winglet: Es ist das mit 87 mm statt 95.</p>
+
+<h2>Die Nase sinkt</h2>
+<p>Das ist das wichtigste Ergebnis, und es gilt für alle Versionen. Mit geraden Elevons fliegt der Flügel nicht horizontal, sondern senkt die Nase. Das Elevon ist eine flache Platte, bündig mit der Unterseite des Flügels. Der Querschnitt endet dadurch tiefer, als er sollte, als wäre eine Landeklappe ausgefahren. Ein normales Flugzeug würde das mit dem Leitwerk ausgleichen. Dieses hat keines.</p>
+
+<figure>
+  <img src="img/elevon.de.svg" width="1280" height="696" alt="Derselbe Flügelquerschnitt dreimal, mit geradem Elevon, um 4,3 Grad und um 14 Grad angehoben." loading="lazy">
+  <figcaption>Querschnitt 400 mm von der Mitte, mit konstanten Kantenradien. Die 4,3° gelten für die Version mit den drei Änderungen.</figcaption>
+</figure>
+
+<p>Für den Horizontalflug bei 12 m/s müssen die Elevons zwischen 4,1° und 5,2° nach oben. Das gilt mit Luftreibung. Ohne sie verlangt AVL allein 10° bis 12°. Der echte Wert dürfte näher an der ersten Angabe liegen, aber der Abstand zwischen beiden zeigt, wie unsicher dieses Ergebnis ist.</p>
+
+<figure>
+  <img src="img/trim.de.svg" width="1280" height="804" alt="Liniendiagramm: Der Elevonwinkel geht zwischen 8 und 20 m/s ohne konstante Kantenradien von 7,4 auf 4 Grad und mit ihnen von 6 auf 3,3 Grad." loading="lazy">
+  <figcaption>Je langsamer der Flug, desto mehr Elevon ist nötig. Jede Linie ist der Mittelwert von vier Versionen, das Band dahinter umfasst alle vier.</figcaption>
+</figure>
+
+<p>Der Plan löst das bereits. Er enthält eine Schablone mit 166° zum Ankleben der Elevons, mit der sie 14° nach oben stehen. In Teil 1 hatte ich notiert, dass sie in meinen Modellen flach sind. Jetzt ist klar, dass es dabei nicht bleiben kann: Entweder werden die Elevons angehoben montiert, oder der Flügelquerschnitt ändert sich so, dass sein hinteres Ende nach oben gebogen ist.</p>
+<p>Die konstanten Kantenradien helfen ein wenig. Sie brauchen rund 0,9° weniger als die anderen, was allerdings innerhalb des Fehlers der Methode liegt.</p>
+
+<h2>Widerstand</h2>
+<p>Ich habe drei Anteile addiert: Reibung und Form von Flügel und Winglets, den Widerstand durch den Auftrieb und den Sog an der ebenen Fläche hinter der Motorverkleidung.</p>
+
+<figure>
+  <img src="img/drag.de.svg" width="1280" height="840" alt="Gestapelte Balken mit dem Widerstand der acht Versionen, von 201 bei der Basis bis 176 bei RT + CW." loading="lazy">
+  <figcaption>Geschätzter Widerstand bei 12 m/s. Die drei Anteile sind Reibung und Form, der Preis für den Auftrieb und die ebene Fläche hinter der Motorverkleidung.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Version</th><th scope="col">Wider&shy;stand × 10.000</th><th scope="col">Gleit&shy;zahl bei 12 m/s</th><th scope="col">Gleit&shy;zahl bei 8 m/s</th><th scope="col">Leistung, W</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Basis</th><td>201</td><td>10,9</td><td>14,7</td><td>7,6</td></tr>
+    <tr><th scope="row">CW</th><td>192</td><td>11,3</td><td>14,8</td><td>7,3</td></tr>
+    <tr><th scope="row">RT</th><td>184</td><td>11,9</td><td>15,4</td><td>6,9</td></tr>
+    <tr><th scope="row">RT + CW</th><td>176</td><td>12,4</td><td>15,6</td><td>6,7</td></tr>
+    <tr><th scope="row">CC</th><td>189</td><td>11,3</td><td>14,9</td><td>7,3</td></tr>
+    <tr><th scope="row">CC + CW</th><td>189</td><td>11,3</td><td>15,0</td><td>7,3</td></tr>
+    <tr><th scope="row">CC + RT</th><td>177</td><td>12,1</td><td>15,5</td><td>6,8</td></tr>
+    <tr><th scope="row">CC + RT + CW</th><td>177</td><td>12,1</td><td>15,6</td><td>6,8</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Die Gleitzahl ist das Verhältnis von Auftrieb zu Widerstand. 12 bedeutet, dass der Flügel ohne Motor pro Meter Höhenverlust 12 m weit käme. 8 m/s ist die niedrigste Geschwindigkeit, die ich berechnet habe, und dort schneiden alle besser ab. Die Leistung, bei 12 m/s, ist das, was die Luft aufnimmt. Der Motor braucht mehr, weil auch Propeller und Motor Verluste haben.</p>
+<p>Zwischen der besten und der schlechtesten Version liegen 12 %. Um zu sehen, woher das kommt, habe ich die Versionen paarweise verglichen, jeweils mit nur einer Änderung Unterschied. Für jede Änderung gibt es vier Paare:</p>
+
+<figure>
+  <img src="img/effects.de.svg" width="1280" height="684" alt="Punktdiagramm: ReducedTail senkt den Widerstand um 11 bis 17 Einheiten, ConstantCorners liegt zwischen −12 und +1, ChangedWings zwischen −8 und 0. Der Fehler der Methode beträgt 10." loading="lazy">
+  <figcaption>Jeder Kreis ist ein Paar von Versionen, die sich nur in dieser Änderung unterscheiden. RT ist ReducedTail, CC ist ConstantCorners und CW ist ChangedWings.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>ReducedTail</strong> senkt den Widerstand in allen vier Paaren, im Mittel um 7 %. Es ist die einzige Änderung, die über den Fehler der Methode hinausragt.</li>
+  <li><strong>ConstantCorners</strong> liegt zwischen 12 weniger und 1 mehr. Im Mittel sinkt der Widerstand etwas, aber das lässt sich nicht von null unterscheiden.</li>
+  <li><strong>ChangedWings</strong> liegt zwischen 8 weniger und nichts. Auch das lässt sich nicht von null unterscheiden.</li>
+</ul>
+<p>Zum ersten Ergebnis gehört eine Warnung. AVL sieht die Verkleidung nicht. Ich habe ihren Widerstand deshalb getrennt berechnet, als Größe der ebenen Fläche mal einem Beiwert von 0,15. Dieser Beiwert ist eine Annahme. Außerdem dreht sich der Propeller direkt hinter dieser Fläche und kann die Strömung völlig verändern. Stimmt die Annahme nicht, schrumpft der Vorteil des kleineren Hecks oder verschwindet.</p>
+
+<h2>Kann man die konstanten Kantenradien verwenden?</h2>
+<p>Nach dieser Analyse ja. Meine Bedingung war, dass sie die Aerodynamik nicht stark beeinflussen, und das tun sie nicht: Der Widerstand steigt nicht, die Elevons brauchen einen etwas kleineren Winkel, und der einzige Preis sind 1,3 Punkte beim Stabilitätsmaß, die ein um 5 mm nach vorn verschobener Schwerpunkt zurückholt. Offen bleibt die 5 mm hohe Stufe vor dem Elevon, also genau das, was diese Methode am schlechtesten sieht.</p>
+<p>Unter den acht spricht die Analyse für CC + RT + CW, die Version mit den drei Änderungen, praktisch gleichauf mit CC + RT. RT + CW hat um eine Einheit den geringsten Widerstand, was nichts bedeutet, und dafür die schwächste Gierstabilität.</p>
+
+<h2>Was er wirklich wiegt</h2>
+<p>Die 700 g gehören zum ursprünglichen Flugzeug, das einen Akku von 2200 mAh verwendet. Meines trägt einen mit 6000 mAh und einen Flugregler, also habe ich gewogen, was ich bisher habe:</p>
+
+<figure>
+  <picture>
+    <source media="(max-width: 42rem)" srcset="img/scale-phone.webp" width="708" height="940">
+    <img src="img/scale.webp" width="1599" height="520" loading="lazy" alt="Vier Fotos einer Küchenwaage: Flugregler 40 g, Motorregler 56 g, Kamera 12 g und Servo 14 g.">
+  </picture>
+  <figcaption>Flugregler, Motorregler, Kamera und ein Servo auf einer Küchenwaage mit 1 g Auflösung.</figcaption>
+</figure>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Bauteil</th><th scope="col">Gewicht</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Akku, LiPo 6000 mAh</th><td>367 g</td></tr>
+    <tr><th scope="row">Motorregler Hobbywing Skywalker 60A V2</th><td>56 g</td></tr>
+    <tr><th scope="row">Flugregler Pixhawk</th><td>40 g</td></tr>
+    <tr><th scope="row">Zwei Servos MG90D</th><td>28 g</td></tr>
+    <tr><th scope="row">Stromkabel XT60</th><td>18 g</td></tr>
+    <tr><th scope="row">Videosender, im Beutel</th><td>17 g</td></tr>
+    <tr><th scope="row">FPV-Kamera</th><td>12 g</td></tr>
+    <tr><th scope="row">Sicherheitsschalter mit Summer</th><td>10 g</td></tr>
+    <tr><th scope="row">LED- und USB-Platine</th><td>5 g</td></tr>
+    <tr><th scope="row">USB-C-Platine</th><td>4 g</td></tr>
+    <tr><th scope="row">Empfänger RadioMaster</th><td>4 g</td></tr>
+    <tr><th scope="row">PPM-Encoder</th><td>2 g</td></tr>
+    <tr><th scope="row">Summe</th><td><strong>563 g</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Allein der Akku macht 65 % davon aus. Von den 700 g blieben 137 für Motor, Propeller, Motorträger und die ganze Struktur des Flügels. Das ist sehr wenig, das fertige Flugzeug wird also wahrscheinlich mehr wiegen.</p>
+<p>Der Vergleich bleibt trotzdem gültig. Ein schwererer Flügel, oder einer in dünnerer Luft, fliegt genauso, nur schneller. Bei gleichem Winkel von Flügel und Elevons und gleicher Gleitzahl ändert sich nur die Geschwindigkeit. Das entspricht den 12 m/s der Analyse für CC + RT + CW, mit der Luft von Bogotá auf 2600 m, die rund 26 % weniger dicht ist:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Fall</th><th scope="col">Entsprechende Geschwindigkeit</th><th scope="col">Leistung</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">700 g, Meereshöhe</th><td>12,0 m/s</td><td>6,8 W</td></tr>
+    <tr><th scope="row">700 g, Bogotá</th><td>13,9 m/s</td><td>7,9 W</td></tr>
+    <tr><th scope="row">900 g, Bogotá</th><td>15,8 m/s</td><td>11,5 W</td></tr>
+    <tr><th scope="row">1100 g, Bogotá</th><td>17,5 m/s</td><td>15,6 W</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Die Reihenfolge der Versionen ist in allen diesen Fällen dieselbe. Was sich ändert, ist der Start, denn die Mindestgeschwindigkeit steigt im selben Verhältnis.</p>
+<p>Auch die Lage des Akkus ist entscheidend. Bei diesem Gewicht verschieben 10 mm am Akku den Schwerpunkt eines 700 g schweren Flugzeugs um 5 mm, fast 2 Punkte beim Stabilitätsmaß. Er ist das beste Mittel, um den Flügel auszubalancieren, und zugleich der einfachste Weg, es zu verderben.</p>
+
+<h2>Was noch fehlt</h2>
+<ul>
+  <li>Motor, Propeller und Struktur wiegen und festlegen, wo jedes Bauteil sitzt, um die Rechnung mit dem echten Schwerpunkt zu wiederholen.</li>
+  <li>Entscheiden, ob die Elevons angehoben werden oder der Flügelquerschnitt geändert wird.</li>
+  <li>Die Luft um den vollständigen Volumenkörper simulieren (CFD). So lassen sich der Widerstand der Heckfläche und der Stufe vor dem Elevon überprüfen.</li>
+</ul>
+<p>Den Querschnitt von acht Modellen von Hand zu ändern, wäre viel Arbeit. Deshalb ist der nächste Schritt ein parametrischer Flügel, dessen Form von wenigen Zahlen abhängt.</p>
+
+<h3>Dateien und Werkzeuge</h3>
+<ul>
+  <li>AVL von Mark Drela und Harold Youngren, XFoil von Mark Drela</li>
+  <li>FreeCAD 1.1 zum Schneiden der Volumenkörper und Python zum Verbinden der Programme</li>
+  <li>Die Skripte, die Ergebnisse und die Gewichtstabelle liegen in den Ordnern <code>analysis</code> und <code>weights</code> des Repositorys: <a href="https://github.com/ElJoho/BerkirkRe-Design">github.com/ElJoho/BerkirkRe-Design</a></li>
+</ul>

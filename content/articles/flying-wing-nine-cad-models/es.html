@@ -1,0 +1,61 @@
+---
+title: Nueve modelos CAD de un ala volante, y lo que falló en el camino
+description: Cómo pasé 23 páginas de planos en papel a nueve modelos CAD comparables, y los elevones faltantes y uniones defectuosas que tuve que corregir primero.
+---
+<p>Estoy rediseñando el Berkik 3, un ala volante de espuma de Julius Perdana, y tenía varias ideas para modificarla. En lugar de escoger una por intuición, modelé todas las combinaciones para poder compararlas. En esta parte cuento cómo hice los modelos y qué errores les encontré. En la <a href="/es/articles/flying-wing-choosing-a-design/">segunda parte</a> comparo cómo volarían, al menos en el papel. La <a href="/es/projects/zagi-flying-wing-redesign/">página del proyecto</a> tiene el resumen general.</p>
+
+<h2>Del papel al CAD</h2>
+<p>El plano original es un PDF de 23 páginas pensado para imprimirse a tamaño real, pegarse y recortarse en espuma de 5 mm. Acomodé las páginas una junto a otra en FreeCAD para recuperar el contorno completo. Con esa forma modelé el ala en Autodesk Inventor.</p>
+<p>Todos mis modelos comparten ese contorno. Miden cerca de 1,34 m de ancho, 400 mm de profundidad en el centro y unos 120 mm en las puntas, sin contar los elevones.</p>
+
+<h2>Tres cambios, ocho combinaciones</h2>
+<p>Tenía tres cambios en mente, y cada uno puede estar o no estar. Eso da 2 × 2 × 2 = 8 modelos:</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th scope="col">Cambio</th><th scope="col">Qué hace</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Bordes constantes (CC)</th><td>Bordes más redondeados y gruesos. El borde de salida pasa de 6–8 mm a unos 10 mm, y el ala gana 0,66 litros de volumen interno.</td></tr>
+    <tr><th scope="row">Cola reducida (RT)</th><td>Una cubierta de motor más angosta. Su área trasera plana baja de unos 49 a 17 cm².</td></tr>
+    <tr><th scope="row">Alas modificadas (CW)</th><td>Otra forma para los winglets y las puntas del ala.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Las siglas vienen de los nombres en inglés de mis archivos: <em>constant corners</em>, <em>reduced tail</em> y <em>changed wings</em>.</p>
+<p>Modelar todas las combinaciones permite aislar cada cambio. Para ver qué hace la cola pequeña, puedo comparar cuatro parejas de modelos que se diferencian en la cola y en poco más.</p>
+<p>El noveno modelo, que llamé Contour, no hace parte de ese conjunto. Tiene un perfil más delgado y un borde de salida afilado.</p>
+<figure>
+  <div class="figure-pair">
+    <img src="img/tail-base.webp" width="900" height="675" alt="Vista trasera del modelo base, con una cubierta de motor ancha y semicircular." loading="lazy">
+    <img src="img/tail-reduced.webp" width="900" height="675" alt="Vista trasera del modelo de cola reducida, con una cubierta de motor mucho más angosta." loading="lazy">
+  </div>
+  <figcaption>La cubierta del motor en el modelo base (izquierda) y con la cola reducida (derecha).</figcaption>
+</figure>
+<figure>
+  <img src="img/edges.es.svg" width="640" height="320" alt="Dos secciones del ala dibujadas a escala. La versión de bordes constantes es más gruesa cerca del borde de salida que la versión base." loading="lazy">
+  <figcaption>El efecto de los bordes constantes, cortado de los modelos terminados. La placa delgada de la derecha es el elevón.</figcaption>
+</figure>
+
+<h2>Error 1: un ala sin elevones</h2>
+<p>Antes de hacer cualquier análisis, un script midió cada modelo y lo comparó con el plano. El plano indica un área alar de 36,54 dm². Mis modelos tenían entre 31,6 y 32,3 dm².</p>
+<p>La diferencia eran los <strong>elevones</strong>, las superficies móviles que controlan un ala volante. No los había modelado en ninguno de los nueve archivos. Sin ellos, el área de referencia quedaba cerca de un 12 % por debajo, y cualquier punto de equilibrio calculado con ella también habría salido mal. Después de agregarlos, los modelos midieron 35,8–36,5 dm², cerca del plano.</p>
+<p>Comparar un solo número básico con la fuente bastó para encontrar un error que estaba copiado nueve veces.</p>
+
+<h2>Error 2: piezas que solo se tocaban en una línea</h2>
+<p>Con los elevones puestos, ocho de los nueve sólidos exportados resultaron inválidos. El borde de salida del ala es redondeado y el frente del elevón es plano, así que las dos piezas se encontraban en una sola línea. Una línea no tiene área, y por eso el programa no podía tratarlas como un solo cuerpo.</p>
+<p>La solución fue sencilla: extender un poco cada elevón hacia adentro del ala antes de unirlos. El único modelo que había sido válido desde el principio era Contour, cuyo borde de salida está cortado plano donde va el elevón.</p>
+
+<h2>Las últimas reparaciones, con scripts</h2>
+<p>Cuatro modelos todavía tenían una cara defectuosa en la superficie superior, que el error de los elevones había ocultado. Un script de FreeCAD la reparó, con un cambio de volumen de máximo 1,1 cm³ en un ala de unos 7 litros. El mismo proceso:</p>
+<ul>
+  <li>movió los nueve modelos a un origen común en la nariz, porque algunos estaban corridos 5 mm;</li>
+  <li>exportó mallas finas, de unos 290.000 a 450.000 triángulos, para las simulaciones de flujo;</li>
+  <li>cerró unos pocos huecos de menos de un milímetro cerca de los winglets.</li>
+</ul>
+<p>Mis archivos originales quedan intactos, y las copias reparadas se pueden volver a generar cada vez que cambie un diseño.</p>
+
+<h2>Una excepción que conservé</h2>
+<p>El modelo que combina la cola reducida con las alas modificadas tiene winglets de 87 mm de alto, mientras que los demás tienen 95 mm. Fue intencional, pero significa que ese modelo se diferencia en dos cosas y no en una. Lo reporto por separado en lugar de mezclarlo en los promedios.</p>
+
+<h2>Qué haría distinto</h2>
+<p>Terminaría y revisaría un modelo completo, con elevones, antes de crear los otros ocho. Cada error repetido hubo que corregirlo modelo por modelo.</p>
+<p>Con nueve modelos limpios, la siguiente pregunta era cuál construir. Eso está en la <a href="/es/articles/flying-wing-choosing-a-design/">segunda parte</a>.</p>

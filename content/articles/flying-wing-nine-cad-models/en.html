@@ -1,0 +1,64 @@
+---
+title: Nine CAD Models of One Flying Wing, and What Broke on the Way
+description: Turning 23 pages of paper plans into nine comparable CAD models, and the missing elevons and broken joints I had to fix first.
+date: 2026-12-21
+discipline: manufacturing
+tech: autodesk-inventor, freecad, python
+cover: img/tail-reduced.webp
+---
+<p>I'm redesigning the Berkik 3, a foam flying wing by Julius Perdana, and I had several ideas for changing it. Instead of picking one by instinct, I modelled every combination so I could compare them. This part covers the models and the mistakes I found in them. The <a href="/articles/flying-wing-choosing-a-design/">second part</a> covers how they compare in the air, at least on paper. The <a href="/projects/zagi-flying-wing-redesign/">project page</a> has the overview.</p>
+
+<h2>From paper to CAD</h2>
+<p>The original plan is a 23-page PDF meant to be printed at full size, taped together and cut out of 5 mm foam. I placed the pages side by side in FreeCAD to recover the full outline. That gave me the shape to model in Autodesk Inventor.</p>
+<p>All my models share that outline. They're about 1.34 m wide, 400 mm deep at the centre and about 120 mm deep at the tips, before adding the elevons.</p>
+
+<h2>Three changes, eight combinations</h2>
+<p>I had three changes in mind, and each one can be present or absent. That makes 2 × 2 × 2 = 8 models:</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th scope="col">Change</th><th scope="col">What it does</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Constant corners (CC)</th><td>Rounder, thicker edges. The trailing edge grows from 6–8 mm to about 10 mm, and the wing gains 0.66 litres of internal volume.</td></tr>
+    <tr><th scope="row">Reduced tail (RT)</th><td>A narrower motor cowl. Its flat rear area shrinks from about 49 to 17 cm².</td></tr>
+    <tr><th scope="row">Changed wings (CW)</th><td>A different shape for the winglets and wing tips.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Modelling every combination makes it possible to isolate each change. To see what the smaller tail does, I can compare four pairs of models that differ in the tail and little else.</p>
+<p>The ninth model, which I called Contour, isn't part of that set. It has a thinner airfoil and a sharp trailing edge.</p>
+<figure>
+  <div class="figure-pair">
+    <img src="img/tail-base.webp" width="900" height="675" alt="Rear view of the base model, with a wide semicircular motor cowl." loading="lazy">
+    <img src="img/tail-reduced.webp" width="900" height="675" alt="Rear view of the reduced-tail model, with a much narrower motor cowl." loading="lazy">
+  </div>
+  <figcaption>The motor cowl in the base model (left) and with the reduced tail (right).</figcaption>
+</figure>
+<figure>
+  <img src="img/edges.en.svg" width="640" height="320" alt="Two wing sections drawn to scale. The constant-corners version is thicker near the trailing edge than the base version." loading="lazy">
+  <figcaption>The effect of the constant corners, cut from the finished models. The thin plate at the right is the elevon.</figcaption>
+</figure>
+
+<h2>Mistake 1: a wing with no elevons</h2>
+<p>Before running any analysis, a script measured every model and compared it with the plan. The plan gives a wing area of 36.54 dm². My models had between 31.6 and 32.3 dm².</p>
+<p>The difference was the <strong>elevons</strong>, the moving surfaces that control a flying wing. I hadn't modelled them in any of the nine files. Without them, the reference area was about 12% too small, and any balance point calculated from it would have been wrong too. After I added them, the models measured 35.8–36.5 dm², close to the plan.</p>
+<p>Comparing one basic number against the source was enough to find an error that had been copied nine times.</p>
+
+<h2>Mistake 2: parts that only touched along a line</h2>
+<p>With the elevons added, eight of the nine exported solids turned out to be invalid. The wing's trailing edge is rounded and the front of the elevon is flat, so the two parts met along a single line. A line has no area, so the software couldn't treat them as one solid body.</p>
+<p>The fix was simple: extend each elevon slightly into the wing before joining them. The one model that had been valid from the start was Contour, whose trailing edge is cut flat where the elevon attaches.</p>
+
+<h2>The last repairs, by script</h2>
+<p>Four models still had one faulty face on the upper surface, which the elevon error had been hiding. A FreeCAD script repaired it, with a volume change of at most 1.1 cm³ in a wing of about 7 litres. The same process:</p>
+<ul>
+  <li>moved all nine models to a common origin at the nose, because some were offset by 5 mm;</li>
+  <li>exported fine meshes of about 290,000 to 450,000 triangles for the airflow simulations;</li>
+  <li>closed a few gaps smaller than a millimetre near the winglets.</li>
+</ul>
+<p>My original files stay untouched, and the repaired copies can be generated again whenever I change a design.</p>
+
+<h2>One exception I kept</h2>
+<p>The model that combines the reduced tail with the changed wings has winglets 87 mm tall, while the others have 95 mm. That was intentional, but it means that model differs in two ways instead of one. I report it separately instead of mixing it into the averages.</p>
+
+<h2>What I'd do differently</h2>
+<p>I'd finish and check one complete model, elevons included, before creating the other eight. Every mistake I repeated had to be fixed in model after model.</p>
+<p>With nine clean models, the next question was which one to build. That's <a href="/articles/flying-wing-choosing-a-design/">part two</a>.</p>

@@ -1,0 +1,69 @@
+---
+title: Choosing a Flying Wing Before Building It
+description: Comparing nine flying-wing variants for stability, trim and drag with free tools, and why my current favourite could still lose.
+date: 2026-12-21
+discipline: manufacturing
+tech: avl, xfoil, python
+cover: img/pixhawk-scale.webp
+---
+<p>In <a href="/articles/flying-wing-nine-cad-models/">part one</a> I turned a paper plan into nine CAD models of a flying wing. Building nine foam aircraft to see which one flies best isn't realistic, so I compared them with calculations first. This is what I learned, and how much I trust it.</p>
+
+<h2>The tools, and who did what</h2>
+<p>I used two free programs. <strong>AVL</strong> estimates the lift and stability of a whole wing. <strong>XFoil</strong> estimates the drag of its cross-sections, including the effects of air friction. Both take seconds, while a full airflow simulation takes hours. The price is less detail, especially around blunt shapes.</p>
+<p>I used Claude Code to write the Python scripts that connect my CAD models to these programs, and to draft the first ranking. The CAD and the design decisions are mine.</p>
+<p>All the results below assume a 700 g aircraft at sea level, with its centre of gravity 260 mm behind the nose. Those are the original plan's mass and balance, not mine, and that matters later.</p>
+
+<h2>Will it fly straight?</h2>
+<p>For an aircraft to be stable in pitch, its centre of gravity must be ahead of a point called the <strong>neutral point</strong>. The distance between them, as a percentage of the average wing depth, is the static margin. I was aiming for 5–10%.</p>
+<figure>
+  <img src="img/planform.en.svg" width="640" height="384" alt="Outline of the wing from above, with the centre of gravity at 260 mm and the neutral point at 278 mm behind the nose." loading="lazy">
+  <figcaption>The base model from above. The centre of gravity has to stay ahead of the neutral point.</figcaption>
+</figure>
+<p>All nine variants pass, though not by the same amount. With the plan's centre of gravity, the four constant-corners models have a 5.0% margin and the rest about 6.3%. Moving the centre of gravity forward to about 255 mm puts every variant between 6.7 and 8%.</p>
+
+<h2>The surprise: they all want to dive</h2>
+<p>With the elevons level, <strong>none of the nine can fly level</strong>. They all push the nose down, and need some up-elevon to compensate.</p>
+<figure>
+  <img src="img/trim.en.svg" width="640" height="563" alt="Dot chart of the elevon angle each variant needs. With the viscous correction, between 4.1 and 5.2 degrees up; without it, between 10.4 and 12.3." loading="lazy">
+  <figcaption>Elevon angle needed for level flight. The true value is probably closer to the orange dots, which include air friction.</figcaption>
+</figure>
+<p>The cause is in the shape. The elevon is a flat 5 mm plate level with the flat bottom of the wing, so the upper surface drops suddenly where they meet. The air sees something like a flap lowered a few degrees.</p>
+<p>The original design deals with this too. Its plans include a template for setting the elevons at a fixed angle, about 14° up. The analysis gives a reason for that template to exist.</p>
+<p>It's a stable tendency, so the aircraft won't tumble. But holding the elevons up all the time adds drag, so I still have to decide whether to build that angle into the wing.</p>
+
+<h2>Which one has the least drag?</h2>
+<figure>
+  <img src="img/drag.en.svg" width="640" height="563" alt="Stacked bar chart of estimated drag. The base model has the most, 0.0201, and the reduced-tail variants the least, about 0.0177." loading="lazy">
+  <figcaption>Estimated drag at 12 m/s, split by origin. The variants with a reduced tail (RT) have a much smaller orange segment.</figcaption>
+</figure>
+<p>Comparing the pairs of models shows what each change contributes:</p>
+<ul>
+  <li><strong>Reduced tail:</strong> the clearest gain, about 7% less total drag.</li>
+  <li><strong>Constant corners:</strong> about 17% less induced drag, which is the drag that comes from producing lift. They also need slightly less up-elevon.</li>
+  <li><strong>Changed wings:</strong> no difference I can distinguish from the error of the method.</li>
+</ul>
+
+<h2>My current pick</h2>
+<p>For now I'm leaning towards <strong>CC+RT+CW</strong>, the variant with all three changes. Its estimated drag is about 12% below the base model's, and it needs less up-elevon than the other low-drag options without constant corners.</p>
+<p>It isn't a clear win. CC+RT, with the original winglets, is practically identical, so I'd choose that one if its winglets are easier to build. RT+CW has just as little drag, but its shorter winglets make it about 22% less stable in yaw than the same wing with the original ones.</p>
+
+<h2>Why it could still lose</h2>
+<p>The advantage of the reduced tail comes from the orange segment, and that segment <strong>is an assumption</strong>. These tools can't calculate the drag behind a blunt face, so it was estimated with a fixed coefficient. My propeller will also sit right behind that face and change the airflow there. If the real drag is lower, most of the advantage of the smaller tail disappears.</p>
+<p>That's why I want to run a proper airflow simulation of the nine models before deciding.</p>
+
+<h2>The scale has bad news</h2>
+<p>I also weighed the components I plan to use, on a kitchen scale with 1 g resolution.</p>
+<figure>
+  <img src="img/pixhawk-scale.webp" width="900" height="1020" alt="Black Pixhawk autopilot on a kitchen scale that reads 40 grams." loading="lazy">
+  <figcaption>The autopilot: 40 g.</figcaption>
+</figure>
+<figure>
+  <img src="img/mass.en.svg" width="640" height="410" alt="Chart of component masses. The battery weighs 367 g, and about 140 g of the 700 g are left for the motor, propeller and airframe." loading="lazy">
+  <figcaption>Measured masses against the original 700 g. Some small parts were weighed in their packaging, so the total is good to a few grams.</figcaption>
+</figure>
+<p>The parts add up to about 560 g, and the 6000 mAh battery alone is 367 g. The remaining 140 g would have to cover the motor, the propeller and the entire wing, so I don't expect to meet the original weight.</p>
+<p>A heavier aircraft has to fly faster. At 900 g, for example, the minimum flying speed would rise by about 13%. At Bogotá's altitude that means going from roughly 7.3 to 8.3 m/s. The options are to accept that, use a smaller battery, or leave some equipment out.</p>
+
+<h2>What I take from this</h2>
+<p>I don't have a final answer yet, but the question is smaller. The winglet shape hardly matters for drag, the tail might matter a lot, and the elevon angle and the weight need a decision whichever variant wins. I know all that without having cut any foam.</p>
+<p>The rest of the plan is on the <a href="/projects/zagi-flying-wing-redesign/">project page</a>.</p>

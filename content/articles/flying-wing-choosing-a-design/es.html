@@ -1,0 +1,65 @@
+---
+title: Cómo elegir un ala volante antes de construirla
+description: Comparación de nueve variantes de un ala volante en estabilidad, trimado y arrastre con herramientas gratuitas, y por qué mi favorita actual todavía podría perder.
+---
+<p>En la <a href="/es/articles/flying-wing-nine-cad-models/">primera parte</a> convertí un plano en papel en nueve modelos CAD de un ala volante. Construir nueve aviones de espuma para ver cuál vuela mejor no es realista, así que primero los comparé con cálculos. Esto es lo que aprendí y cuánto confío en ello.</p>
+
+<h2>Las herramientas, y quién hizo qué</h2>
+<p>Usé dos programas gratuitos. <strong>AVL</strong> estima la sustentación y la estabilidad del ala completa. <strong>XFoil</strong> estima el arrastre de sus secciones, incluida la fricción del aire. Ambos tardan segundos, mientras que una simulación completa del flujo tarda horas. A cambio dan menos detalle, sobre todo alrededor de formas romas.</p>
+<p>Usé Claude Code para escribir los scripts de Python que conectan mis modelos CAD con esos programas, y para redactar la primera clasificación. El CAD y las decisiones de diseño son míos.</p>
+<p>Todos los resultados suponen un avión de 700 g a nivel del mar, con el centro de gravedad a 260 mm de la nariz. Esa masa y ese balance son los del plano original, no los míos, y más adelante eso importa.</p>
+
+<h2>¿Volará derecho?</h2>
+<p>Para que un avión sea estable en cabeceo, su centro de gravedad debe estar delante de un punto llamado <strong>punto neutro</strong>. La distancia entre ambos, como porcentaje de la profundidad media del ala, es el margen estático. Yo buscaba entre 5 y 10 %.</p>
+<figure>
+  <img src="img/planform.es.svg" width="640" height="384" alt="Contorno del ala vista desde arriba, con el centro de gravedad a 260 mm y el punto neutro a 278 mm de la nariz." loading="lazy">
+  <figcaption>El modelo base visto desde arriba. El centro de gravedad tiene que quedar delante del punto neutro.</figcaption>
+</figure>
+<p>Las nueve variantes cumplen, aunque no por igual. Con el centro de gravedad del plano, los cuatro modelos de bordes constantes tienen un margen de 5,0 % y los demás de cerca de 6,3 %. Si se adelanta el centro de gravedad a unos 255 mm, todas quedan entre 6,7 y 8 %.</p>
+
+<h2>La sorpresa: todas quieren picar</h2>
+<p>Con los elevones a nivel, <strong>ninguna de las nueve puede volar nivelada</strong>. Todas tienden a bajar la nariz y necesitan algo de elevón hacia arriba para compensar.</p>
+<figure>
+  <img src="img/trim.es.svg" width="640" height="563" alt="Gráfico de puntos del ángulo de elevón que necesita cada variante. Con corrección viscosa, entre 4,1 y 5,2 grados hacia arriba; sin ella, entre 10,4 y 12,3." loading="lazy">
+  <figcaption>Ángulo de elevón necesario para el vuelo nivelado. El valor real probablemente está más cerca de los puntos naranjas, que incluyen la fricción del aire.</figcaption>
+</figure>
+<p>La causa está en la forma. El elevón es una placa plana de 5 mm a ras con el fondo plano del ala, así que la superficie superior cae de golpe donde se unen. Para el aire es como si hubiera un flap bajado unos grados.</p>
+<p>El diseño original también lo tiene en cuenta. Sus planos incluyen una plantilla para fijar los elevones en un ángulo de unos 14° hacia arriba. El análisis da una razón para que esa plantilla exista.</p>
+<p>Es una tendencia estable, así que el avión no va a dar volteretas. Pero mantener los elevones siempre arriba agrega arrastre, y todavía tengo que decidir si incorporo ese ángulo a la forma del ala.</p>
+
+<h2>¿Cuál tiene menos arrastre?</h2>
+<figure>
+  <img src="img/drag.es.svg" width="640" height="563" alt="Gráfico de barras apiladas del arrastre estimado. El modelo base tiene el mayor, 0,0201, y las variantes de cola reducida el menor, cerca de 0,0177." loading="lazy">
+  <figcaption>Arrastre estimado a 12 m/s, separado por origen. Las variantes de cola reducida (RT) tienen un segmento naranja mucho más pequeño.</figcaption>
+</figure>
+<p>Al comparar las parejas de modelos se ve qué aporta cada cambio:</p>
+<ul>
+  <li><strong>Cola reducida:</strong> la mejora más clara, cerca de un 7 % menos de arrastre total.</li>
+  <li><strong>Bordes constantes:</strong> cerca de un 17 % menos de arrastre inducido, que es el que aparece al generar sustentación. Además necesitan un poco menos de elevón.</li>
+  <li><strong>Alas modificadas:</strong> ninguna diferencia que pueda distinguir del error del método.</li>
+</ul>
+
+<h2>Mi elección por ahora</h2>
+<p>Por ahora me inclino por <strong>CC+RT+CW</strong>, la variante con los tres cambios. Su arrastre estimado es cerca de un 12 % menor que el del modelo base, y necesita menos elevón que las otras opciones de bajo arrastre sin bordes constantes.</p>
+<p>No gana con claridad. CC+RT, con los winglets originales, es prácticamente idéntica, así que elegiría esa si sus winglets son más fáciles de construir. RT+CW tiene igual de poco arrastre, pero sus winglets más bajos la hacen cerca de un 22 % menos estable en guiñada que la misma ala con los originales.</p>
+
+<h2>Por qué todavía podría perder</h2>
+<p>La ventaja de la cola reducida viene del segmento naranja, y ese segmento <strong>es una suposición</strong>. Estas herramientas no pueden calcular el arrastre detrás de una cara roma, así que se estimó con un coeficiente fijo. Además, mi hélice irá justo detrás de esa cara y cambiará el flujo en esa zona. Si el arrastre real es menor, casi toda la ventaja de la cola pequeña desaparece.</p>
+<p>Por eso quiero hacer una simulación completa del flujo en los nueve modelos antes de decidir.</p>
+
+<h2>La báscula trae malas noticias</h2>
+<p>También pesé los componentes que pienso usar, en una báscula de cocina con resolución de 1 g.</p>
+<figure>
+  <img src="img/pixhawk-scale.webp" width="900" height="1020" alt="Autopiloto Pixhawk negro sobre una báscula de cocina que marca 40 gramos." loading="lazy">
+  <figcaption>El autopiloto: 40 g.</figcaption>
+</figure>
+<figure>
+  <img src="img/mass.es.svg" width="640" height="410" alt="Gráfico de las masas de los componentes. La batería pesa 367 g, y de los 700 g quedan unos 140 g para el motor, la hélice y la estructura." loading="lazy">
+  <figcaption>Masas medidas frente a los 700 g originales. Algunas piezas pequeñas se pesaron en su empaque, así que el total tiene un error de unos pocos gramos.</figcaption>
+</figure>
+<p>Las piezas suman unos 560 g, y solo la batería de 6000 mAh pesa 367 g. Los 140 g restantes tendrían que alcanzar para el motor, la hélice y toda el ala, así que no espero cumplir el peso original.</p>
+<p>Un avión más pesado tiene que volar más rápido. Con 900 g, por ejemplo, la velocidad mínima de vuelo subiría cerca de un 13 %. A la altura de Bogotá eso es pasar de unos 7,3 a 8,3 m/s. Las opciones son aceptarlo, usar una batería más pequeña o dejar por fuera algún equipo.</p>
+
+<h2>Con qué me quedo</h2>
+<p>Todavía no tengo una respuesta definitiva, pero la pregunta es más pequeña. La forma de los winglets casi no influye en el arrastre, la cola podría influir mucho, y el ángulo de los elevones y el peso exigen una decisión sin importar qué variante gane. Todo eso lo sé sin haber cortado nada de espuma.</p>
+<p>El resto del plan está en la <a href="/es/projects/zagi-flying-wing-redesign/">página del proyecto</a>.</p>

@@ -1,0 +1,50 @@
+---
+title: Rediseño de un ala volante tipo Zagi a partir del Berkik 3
+description: Rediseño de un ala volante de espuma de 1,3 m. Nueve variantes en CAD comparadas en estabilidad, trimado y arrastre antes de construir una. Trabajo en curso.
+---
+<figure>
+  <img src="images/hero.webp" srcset="images/hero-700.webp 700w, images/hero.webp 1280w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" fetchpriority="high" width="1280" height="960" alt="Render de un ala volante naranja vista desde atrás, con elevones, winglets y una cubierta de motor pequeña.">
+  <figcaption>La variante por la que me inclino por ahora: bordes más redondeados, cola más pequeña y winglets modificados.</figcaption>
+</figure>
+
+<section>
+  <h2>En qué va</h2>
+  <p>Ya terminé nueve modelos CAD y una primera ronda de análisis aerodinámico. Todavía no he construido ni volado nada, así que todas las cifras de desempeño de esta página son estimaciones.</p>
+
+  <h2>Contexto</h2>
+  <p>El <strong>Berkik 3</strong> es un ala volante de foamboard diseñada por Julius Perdana, con 1300 mm de envergadura y 700 g de peso en vuelo. Los planos son de <a href="https://paper-replika.com">paper-replika.com</a>. La estoy rediseñando para que lleve un autopiloto Pixhawk, una cámara FPV y una batería mucho más grande que la original.</p>
+  <p>Un ala volante no tiene cola que la equilibre. Si el centro de gravedad o el perfil están mal, no vuela nivelada, y descubrirlo construyendo en espuma es lento. Por eso decidí comparar primero las opciones en el computador.</p>
+
+  <h2>Mi rol</h2>
+  <p>Modelé el ala y sus variantes en Autodesk Inventor, tomé las decisiones de diseño y pesé los componentes. Usé Claude Code para escribir los scripts de Python que revisan la geometría y ejecutan las herramientas aerodinámicas, y para redactar la primera clasificación de las variantes.</p>
+
+  <h2>Restricciones y compromisos</h2>
+  <ul>
+    <li><strong>Peso.</strong> La electrónica y la batería que he pesado ya suman unos 560 g. De los 700 g originales quedan unos 140 g para el motor, la hélice y toda la estructura.</li>
+    <li><strong>Balance.</strong> Según las estimaciones, el mejor centro de gravedad está a unos 255 mm de la nariz, y la ubicación de la batería tiene que permitirlo.</li>
+    <li><strong>Aire menos denso.</strong> En Bogotá, a unos 2600 m, la misma ala tiene que volar entre un 13 y un 17 % más rápido que a nivel del mar para sostener el mismo peso.</li>
+  </ul>
+
+  <h2>Enfoque</h2>
+  <p>Cambié tres cosas del ala: los bordes, la cubierta del motor en la cola y los winglets. Luego modelé las ocho combinaciones, para poder medir por separado el efecto de cada cambio. Un noveno modelo usa un perfil distinto, más delgado.</p>
+  <p>El trabajo hasta ahora está contado en dos partes:</p>
+  <ol>
+    <li><a href="/es/articles/flying-wing-nine-cad-models/">Nueve modelos CAD de un ala volante, y lo que falló en el camino</a></li>
+    <li><a href="/es/articles/flying-wing-choosing-a-design/">Cómo elegir un ala volante antes de construirla</a></li>
+  </ol>
+
+  <h2>Resultados hasta ahora</h2>
+  <ul>
+    <li>Las nueve variantes son estables en cabeceo, pero todas tienden a bajar la nariz con los elevones a nivel. Necesitan unos 4–5° de elevón hacia arriba para volar niveladas a 12 m/s.</li>
+    <li>La variante con los tres cambios tiene un arrastre estimado cerca de un 12 % menor que el del modelo base.</li>
+    <li>Más de la mitad de esa ventaja depende de una suposición sobre el arrastre de la cola, que todavía hay que comprobar.</li>
+  </ul>
+
+  <h2>Qué sigue</h2>
+  <ol>
+    <li>Pesar el motor, la hélice y la estructura, y repetir el análisis con la masa real.</li>
+    <li>Decidir si la deflexión hacia arriba del elevón se incorpora a la forma del ala.</li>
+    <li>Comparar de nuevo las variantes con dinámica de fluidos computacional (CFD) en OpenFOAM.</li>
+    <li>Hacer pruebas de planeo con las finalistas y construir la versión con motor.</li>
+  </ol>
+</section>

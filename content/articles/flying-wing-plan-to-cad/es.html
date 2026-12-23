@@ -9,7 +9,7 @@ description: Ensamblar a tamaño real en FreeCAD las hojas del plano de un ala v
 <p>Lo que tenía era el plano: un PDF de 23 páginas hecho para imprimirlo, pegar las hojas y cortar las piezas en espuma. Trae el contorno de cada pieza a tamaño real, pero no trae cotas, ni perfil aerodinámico, ni modelo 3D. En esta primera parte cuento cómo pasé de ese PDF a un sólido, primero en FreeCAD y después en Autodesk Inventor, y qué tan parecido quedó al original.</p>
 
 <figure>
-  <img src="img/model.webp" srcset="img/model-700.webp 700w, img/model.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" fetchpriority="high" alt="Modelo 3D gris del ala volante completa vista de frente, con dos winglets, dos elevones y un carenado redondeado para el motor en la parte de atrás.">
+  <img src="img/model.webp" srcset="img/model-700.webp 700w, img/model.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="1200" fetchpriority="high" alt="Modelo 3D gris del ala volante completa vista de frente, con dos winglets, dos elevones y un carenado redondeado para el motor en la parte de atrás.">
   <figcaption>El modelo al final de esta primera parte. Los cuadros del piso son de 100 mm.</figcaption>
 </figure>
 
@@ -108,7 +108,7 @@ description: Ensamblar a tamaño real en FreeCAD las hojas del plano de un ala v
 <p>Con el contorno y las secciones en su sitio ya podía construir el sólido. El ala está hecha con lofts. Un loft une dos secciones con una superficie que cambia poco a poco de una a la otra.</p>
 
 <figure>
-  <img src="img/ribs.webp" srcset="img/ribs-700.webp 700w, img/ribs.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="El contorno de media ala acostado, con cuatro secciones naranjas de pie sobre él: dos en el panel central, una en el quiebre y una en la punta." loading="lazy">
+  <img src="img/ribs.webp" srcset="img/ribs-700.webp 700w, img/ribs.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="1200" alt="El contorno de media ala acostado, con cuatro secciones naranjas de pie sobre él: dos en el panel central, una en el quiebre y una en la punta." loading="lazy">
   <figcaption>El contorno y las secciones antes de los lofts. La sección del centro se usa dos veces, a 0 y a 83 mm.</figcaption>
 </figure>
 
@@ -121,14 +121,14 @@ description: Ensamblar a tamaño real en FreeCAD las hojas del plano de un ala v
 </ol>
 
 <figure>
-  <img src="img/lofts.webp" srcset="img/lofts-700.webp 700w, img/lofts.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1200" alt="Media ala separada en cuatro piezas: panel central, panel interior, panel exterior y un winglet naranja." loading="lazy">
+  <img src="img/lofts.webp" srcset="img/lofts-700.webp 700w, img/lofts.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="1200" alt="Media ala separada en cuatro piezas: panel central, panel interior, panel exterior y un winglet naranja." loading="lazy">
   <figcaption>Las piezas de media ala, separadas para que se vean las secciones: panel central, panel interior, panel exterior y winglet.</figcaption>
 </figure>
 
 <p>Cada línea y cada arco de una sección se convierte en una franja de la superficie. Las secciones no tienen la misma cantidad de tramos (36 en el centro, 28 en el quiebre y 24 en la punta), así que el loft los corta en franjas más angostas hasta que los dos extremos coinciden. El modelo tiene 38 caras después del primer loft, 95 después del segundo y 175 después del tercero. Con los winglets y la simetría llega a 380.</p>
 
 <figure>
-  <img src="img/freecad.webp" srcset="img/freecad-700.webp 700w, img/freecad.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="El modelo completo de FreeCAD: un ala cubierta de franjas angostas que van del centro a las puntas, sin elevones ni carenado del motor." loading="lazy">
+  <img src="img/freecad.webp" srcset="img/freecad-700.webp 700w, img/freecad.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="1067" alt="El modelo completo de FreeCAD: un ala cubierta de franjas angostas que van del centro a las puntas, sin elevones ni carenado del motor." loading="lazy">
   <figcaption>El modelo completo de FreeCAD, con sus 380 caras.</figcaption>
 </figure>
 
@@ -179,7 +179,7 @@ description: Ensamblar a tamaño real en FreeCAD las hojas del plano de un ala v
 </div>
 
 <figure>
-  <img src="img/rear.webp" srcset="img/rear-700.webp 700w, img/rear.webp 1600w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1600" height="1067" alt="El modelo completo de Inventor visto desde atrás, en gris, con el carenado del motor y los dos elevones en naranja." loading="lazy">
+  <img src="img/rear.webp" srcset="img/rear-700.webp 700w, img/rear.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="1067" alt="El modelo completo de Inventor visto desde atrás, en gris, con el carenado del motor y los dos elevones en naranja." loading="lazy">
   <figcaption>El modelo de Inventor visto desde atrás. En naranja, las dos partes que no tiene el de FreeCAD.</figcaption>
 </figure>
 

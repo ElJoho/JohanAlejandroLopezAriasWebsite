@@ -5,7 +5,7 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <p>Vor Kurzem habe ich mir ein Topcase für mein Motorrad gekauft und stand vor zwei Problemen: Der Gepäckträger meines Motorrads hat kein Standard-Lochbild, und die Grundplatte des Topcases war schlecht gefertigt (sie stammte von Temu, also keine große Überraschung). Keines der beiden Teile passte zum anderen, also habe ich in FreeCAD einen 3D-gedruckten Adapter konstruiert, der zwischen beide geschraubt wird. Hier beschreibe ich den gesamten Ablauf, vom Maßnehmen bis zur Endmontage.</p>
 
 <figure>
-  <img src="img/montajeFinal.webp" srcset="img/montajeFinal-700.webp 700w, img/montajeFinal.webp 1280w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1280" height="960" fetchpriority="high" alt="Schwarzes Topcase, montiert auf dem Heck eines Suzuki-Motorrads in einer Tiefgarage.">
+  <img src="img/montajeFinal.webp" srcset="img/montajeFinal-700.webp 700w, img/montajeFinal.webp 1280w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1280" height="960" fetchpriority="high" alt="Schwarzes Topcase, montiert auf dem Heck eines Suzuki-Motorrads in einer Tiefgarage.">
   <figcaption>Das Ergebnis: das Topcase, über den gedruckten Adapter am Motorrad montiert.</figcaption>
 </figure>
 
@@ -15,15 +15,16 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <h2>Zwei Teile vermessen, die nie zusammenpassen sollten</h2>
 <p>Für die Konstruktion des Adapters brauchte ich die Geometrie zweier Teile: des Gepäckträgers und der Topcase-Grundplatte – genauer gesagt die Lage jedes Lochs und jedes Langlochs.</p>
 
-<figure>
-  <img src="img/zonaParrilla.webp" srcset="img/zonaParrilla-700.webp 700w, img/zonaParrilla.webp 1152w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1152" height="1060" alt="Der metallene Gepäckträger des Motorrads von oben, mit Gewindebohrungen, Schrauben und einem Schild für maximal 7 kg Zuladung." loading="lazy">
-  <figcaption>Der Gepäckträger des Motorrads mit seinen M6-Gewindebohrungen.</figcaption>
-</figure>
-
-<figure>
-  <img src="img/scanBaseBaul.webp" srcset="img/scanBaseBaul-700.webp 700w, img/scanBaseBaul.webp 817w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="817" height="827" alt="Scan der schwarzen Topcase-Grundplatte mit diagonalen Langlöchern in X-Form und runden Löchern." loading="lazy">
-  <figcaption>Die Topcase-Grundplatte und ihr Langlochmuster.</figcaption>
-</figure>
+<div class="figure-pair">
+  <figure style="flex-grow: 1.087">
+    <img src="img/zonaParrilla.webp" srcset="img/zonaParrilla-700.webp 700w, img/zonaParrilla.webp 1152w" sizes="(max-width: 40rem) calc(100vw - 2rem), (max-width: 90rem) 50vw, 45rem" width="1152" height="1060" alt="Der metallene Gepäckträger des Motorrads von oben, mit Gewindebohrungen, Schrauben und einem Schild für maximal 7 kg Zuladung." loading="lazy">
+    <figcaption>Der Gepäckträger des Motorrads mit seinen M6-Gewindebohrungen.</figcaption>
+  </figure>
+  <figure style="flex-grow: 0.988">
+    <img src="img/scanBaseBaul.webp" srcset="img/scanBaseBaul-700.webp 700w, img/scanBaseBaul.webp 817w" sizes="(max-width: 40rem) calc(100vw - 2rem), (max-width: 90rem) 50vw, 45rem" width="817" height="827" alt="Scan der schwarzen Topcase-Grundplatte mit diagonalen Langlöchern in X-Form und runden Löchern." loading="lazy">
+    <figcaption>Die Topcase-Grundplatte und ihr Langlochmuster.</figcaption>
+  </figure>
+</div>
 
 <p>Es gibt mehrere Möglichkeiten, diese Geometrie zu erfassen:</p>
 <ul>
@@ -34,15 +35,16 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 
 <p>Für den Gepäckträger habe ich die Pause gewählt: Ich habe Pergamentpapier mit Klebeband darauf fixiert, Löcher und Konturen mit Markern angezeichnet und das Blatt danach gescannt.</p>
 
-<figure>
-  <img src="img/calcadoPapelPergamino.webp" srcset="img/calcadoPapelPergamino-700.webp 700w, img/calcadoPapelPergamino.webp 1344w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1344" height="1792" alt="Pergamentpapier mit Klebeband auf dem Gepäckträger, Löcher grün und erhabene Formen blau markiert." loading="lazy">
-  <figcaption>Abpausen des Gepäckträgers auf Pergamentpapier.</figcaption>
-</figure>
-
-<figure>
-  <img src="img/escaneoParrilla.webp" srcset="img/escaneoParrilla-700.webp 700w, img/escaneoParrilla.webp 1344w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1344" height="1580" alt="Scan der Pause des Gepäckträgers: grüne Kreise für die Löcher, blaue Umrisse für die erhabenen Formen." loading="lazy">
-  <figcaption>Die gescannte Pause, bereit für FreeCAD.</figcaption>
-</figure>
+<div class="figure-pair">
+  <figure style="flex-grow: 0.750">
+    <img src="img/calcadoPapelPergamino.webp" srcset="img/calcadoPapelPergamino-700.webp 700w, img/calcadoPapelPergamino.webp 1344w" sizes="(max-width: 40rem) calc(100vw - 2rem), (max-width: 90rem) 50vw, 45rem" width="1344" height="1792" alt="Pergamentpapier mit Klebeband auf dem Gepäckträger, Löcher grün und erhabene Formen blau markiert." loading="lazy">
+    <figcaption>Abpausen des Gepäckträgers auf Pergamentpapier.</figcaption>
+  </figure>
+  <figure style="flex-grow: 0.851">
+    <img src="img/escaneoParrilla.webp" srcset="img/escaneoParrilla-700.webp 700w, img/escaneoParrilla.webp 1344w" sizes="(max-width: 40rem) calc(100vw - 2rem), (max-width: 90rem) 50vw, 45rem" width="1344" height="1580" alt="Scan der Pause des Gepäckträgers: grüne Kreise für die Löcher, blaue Umrisse für die erhabenen Formen." loading="lazy">
+    <figcaption>Die gescannte Pause, bereit für FreeCAD.</figcaption>
+  </figure>
+</div>
 
 <p>Bei der Topcase-Grundplatte bin ich direkter vorgegangen. Da sie eine ebene Seite hat, habe ich sie einfach auf das Glas des Druckerscanners gelegt. Ein Flachbettscanner kennt kein Perspektivproblem, daher ist das Bild maßstabsgetreu und unverzerrt – ganz ohne Pause.</p>
 
@@ -59,7 +61,7 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <p>Nach ein wenig Verschieben fand ich eine Position, in der zwei der Gewindebohrungen des Motorrads mit zwei Langlöchern der Topcase-Grundplatte übereinstimmten, und dort habe ich die Skizze belassen.</p>
 
 <figure>
-  <img src="img/empalmeParrillaPlacaSimplificado_layoutPlacaBaul.webp" srcset="img/empalmeParrillaPlacaSimplificado_layoutPlacaBaul-700.webp 700w, img/empalmeParrillaPlacaSimplificado_layoutPlacaBaul.webp 1344w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1344" height="1386" alt="Zwei überlagerte Skizzen: Langlöcher und Löcher der Topcase-Grundplatte als blau gestrichelte Umrisse, die Löcher des Adapters als schwarze Kreise." loading="lazy">
+  <img src="img/empalmeParrillaPlacaSimplificado_layoutPlacaBaul.webp" srcset="img/empalmeParrillaPlacaSimplificado_layoutPlacaBaul-700.webp 700w, img/empalmeParrillaPlacaSimplificado_layoutPlacaBaul.webp 1344w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1344" height="1386" alt="Zwei überlagerte Skizzen: Langlöcher und Löcher der Topcase-Grundplatte als blau gestrichelte Umrisse, die Löcher des Adapters als schwarze Kreise." loading="lazy">
   <figcaption>Die beiden Skizzen in ihrer endgültigen Lage: blau gestrichelt das Muster der Topcase-Grundplatte, schwarz die Löcher des Adapters.</figcaption>
 </figure>
 
@@ -77,7 +79,7 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <p>An diesem Punkt hatte ich ein druckbares Modell, habe es aber noch nicht gedruckt. Zuerst habe ich eine STL exportiert und im Slicer Druckzeit und Materialverbrauch geprüft: 255 g und fast 7 Stunden. Das lag zwar innerhalb der 300 g, aber mit sehr wenig Spielraum, also habe ich beschlossen, Material zu entfernen.</p>
 
 <figure>
-  <img src="img/stl1.webp" srcset="img/stl1-700.webp 700w, img/stl1.webp 1122w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1122" height="493" alt="Screenshot des Slicers Cura mit der ersten Version des Adapters: eine massive Platte mit Löchern; Schätzung 6 Stunden 52 Minuten und 255 g." loading="lazy">
+  <img src="img/stl1.webp" srcset="img/stl1-700.webp 700w, img/stl1.webp 1122w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1122" height="493" alt="Screenshot des Slicers Cura mit der ersten Version des Adapters: eine massive Platte mit Löchern; Schätzung 6 Stunden 52 Minuten und 255 g." loading="lazy">
   <figcaption>Erste Version im Slicer: massive Platte, 255 g und 6 h 52 min.</figcaption>
 </figure>
 
@@ -85,7 +87,7 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <p>Zurück in FreeCAD habe ich eine neue Skizze aus projizierter Geometrie erstellt. Um jedes Schraubenloch habe ich einen konzentrischen Kreis gezeichnet und extrudiert, wodurch eine Basis aus einzelnen Zylindern entstand, die jedes Loch einfassen. Diese Zylinder habe ich dann mit geraden Streben verbunden und so eine Art Gitter oder Fachwerk gebildet: Das Material bleibt dort, wo die Schrauben sitzen, und der Rest der Platte verschwindet.</p>
 
 <figure>
-  <img src="img/3DmodelFreecad.webp" srcset="img/3DmodelFreecad-700.webp 700w, img/3DmodelFreecad.webp 853w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="853" height="500" alt="3D-Modell des Adapters in FreeCAD: Zylinder um jedes Loch, verbunden durch ein trianguliertes Fachwerk." loading="lazy">
+  <img src="img/3DmodelFreecad.webp" srcset="img/3DmodelFreecad-700.webp 700w, img/3DmodelFreecad.webp 853w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="853" height="500" alt="3D-Modell des Adapters in FreeCAD: Zylinder um jedes Loch, verbunden durch ein trianguliertes Fachwerk." loading="lazy">
   <figcaption>Das endgültige Modell in FreeCAD mit den sechseckigen Muttertaschen.</figcaption>
 </figure>
 
@@ -99,7 +101,7 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <p>Der erneute Slicer-Durchlauf zeigte den Unterschied deutlich: Der Adapter sank von 255 g auf 221 g, das Filament von 85,47 m auf 74,05 m und die Druckzeit von 6 h 52 min auf 6 h 34 min.</p>
 
 <figure>
-  <img src="img/stlFinal.webp" srcset="img/stlFinal-700.webp 700w, img/stlFinal.webp 878w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="878" height="466" alt="Screenshot des Slicers Cura mit der endgültigen Fachwerk-Version des Adapters; Schätzung 6 Stunden 34 Minuten und 221 g." loading="lazy">
+  <img src="img/stlFinal.webp" srcset="img/stlFinal-700.webp 700w, img/stlFinal.webp 878w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="878" height="466" alt="Screenshot des Slicers Cura mit der endgültigen Fachwerk-Version des Adapters; Schätzung 6 Stunden 34 Minuten und 221 g." loading="lazy">
   <figcaption>Endgültige Version im Slicer: Fachwerk, 221 g und 6 h 34 min.</figcaption>
 </figure>
 
@@ -107,17 +109,17 @@ description: Zwei Bauteile scannen, maßstabsgetreu in FreeCAD kalibrieren, ihre
 <p>Ich habe den Adapter in PETG gedruckt, die Vertiefungen mit dem Multifunktionswerkzeug ausgeschliffen und alles montiert: zuerst den Adapter auf den Gepäckträger, dann die Topcase-Grundplatte auf den Adapter. Das fertige Teil wiegt etwa <strong>220 g</strong>, 80 g unter dem Budget.</p>
 
 <figure>
-  <img src="img/mountedAdapter.webp" srcset="img/mountedAdapter-700.webp 700w, img/mountedAdapter.webp 960w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="960" height="1280" alt="Schwarzer, 3D-gedruckter Adapter in Fachwerkform, auf den grauen Gepäckträger des Motorrads geschraubt." loading="lazy">
+  <img src="img/mountedAdapter.webp" srcset="img/mountedAdapter-700.webp 700w, img/mountedAdapter.webp 960w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="960" height="1280" alt="Schwarzer, 3D-gedruckter Adapter in Fachwerkform, auf den grauen Gepäckträger des Motorrads geschraubt." loading="lazy">
   <figcaption>Der Adapter, auf den Gepäckträger geschraubt.</figcaption>
 </figure>
 
 <figure>
-  <img src="img/baseBaulMontadaConAdaptador.webp" srcset="img/baseBaulMontadaConAdaptador-700.webp 700w, img/baseBaulMontadaConAdaptador.webp 909w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="909" height="819" alt="Schwarze Topcase-Grundplatte, auf den Adapter geschraubt, mit durch ihre Langlöcher sichtbaren Schrauben." loading="lazy">
+  <img src="img/baseBaulMontadaConAdaptador.webp" srcset="img/baseBaulMontadaConAdaptador-700.webp 700w, img/baseBaulMontadaConAdaptador.webp 909w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="909" height="819" alt="Schwarze Topcase-Grundplatte, auf den Adapter geschraubt, mit durch ihre Langlöcher sichtbaren Schrauben." loading="lazy">
   <figcaption>Die Topcase-Grundplatte, auf dem Adapter montiert.</figcaption>
 </figure>
 
 <figure>
-  <img src="img/baseBaulMontadaConAdaptadorVistaLateral.webp" srcset="img/baseBaulMontadaConAdaptadorVistaLateral-700.webp 700w, img/baseBaulMontadaConAdaptadorVistaLateral.webp 1280w" sizes="(max-width: 42rem) calc(100vw - 2rem), 40rem" width="1280" height="960" alt="Seitenansicht der Baugruppe: unten der Gepäckträger, in der Mitte der Adapter, oben die Topcase-Grundplatte." loading="lazy">
+  <img src="img/baseBaulMontadaConAdaptadorVistaLateral.webp" srcset="img/baseBaulMontadaConAdaptadorVistaLateral-700.webp 700w, img/baseBaulMontadaConAdaptadorVistaLateral.webp 1280w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1280" height="960" alt="Seitenansicht der Baugruppe: unten der Gepäckträger, in der Mitte der Adapter, oben die Topcase-Grundplatte." loading="lazy">
   <figcaption>Seitenansicht: Der Adapter sitzt zwischen Gepäckträger und Topcase-Grundplatte.</figcaption>
 </figure>
 

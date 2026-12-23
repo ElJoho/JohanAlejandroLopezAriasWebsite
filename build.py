@@ -87,6 +87,7 @@ LANGUAGES = {
             "part_of": "Part {n} of the project",
             "status_ongoing": "In progress",
             "parts_heading": "Parts of this project",
+            "toc_heading": "Contents",
             "part_previous": "Previous part",
             "part_next": "Next part",
             # section index pages (the lede doubles as the meta description)
@@ -158,6 +159,7 @@ LANGUAGES = {
             "part_of": "Parte {n} del proyecto",
             "status_ongoing": "En proceso",
             "parts_heading": "Partes de este proyecto",
+            "toc_heading": "Índice",
             "part_previous": "Parte anterior",
             "part_next": "Parte siguiente",
             # section index pages (the lede doubles as the meta description)
@@ -232,6 +234,7 @@ LANGUAGES = {
             "part_of": "Teil {n} des Projekts",
             "status_ongoing": "In Arbeit",
             "parts_heading": "Teile dieses Projekts",
+            "toc_heading": "Inhalt",
             "part_previous": "Voriger Teil",
             "part_next": "Nächster Teil",
             # section index pages (the lede doubles as the meta description)
@@ -617,6 +620,37 @@ def part_links(article, projects, lang, root):
     return part_of, f'<nav class="part-nav">\n{links}\n</nav>' if links else ""
 
 
+def add_toc(body, lang):
+    """Give every plain <h2>/<h3> in the body an id made from its text, and
+    build the table of contents that links to them. Returns both; the table
+    is empty on pages with too few headings to need one."""
+    entries, used = [], set()
+
+    def anchor(match):
+        level, inner = match.groups()
+        text = re.sub(r"<[^>]+>", "", inner).strip()
+        # casefold() also turns the German sharp s into "ss"
+        decomposed = unicodedata.normalize("NFD", html.unescape(text).casefold())
+        plain = "".join(c for c in decomposed if not unicodedata.combining(c))
+        base = slug = re.sub(r"[^a-z0-9]+", "-", plain).strip("-") or "section"
+        n = 2
+        while slug in used:
+            slug, n = f"{base}-{n}", n + 1
+        used.add(slug)
+        entries.append(f'<li class="toc-h{level}"><a href="#{slug}">{text}</a></li>')
+        return f'<h{level} id="{slug}">{inner}</h{level}>'
+
+    body = HEADING_RE.sub(anchor, body)
+    if len(entries) < TOC_MIN_HEADINGS:
+        return body, ""
+    label = LANGUAGES[lang]["strings"]["toc_heading"]
+    links = "\n".join(entries)
+    return body, (f'<details class="toc">\n<summary>{label}</summary>\n'
+                  f'<nav aria-label="{label}">\n<ol>\n{links}\n</ol>\n</nav>\n'
+                  '</details>\n'
+                  '<script type="module" src="/static/js/toc.js"></script>')
+
+
 def card_html(card_template, item, lang, root):
     """One index card. Untranslated items show their original title and
     description plus a small language badge — the fallback-listing policy
@@ -661,6 +695,10 @@ def latest_html(items, card_template, lang, root):
             f'<ul class="card-grid">\n{cards}\n</ul>\n</section>')
 
 
+# Headings that get an id and a line in the table of contents. Only plain
+# tags match, so a card's <h2 class="card-title"> stays out of it.
+HEADING_RE = re.compile(r"<h([23])>(.*?)</h\1>", re.S)
+TOC_MIN_HEADINGS = 3
 JS_IMPORT_RE = re.compile(r'from "\./([^"]+)"')
 
 
@@ -1019,6 +1057,7 @@ def build():
                     parts = parts_html(item, card_template, lang, root)
                 else:
                     part_of, part_nav = part_links(item, items["projects"], lang, root)
+                body, toc = add_toc(f"{body}\n{parts}", lang)
                 content = render(type_template, {
                     "title": txt["title"],
                     "date": item["date"],
@@ -1029,7 +1068,7 @@ def build():
                     "part_of": part_of,
                     "status": status_html(item, lang),
                     "part_nav": part_nav,
-                    "parts": parts,
+                    "toc": toc,
                     "content": body,
                 })
                 copy_bundle_assets(item["bundle"],

@@ -7,6 +7,7 @@
   --color-text: #26282a;
   --color-text-muted: #5a5e62;
   --color-accent: #ff5722;    /* always a fill or a rule, never small text */
+  --color-accent-text: #c43a0b; /* the accent, dark enough to read as text */
   --color-on-accent: #1d1f21;
   --color-border: #d6d7d8;
 
@@ -51,6 +52,7 @@
     --color-text: #f4f4f4;
     --color-text-muted: #a6aaae;
     --color-border: #3a3e42;
+    --color-accent-text: var(--color-accent);
   }
 }
 
@@ -591,6 +593,7 @@ ascii-robot img {
 .detail-body {
   font-size: clamp(1.25rem, 1.2rem + 0.23vw, 1.375rem); /* 20px to 22px */
   line-height: 1.8;
+  overflow-wrap: break-word; /* long addresses, on the smallest phones */
 }
 
 .detail-body p:not(.parts *, .part-nav *) {
@@ -658,6 +661,241 @@ ascii-robot img {
 .part-nav {
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+}
+
+/* Table of contents: a <details> that build.py makes from the headings.
+   Closed, its button is a tab turned on its side, coming out of the window's
+   left edge. The list hangs from it, turned too, so it lies outside the
+   window; opening swings the whole piece in. The panel is frosted glass in the
+   page's own colour: over the empty page it can't be told apart from it. */
+.toc {
+  --toc-top: 7rem;
+  --tab-height: 1.75rem;
+  --title-height: 1.75rem;
+  --panel-width: 15rem;
+  --label-shift: 0.035em;
+  --swing: 0.25s cubic-bezier(0.3, 0.6, 0.2, 1);
+  interpolate-size: allow-keywords; /* animates from width: max-content */
+  position: fixed;
+  top: var(--toc-top);
+  left: 0;
+  z-index: 5; /* under the search dropdown */
+  width: var(--tab-height); /* or its box would cover text beside the tab */
+}
+
+/* The browser centres the line, not the letters drawn in it, which end up too
+   close to the border above them. --label-shift moves them back to the
+   middle; the accent of "Índice" needs a longer move. */
+.toc:lang(es) {
+  --label-shift: 0.125em;
+}
+
+.toc[open] {
+  --swing: 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.toc summary {
+  position: relative;
+  z-index: 1; /* above the panel */
+  width: max-content;
+  height: var(--tab-height);
+  padding: var(--label-shift) var(--space-3) 0;
+  border: 1.5px dashed var(--color-accent);
+  background: var(--color-bg);
+  color: var(--color-accent-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: calc(var(--tab-height) - 0.15rem);
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+  transform-origin: bottom left;
+  transition: var(--swing);
+  transition-property: transform, width, height, line-height, font-size,
+    background-color;
+}
+
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc:not([open]) summary {
+  border-bottom-color: transparent; /* the side on the window's edge */
+  transform: translateY(calc(-1 * var(--tab-height))) rotate(90deg);
+}
+
+.toc:not([open]) summary:hover {
+  border-style: solid;
+}
+
+.toc[open] summary {
+  width: calc(var(--panel-width) - 2 * var(--space-2));
+  height: var(--title-height);
+  border-color: transparent transparent var(--color-accent);
+  background: transparent; /* the panel's glass is behind it */
+  line-height: calc(var(--title-height) - 0.15rem);
+  transform: translate(var(--space-2), var(--space-2));
+}
+
+/* Keyboard focus: the title's own line, instead of a box around it */
+.toc[open] summary:focus-visible {
+  outline: none;
+  border-bottom: 3px solid var(--color-accent);
+}
+
+.toc nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--panel-width);
+  padding: calc(var(--title-height) + 2 * var(--space-2)) var(--space-2) var(--space-2);
+}
+
+/* The panel's glass. On dense screens a strong blur lets sharp text through
+   near the edges of its own box, so the box is larger than the panel by twice
+   the blur, and clip-path cuts it to size. */
+.toc nav::before {
+  --tint: 60%;
+  --blur: 30px;
+  --spare: calc(2 * var(--blur));
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--spare));
+  z-index: -1;
+  clip-path: inset(var(--spare) round 0 0.75rem 0.75rem 0);
+  background: var(--color-bg);
+  transition: opacity 0.08s;
+}
+
+/* Fades only once it is nearly out. Here and not on the box around it: an
+   ancestor that isn't opaque would hide the page from backdrop-filter. */
+.toc:not([open]) nav::before {
+  opacity: 0;
+  transition-delay: 0.17s;
+}
+
+/* The tint lets more through behind the list. It is nearly solid behind the
+   title, whose orange needs it, and at the bottom, where the window's edge can
+   leave no room for the spare. */
+@supports (backdrop-filter: blur(1px)) {
+  .toc nav::before {
+    --solid: color-mix(in srgb, var(--color-bg) 96%, transparent);
+    --clear: color-mix(in srgb, var(--color-bg) var(--tint), transparent);
+    background: linear-gradient(
+      var(--solid) calc(var(--spare) + 2.5rem),
+      var(--clear) calc(var(--spare) + 5rem),
+      var(--clear) calc(100% - var(--spare) - 5rem),
+      var(--solid) calc(100% - var(--spare) - 2.5rem)
+    );
+    backdrop-filter: blur(var(--blur));
+  }
+}
+
+/* White text on dark glass loses contrast sooner over a light photo */
+@media (prefers-color-scheme: dark) {
+  .toc nav::before {
+    --tint: 65%;
+  }
+}
+
+/* The box the browser wraps around everything but the <summary>. It turns on
+   the title's bottom left corner, like the title does, so both move as one.
+   content-visibility is what hides a closed <details>: as part of the
+   transition, it waits for the swing to end. Browsers without this
+   pseudo-element show and hide the list at once. */
+.toc::details-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: var(--space-2) calc(var(--title-height) + var(--space-2));
+  transition: transform var(--swing), content-visibility var(--swing) allow-discrete;
+}
+
+.toc:not([open])::details-content {
+  transform: translate(
+      calc(-1 * var(--space-2)),
+      calc(-1 * (var(--title-height) + var(--space-2)))
+    )
+    rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc::details-content {
+    transition: none;
+  }
+}
+
+/* Only the list scrolls, so the title above it stays in view. Its last lines
+   fade out, a hint that there is more below; the padding lets the last link
+   scroll clear of that. */
+.toc ol {
+  list-style: none;
+  max-height: calc(100dvh - var(--toc-top) - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  mask-image: linear-gradient(#000 calc(100% - var(--space-4)), transparent);
+}
+
+/* The full text colour, not the muted grey: the glass lets a lot through */
+.toc a {
+  display: block;
+  padding: var(--space-2);
+  border-left: 3px solid transparent;
+  color: var(--color-text);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.toc-h3 a {
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* The section being read. A stroke looks bold without changing the width of
+   the text, so the lines never rewrap while scrolling. */
+.toc a[aria-current] {
+  border-left-color: var(--color-accent);
+  color: var(--color-text);
+  -webkit-text-stroke: 0.03em currentColor;
+}
+
+.toc a:hover {
+  color: var(--color-on-accent);
+}
+
+.detail-body :is(h2, h3) {
+  scroll-margin-top: var(--space-4);
+}
+
+/* Narrow margins: a slimmer tab, and slightly wider margins to hold it */
+@media (max-width: 55.99rem) {
+  main:has(> .detail) {
+    padding-inline: var(--space-4);
+  }
+
+  .toc {
+    --toc-top: min(15rem, 36vh); /* below the header, which is taller here */
+    --tab-height: 1.375rem;
+  }
+
+  .toc:not([open]) summary {
+    font-size: 0.75rem;
+  }
+
+  /* The area that can be tapped is larger than the tab */
+  .toc:not([open]) summary::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.5rem 0;
+  }
+}
+
+@media print {
+  .toc {
+    display: none;
+  }
 }
 
 .tag-list {

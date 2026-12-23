@@ -2,6 +2,7 @@
    Design tokens
 --------------------------------------------------------------------- */
 :root {
+  color-scheme: light;
   --color-bg: #f4f4f4;
   --color-bg-alt: #ffffff;
   --color-text: #26282a;
@@ -32,27 +33,42 @@
   --page-width: max(72rem, min(84vw, 110rem)); /* grows on big monitors */
 }
 
-/* Charcoal: the header, hero and footer always, everything in dark mode */
-.site-header,
-.hero,
-.site-footer {
-  --color-bg: #1d1f21;
-  --color-bg-alt: #2a2d30;
-  --color-text: #f4f4f4;
-  --color-text-muted: #a6aaae;
-  --color-border: #3a3e42;
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Charcoal: everything, unless the visitor picks light with the button in the
+   header (theme.js); the header, hero and footer always. Never on paper.
+   color-scheme also reaches form fields and scrollbars. */
+@media screen {
+  :root:not([data-theme="light"]),
+  .site-header,
+  .hero,
+  .site-footer {
+    color-scheme: dark;
     --color-bg: #1d1f21;
     --color-bg-alt: #2a2d30;
     --color-text: #f4f4f4;
     --color-text-muted: #a6aaae;
     --color-border: #3a3e42;
     --color-accent-text: var(--color-accent);
+  }
+}
+
+.site-header,
+.hero,
+.site-footer {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* build.py puts every diagram in the page twice, one for each theme */
+@media screen {
+  :root:not([data-theme="light"]) .on-light,
+  [data-theme="light"] .on-dark {
+    display: none;
+  }
+}
+
+@media print {
+  .on-dark {
+    display: none;
   }
 }
 
@@ -99,10 +115,16 @@ a {
   text-underline-offset: 0.2em;
 }
 
-/* One hover treatment everywhere: a highlighter stroke over the text */
-a:hover {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+/* One hover treatment for every text link: orange and a little bolder. A stroke
+   looks bold without changing the width of the text, so nothing moves. Tags and
+   buttons are shapes, not text, and fill with colour instead. */
+a:not(.tag, .button) {
+  transition: color 0.15s;
+}
+
+a:not(.tag, .button):hover {
+  color: var(--color-accent-text);
+  -webkit-text-stroke: 0.03em currentColor;
 }
 
 :focus-visible {
@@ -175,10 +197,6 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
   font-size: var(--text-sm);
 }
 
-.site-nav a:hover {
-  color: var(--color-on-accent);
-}
-
 .site-nav a[aria-current="page"] {
   font-weight: 700;
   box-shadow: 0 0.25rem 0 var(--color-accent);
@@ -200,15 +218,53 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
   text-decoration: none;
 }
 
-.lang-switcher a:hover {
-  color: var(--color-on-accent);
-}
-
 .lang-switcher a[aria-current="page"]:not(:hover) {
   color: var(--color-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+.site-header__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Shows what a click gives: a sun in dark mode, a moon in light mode */
+.theme-toggle {
+  display: grid;
+  padding: var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+/* Not on touch screens, where it would stay orange after the tap */
+@media (hover: hover) {
+  .theme-toggle:hover {
+    color: var(--color-accent-text);
+  }
+}
+
+.theme-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root:not([data-theme="light"]) .theme-toggle__moon,
+[data-theme="light"] .theme-toggle__sun {
+  display: none;
+}
+
+/* No JS, no choice: the page stays dark and there is no button */
+:root:not([data-theme]) .theme-toggle {
+  display: none;
 }
 
 @media (min-width: 40rem) {
@@ -755,7 +811,7 @@ ascii-robot img {
    near the edges of its own box, so the box is larger than the panel by twice
    the blur, and clip-path cuts it to size. */
 .toc nav::before {
-  --tint: 60%;
+  --tint: 65%;
   --blur: 30px;
   --spare: calc(2 * var(--blur));
   content: "";
@@ -791,11 +847,9 @@ ascii-robot img {
   }
 }
 
-/* White text on dark glass loses contrast sooner over a light photo */
-@media (prefers-color-scheme: dark) {
-  .toc nav::before {
-    --tint: 65%;
-  }
+/* Dark text on light glass keeps its contrast better, so more can show */
+[data-theme="light"] .toc nav::before {
+  --tint: 60%;
 }
 
 /* The box the browser wraps around everything but the <summary>. It turns on
@@ -857,12 +911,18 @@ ascii-robot img {
    the text, so the lines never rewrap while scrolling. */
 .toc a[aria-current] {
   border-left-color: var(--color-accent);
-  color: var(--color-text);
   -webkit-text-stroke: 0.03em currentColor;
 }
 
+/* Orange has less contrast than the text colour, so a halo in the page's colour
+   keeps it readable over a photo. Over the empty page it can't be seen. Each
+   layer is there three times because one alone is too faint. */
 .toc a:hover {
-  color: var(--color-on-accent);
+  --near: 0 0 3px var(--color-bg);
+  --mid: 0 0 6px var(--color-bg);
+  --far: 0 0 12px var(--color-bg);
+  text-shadow: var(--near), var(--near), var(--near), var(--mid), var(--mid),
+    var(--mid), var(--far), var(--far), var(--far);
 }
 
 .detail-body :is(h2, h3) {
@@ -974,10 +1034,6 @@ site-search input {
   font-weight: 600;
   color: var(--color-text);
   text-decoration: none;
-}
-
-.search-results a:hover {
-  color: var(--color-on-accent);
 }
 
 .search-results p {
@@ -1094,7 +1150,7 @@ search-page:not(:defined) .search-mode {
 
 @media (min-width: 40rem) {
   site-search input {
-    width: 14rem;
+    width: 11rem;
   }
 }
 

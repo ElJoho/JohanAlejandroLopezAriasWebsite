@@ -16,8 +16,15 @@
   <meta property="og:url" content="{{canonical_url}}">
   <meta property="og:image" content="{{og_image}}">
 
+  <!-- Inline, so that a saved light theme is there before the first paint -->
+  <script>
+    let theme = "dark";
+    try { theme = localStorage.getItem("theme") ?? theme; } catch {}
+    document.documentElement.dataset.theme = theme;
+  </script>
   <link rel="stylesheet" href="/static/css/styles.css">
   <script type="module" src="/static/js/search.js"></script>
+  <script type="module" src="/static/js/theme.js"></script>
 </head>
 <body>
   {{header}}

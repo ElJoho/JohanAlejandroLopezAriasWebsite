@@ -127,6 +127,7 @@ LANGUAGES = {
             "rss_feed_description": "Articles by {site}.",
             # i18n chrome
             "lang_switcher_aria": "Language",
+            "theme_light": "Light mode",
             "fallback_banner": "This content isn't available in English yet, so it's shown in its original language.",
         },
     },
@@ -199,6 +200,7 @@ LANGUAGES = {
             "rss_feed_description": "Artículos de {site}.",
             # i18n chrome
             "lang_switcher_aria": "Idioma",
+            "theme_light": "Modo claro",
             "fallback_banner": "Este contenido aún no está disponible en español, así que se muestra en su idioma original.",
         },
     },
@@ -274,6 +276,7 @@ LANGUAGES = {
             "rss_feed_description": "Artikel von {site}.",
             # i18n chrome
             "lang_switcher_aria": "Sprache",
+            "theme_light": "Heller Modus",
             "fallback_banner": "Dieser Inhalt ist noch nicht auf Deutsch verfügbar und wird in der Originalsprache angezeigt.",
         },
     },
@@ -466,6 +469,20 @@ def bundle_assets(bundle):
         and not (p.parent == bundle and p.suffix == ".html"))
 
 
+# Diagrams are SVGs drawn for light pages, with a media query that recolours
+# them for dark ones. In an <img>, Safari answers that query with the system's
+# theme and not the page's, so the build settles it: every diagram becomes two
+# files, name.svg (dark, the site's default) and name.light.svg, and every page
+# holds both images. styles.css shows the one that matches.
+DARK_QUERY_RE = re.compile(r"@media \(prefers-color-scheme:dark\)\{(.*?\})\}")
+DIAGRAM_RE = re.compile(r'<img src="([^"]+)\.svg"([^>]*)>')
+
+
+def pair_diagrams(body):
+    return DIAGRAM_RE.sub(r'<img class="on-dark" src="\1.svg"\2>'
+                          r'<img class="on-light" src="\1.light.svg"\2>', body)
+
+
 def copy_bundle_assets(bundle, dest_dir):
     """Copy a bundle's assets into one language's output folder. Every
     language gets a full copy so asset paths are identical in all trees
@@ -473,6 +490,12 @@ def copy_bundle_assets(bundle, dest_dir):
     for asset in bundle_assets(bundle):
         dest = dest_dir / asset.relative_to(bundle)
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if asset.suffix == ".svg":
+            svg = asset.read_text(encoding="utf-8")
+            dest.write_text(DARK_QUERY_RE.sub(r"\1", svg), encoding="utf-8")
+            dest.with_suffix(".light.svg").write_text(
+                DARK_QUERY_RE.sub("", svg), encoding="utf-8")
+            continue
         shutil.copy2(asset, dest)
 
 
@@ -1057,7 +1080,7 @@ def build():
                     parts = parts_html(item, card_template, lang, root)
                 else:
                     part_of, part_nav = part_links(item, items["projects"], lang, root)
-                body, toc = add_toc(f"{body}\n{parts}", lang)
+                body, toc = add_toc(f"{pair_diagrams(body)}\n{parts}", lang)
                 content = render(type_template, {
                     "title": txt["title"],
                     "date": item["date"],

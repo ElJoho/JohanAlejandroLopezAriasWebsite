@@ -1,0 +1,172 @@
+---
+title: Ein Sortier-Kit für den PhantomX Pincher mit ROS 2 und Raspberry Pi 5
+description: Meine Abschlussarbeit: sieben Stationen, die aus einem kleinen Roboterarm eine Sortierzelle machen, mit Teilen aus dem 3D-Drucker, kollisionsfreier Planung in MoveIt 2 und einem Systemabbild, das jeden Fehler rückgängig macht. Und was sich beim Umstieg auf ROS 2 Lyrical änderte.
+---
+<p>Der PhantomX Pincher ist ein kleiner Roboterarm mit vier Gelenken und einem Greifer. Das Robotiklabor meiner Universität hatte bereits mehrere davon, aber ein Arm auf einem Tisch ist noch keine Arbeitsstation: Es fehlen Kamera, Rechner, ein Platz zum Aufnehmen der Objekte und einer zum Ablegen. In meiner Abschlussarbeit in Mechatronik an der Universidad Nacional de Colombia, betreut von Professor Pedro Fabián Cárdenas Herrera, habe ich das Fehlende entworfen und siebenmal gebaut.</p>
+
+<figure>
+  <img src="img/seven-kits.webp" srcset="img/seven-kits-700.webp 700w, img/seven-kits.webp 1220w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1220" height="915" fetchpriority="high" alt="Sieben schwarze Plattformen auf dem Boden, von oben gesehen. Auf jeder stehen rote, gelbe, grüne und blaue Behälter um eine weiße Scheibe, auf einer ist der Roboterarm montiert.">
+  <figcaption>Die sieben Plattformen, noch während der Montage. Nur auf einer sitzt schon der Roboter.</figcaption>
+</figure>
+
+<p>Das Ergebnis ist ein Kit zum Sortieren von Objekten: Die Kamera blickt auf eine Aufnahmezone, ein Programm entscheidet, um welches Objekt es sich handelt, und der Roboter bringt es in einen von vier Behältern. Die Software und das Systemabbild sind öffentlich, in zwei meiner Repositorys:</p>
+<ul>
+  <li><a href="https://github.com/ElJoho/ElJoho_KIT_Phantom_X_Pincher_ROS2">ElJoho_KIT_Phantom_X_Pincher_ROS2</a>: der ROS-2-Workspace, das Modell der Zelle und die Anleitungen.</li>
+  <li><a href="https://github.com/ElJoho/ElJohoPi5_Image_Ubuntu26LTS">ElJohoPi5_Image_Ubuntu26LTS</a>: das System des Raspberry Pi 5, fertig zum Schreiben auf eine Karte.</li>
+</ul>
+
+<h2>Irgendjemand wird es kaputt machen</h2>
+<p>Der Entwurf geht von einer Annahme aus: Die Studierenden werden etwas beschädigen. Sie werden ein Teil abbrechen, ein Paket falsch konfigurieren oder beim Installieren einer Bibliothek das Betriebssystem ruinieren. Wenn nur die Person, die das Kit entworfen hat, es reparieren kann, stirbt es, sobald sie ihren Abschluss macht.</p>
+<p>Deshalb brauchte jede Ebene ihren eigenen Weg zurück, und zwar einen, der nicht über mich führt:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Was kaputtgeht</th><th scope="col">Wie es wiederhergestellt wird</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Ein gedrucktes Teil</th><td>Es wird nach seinem 3D-Modell neu gedruckt</td></tr>
+    <tr><th scope="row">Der Workspace</th><td>Er wird neu aus dem Repository geklont und kompiliert</td></tr>
+    <tr><th scope="row">Das Betriebssystem</th><td>Das Abbild wird mit Raspberry Pi Imager auf die Karte geschrieben</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Die beiden anderen Regeln waren, den Roboter so wenig wie möglich zu verändern (nur den Sockel; der ursprüngliche Greifer funktioniert weiterhin) und Verfahren und Materialien zu nutzen, die es in Bogotá gibt: 3D-Druck, MDF und eine handelsübliche Kunststoffkiste.</p>
+
+<h2>Die Station</h2>
+<p>Die funktionale Aufteilung habe ich von einem kommerziellen Produkt übernommen, dem myCobot AI Kit: Aufnahmezone, Behälter, Kamera und Elektronik auf einer gemeinsamen Basis. Die Größe gab der Roboter vor. Am 3D-Modell gemessen, von der Achse des ersten Gelenks bis zur Basis des Greifers, beträgt der nutzbare Radius 283 mm, und alles, was der Arm erreichen muss, muss in diesen Kreis passen.</p>
+
+<figure>
+  <img src="img/plan.de.svg" width="1280" height="980" alt="Draufsicht der Station. Ein gestrichelter Kreis mit 283 mm Radius um den Roboter enthält die vier Behälter und die Aufnahmezone. Raspberry Pi und Stromversorgung liegen außerhalb." loading="lazy">
+  <figcaption>Die Station von oben, gezeichnet mit den Positionen aus <code>kit.xacro</code>. Das kleine graue Rechteck rechts ist der Kameramast. Der gepunktete Umriss ist die Transportkiste mit 600 × 400 mm.</figcaption>
+</figure>
+
+<p>Die am weitesten entfernte Ecke eines Behälters liegt 275 mm von der Achse, es bleiben also 8 mm Reserve. Raspberry Pi und Stromversorgung sitzen dort, wo der Roboter nicht hinkommen muss. Außerdem musste die Plattform in eine Standardkiste mit 600 × 400 mm passen, denn darin wird das Kit gelagert und getragen.</p>
+
+<figure>
+  <img src="img/cad.webp" srcset="img/cad-700.webp 700w, img/cad.webp 1038w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1038" height="1273" alt="Nummeriertes 3D-Modell der Station: Roboterarm mit blauem Sauger, vier farbige Behälter, weiße Scheibe, Kamera an einem hohen Mast, Steckdosenleiste und Raspberry Pi auf einer schwarzen Plattform." loading="lazy">
+  <figcaption>1 Roboter, 2 Plattform, 3 Robotersockel, 4 Saugsystem, 5 Raspberry Pi 5, 6 Kamerahalterung, 7 Aufnahmezone, 8 Steckdosenleiste, 9 bis 12 Behälter.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Plattform.</strong> 9 mm starkes MDF, 554 × 360 mm, mattschwarz lackiert, mit Gewindeeinsätzen aus Messing, damit sich die Schrauben oft lösen lassen.</li>
+  <li><strong>Gedruckte Teile.</strong> Behälter, Sockel, Kamerahalterung und Gehäuse aus PETG. Die einzige Ausnahme ist eine Scheibe in der Kamerahalterung aus flexiblem TPU.</li>
+  <li><strong>Bilderfassung.</strong> Eine Webcam Logitech C270 an einem Mast, die von oben auf eine weiße Scheibe mit 146 mm Durchmesser blickt.</li>
+  <li><strong>Greifen.</strong> Der Greifer des Roboters oder ein Sauger mit einer kleinen Vakuumpumpe. Die Testobjekte sind etwa 25 mm groß.</li>
+  <li><strong>Strom.</strong> Eine selbst gebaute Steckdosenleiste mit vier Ausgängen, drei Schaltern und einer 15-A-Sicherung.</li>
+</ul>
+
+<figure>
+  <img src="img/station.webp" srcset="img/station-700.webp 700w, img/station.webp 1280w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1280" height="720" alt="Echte Station in ihrer blauen Kiste: vorn der Raspberry Pi mit Lüfter, der Mast in silbernem Schaumstoff, farbige Behälter und hinten der Roboterarm." loading="lazy">
+  <figcaption>Eine fertige Station auf ihrer Kiste. Die silberne Hülle am Mast ist Schaumstoff, der den Arm beim Transport schützt.</figcaption>
+</figure>
+
+<h2>Was es kostet</h2>
+<p>Das Budget für die Mechanik lag bei 600.000 kolumbianischen Pesos pro Kit. Die mechanischen und pneumatischen Materialien kosteten 313.030, also 52 %. Das ist die vollständige Station, bei 4.000 Pesos pro Dollar und Preisen vom Februar 2026:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Posten</th><th scope="col">COP</th><th scope="col">USD</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Mechanische und pneumatische Materialien</th><td>313.030</td><td>78</td></tr>
+    <tr><th scope="row">Steckdosenleiste</th><td>60.000</td><td>15</td></tr>
+    <tr><th scope="row">Schläuche und Anschlüsse des Saugsystems</th><td>25.000</td><td>6</td></tr>
+    <tr><th scope="row">Raspberry Pi 5 (8 oder 16 GB), Kamera und Zubehör</th><td>704.000 bis 932.000</td><td>176 bis 233</td></tr>
+    <tr><th scope="row">Summe ohne Roboter</th><td>1.102.030 bis 1.330.030</td><td>276 bis 333</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Nicht enthalten sind der Roboter, sein USB-Adapter und meine Arbeitsstunden. Die ersten beiden hatte das Labor schon, und genau für diesen Fall ist das Kit gedacht. Müsste man den Arm kaufen, zu angenommenen 450 Dollar, läge die Station zwischen 726 und 783 Dollar, immer noch unter den 1.148 des kommerziellen Kits, das mir als Referenz diente.</p>
+
+<h2>Die Software</h2>
+<p>Der Workspace besteht aus sieben ROS-2-Paketen, und nicht alle sind von Grund auf neu. Die Roboterbeschreibung und die Konfiguration von MoveIt 2 sind aus <a href="https://github.com/snt-spacer/phantomx_pincher">phantomx_pincher</a> der Universität Luxemburg angepasst, und das Paket, das mit den Servos spricht, geht auf die Anleitungen des Robotikkurses zurück. Mein Teil waren das Modell der Zelle, das Startpaket, die Befehlsschnittstelle, das Kamerapaket, der Sauger und die Verbindung zwischen MoveIt 2 und dem echten Roboter.</p>
+
+<figure>
+  <img src="img/flow.de.svg" width="1280" height="1240" alt="Senkrechtes Diagramm: Kamera, phantomx_pincher_opencv, Knoten der Studierenden, commander und MoveIt 2. Danach teilt es sich in pincher_control für den echten Roboter und ros2_control für die Simulation." loading="lazy">
+  <figcaption>Die Studierenden schreiben nur den Block mit dem orangefarbenen Rand. Den Rest liefert das Kit.</figcaption>
+</figure>
+
+<h3>Der Roboter weiß, wo die Behälter stehen</h3>
+<p>MoveIt 2 vermeidet nur Kollisionen mit dem, was es kennt. Deshalb beschreibt die Datei <code>kit.xacro</code> die ganze Zelle und nicht nur den Arm: Plattform, Behälter, Mast, Pumpe, Stromversorgung, das Gehäuse des Raspberry Pi und sogar die Wände der Kiste. Jedes Element hat eine detaillierte Form für die Anzeige und meistens eine einfachere für die Kollisionsberechnung.</p>
+
+<figure>
+  <img src="img/rviz.webp" width="613" height="839" alt="RViz-Ansicht des Roboters in einer blauen Kiste mit den farbigen Behältern, der Aufnahmescheibe und dem Kameramast. Eine orangefarbene Silhouette zeigt die Zielposition des Arms." loading="lazy">
+  <figcaption>Die Zelle in RViz. Die orangefarbene Silhouette ist die Position, die der Planer erreichen soll.</figcaption>
+</figure>
+
+<h3>Eine einzige Nachricht bewegt den Arm</h3>
+<p>MoveIt 2 direkt aus C++ zu verwenden, erfordert einiges an Code. In einem Kurs, dessen Ziel eine funktionierende Sortierung ist, fehlt diese Zeit dann bei Bildverarbeitung und Logik. Der Knoten <code>commander</code> verbirgt diesen Teil: Er empfängt eine Position und eine Orientierung, plant den Weg und führt ihn aus. Um den Roboter zu bewegen, genügt ein Befehl:</p>
+
+<pre><code>ros2 topic pub --once /pose_command \
+  phantomx_pincher_interfaces/msg/PoseCommand \
+  "{x: 0.10, y: 0.0, z: 0.14, roll: 3.1416, pitch: 0.0, yaw: 0.0, cartesian_path: false}"</code></pre>
+
+<p>Positionen werden in Metern angegeben, Winkel in Radiant. Ist <code>cartesian_path</code> wahr, bewegt sich die Spitze in gerader Linie, was beim Absenken auf ein Objekt hilft. In diesem Modus führt der Knoten den Weg nur aus, wenn er sich vollständig zurücklegen lässt: Auf halber Strecke neben einem Behälter stehen zu bleiben ist schlechter, als sich gar nicht zu bewegen. Derselbe Knoten nimmt auch Gelenkwinkel, benannte Positionen und den Befehl zum Öffnen oder Schließen des Greifers an.</p>
+<p>Dieselbe Startdatei dient für die Simulation und für den echten Roboter. Nur ein Argument ändert sich:</p>
+
+<pre><code>ros2 launch phantomx_pincher_bringup phantomx_pincher.launch.py use_real_robot:=true</code></pre>
+
+<h3>Vom Radiant zum echten Servo</h3>
+<p>Beim echten Roboter empfängt <code>pincher_control</code> die Trajektorie und rechnet sie für die AX-12-Servos um, die ihren Bereich von 300° in 1.023 Schritte von etwa 0,29° teilen. Zwei Details brauchten mehr als eine Umrechnung:</p>
+<ul>
+  <li><strong>Der Arm zitterte am Ziel.</strong> Ohne Totzone fuhr der Servo einen Schritt über das Ziel hinaus, korrigierte, schoss wieder darüber hinaus und kam nie zur Ruhe. Ein erlaubter Fehler von einem Schritt beendete das Schwingen, um den Preis von 0,29°, was ohnehin die Auflösung des Servos ist.</li>
+  <li><strong>Der Greifer konnte auf dem Bildschirm doppelt so weit geöffnet erscheinen.</strong> Das Modell erwartet den Weg jedes Fingers, nicht die gesamte Öffnung. Der echte Greifer reicht von 7,5 bis 39,1 mm, also bewegt sich jeder Finger um die Hälfte.</li>
+</ul>
+
+<h2>Der Umstieg auf ROS 2 Lyrical</h2>
+<p>Im Robotikkurs lief das Kit zuerst mit ROS 2 Jazzy und Ubuntu 24.04. Im November 2026 habe ich es auf ROS 2 Lyrical und Ubuntu 26.04 umgestellt. Der Branch <code>main</code> meines Repositorys enthält die neue Version, der Branch <code>jazzy</code> bewahrt die vorherige. Manche Änderungen waren nur umbenannte Pakete. Andere brachten Probleme ans Licht, von denen es sich zu erzählen lohnt.</p>
+
+<h3>Der Planer, der durch die Kiste fuhr</h3>
+<p>Eine der gespeicherten Positionen, über dem rechten Behälter, schlug immer fehl. Der Planer meldete, er habe einen Weg gefunden, und die abschließende Prüfung verwarf ihn wegen einer Kollision mit der Kiste.</p>
+<p>Die Ursache war eine Zahl. Um Zeit zu sparen, prüft OMPL, die Bibliothek für die Wegsuche, nicht jeden Punkt, sondern testet in Abständen auf Kollisionen. Der Abstand betrug ein Zehntel des Suchraums, genug, um die Wand der Kiste zu überspringen, ohne sie zu bemerken. Ich habe drei Werte mit je zehn Versuchen getestet:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col"><code>longest_valid_<wbr>segment_fraction</code></th><th scope="col">Gültige Pläne</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0,1</th><td>0 von 10</td></tr>
+    <tr><th scope="row">0,005</th><td>7 von 10</td></tr>
+    <tr><th scope="row">0,001</th><td>10 von 10</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Es nützt nichts, die Zelle gut zu modellieren, wenn der Planer sie mit halb geschlossenen Augen ansieht.</p>
+
+<h3>Der Arm, der sich ruckweise bewegte</h3>
+<p>Eine Trajektorie ist eine Liste von Punkten, jeder mit seinem Zeitpunkt. Die vorherige Version schickte jeden Punkt zu seinem Zeitpunkt, und der Servo fuhr mit fester Geschwindigkeit, viel schneller als geplant. Er kam zu früh an, hielt und wartete auf den nächsten Punkt.</p>
+
+<figure>
+  <img src="img/motion.de.svg" width="1280" height="956" alt="Zwei Diagramme der Position über der Zeit. Mit fester Geschwindigkeit steigt der Servo stufenweise, hinter der geplanten Linie. Mit angepasster Geschwindigkeit folgt er der Linie." loading="lazy">
+  <figcaption>Eine Skizze des Problems, keine Messung. Die senkrechten Linien sind die Punkte der Trajektorie.</figcaption>
+</figure>
+
+<p>Jetzt berechnet der Knoten für jeden Abschnitt die Geschwindigkeit, die jeder Servo braucht, um genau rechtzeitig anzukommen, und schickt den Punkt am Anfang des Abschnitts statt am Ende. Die Geschwindigkeit wird aufgerundet: Beim nächstgelegenen Wert konnte der Servo etwas zu langsam sein, und die Verspätung summierte sich.</p>
+<p>In einem Test mit simulierten Servos, bei dem sich der Ellbogen 7,7 Sekunden lang bewegte, sank der Anteil der Zeit, in der er mitten in der Bewegung stillstand, von 91 % auf 7 % und der mittlere Fehler gegenüber dem Plan von 4,8 auf 0,9 Tausendstel Radiant. Diese Zahlen stammen aus der Simulation. Am echten Roboter habe ich das noch nicht gemessen.</p>
+<p>Außerdem habe ich die Beschleunigungsgrenze gesenkt, sodass der Arm etwa eine Sekunde bis zur Höchstgeschwindigkeit braucht statt einer Drittelsekunde, und einen Filter ergänzt, der Anfahren und Bremsen glättet.</p>
+
+<h2>Ein Abbild für den Neuanfang</h2>
+<p>Ubuntu, ROS 2, die Kamera, die Servo-Werkzeuge und den Fernzugriff einzurichten dauert Stunden, und es gibt viele Stellen, an denen man Fehler machen kann. Das Abbild enthält all das fertig konfiguriert. Wer das System ruiniert, schreibt es neu auf die Karte und macht weiter.</p>
+<p>Die aktuelle Version vom 26. November 2026 enthält Ubuntu Desktop 26.04.1 und ROS 2 Lyrical. Sie ist eine 4,9 GB große Datei, wegen ihrer Größe in vier Teile zerlegt, mit Prüfsummen zur Kontrolle des Downloads. Die erste Version wurde über Git LFS verteilt, wofür man ein weiteres Werkzeug installieren musste. Diese lädt man im Browser herunter.</p>
+<p>Der Raspberry Pi hat keinen Monitor. Er wird per Netzwerkkabel mit einem Rechner verbunden und über Remotedesktop bedient. In dieser Version habe ich das proprietäre NoMachine durch RDP ersetzt: Windows bringt den Client schon mit, und unter Linux gibt es Remmina. Der Code des Kits ist nicht im Abbild, nur ein Hinweis, wie man ihn klont, damit niemand mit einer alten Kopie anfängt.</p>
+
+<h2>Was ich mitnehme</h2>
+<p>Das Kit wird im Robotikkurs der Universität eingesetzt, und dort habe ich gelernt, dass etwas zu dokumentieren nicht heißt, dass es gelesen wird. Irgendwann habe ich ein großes Bild des Roboters an den Anfang des Repositorys gestellt, weil einige Studierende am Text nicht erkannten, dass es das richtige war.</p>
+<p>Einiges fehlt noch. Am wichtigsten ist, die komplette Station zu vermessen: Erfolgsquote, Zeit pro Objekt und Wiederholgenauigkeit über viele Zyklen. Ohne das kann ich sagen, dass sie funktioniert und was sie kostet, aber nicht, wie gut sie ist.</p>
+<p>Behalten würde ich die Ausgangsfrage. „Was passiert, wenn das kaputtgeht und ich nicht da bin?“ hat die Materialien, das Abbild, die Anleitungen und die Aufteilung des Codes bestimmt. Die Frage ist weniger aufregend als die nach dem richtigen Algorithmus, und sie hatte mehr Einfluss auf das Ergebnis.</p>
+
+<h3>Code, Modell und Videos</h3>
+<ul>
+  <li>Software und Anleitungen (auf Spanisch): <a href="https://github.com/ElJoho/ElJoho_KIT_Phantom_X_Pincher_ROS2">github.com/ElJoho/ElJoho_KIT_Phantom_X_Pincher_ROS2</a></li>
+  <li>Version für ROS 2 Jazzy: <a href="https://github.com/ElJoho/ElJoho_KIT_Phantom_X_Pincher_ROS2/tree/jazzy">der Branch <code>jazzy</code></a></li>
+  <li>Abbild für den Raspberry Pi 5: <a href="https://github.com/ElJoho/ElJohoPi5_Image_Ubuntu26LTS">github.com/ElJoho/ElJohoPi5_Image_Ubuntu26LTS</a></li>
+  <li>Die vollständige Abschlussarbeit, auf Spanisch: <a href="https://github.com/ElJoho/ElJoho_KIT_Phantom_X_Pincher_ROS2/blob/main/Monografia_KIT.pdf">Monografia_KIT.pdf</a></li>
+  <li>3D-Modell: <a href="https://grabcad.com/library/phantomx-pincher-robotics-kit-ros2-moveit2-raspberry-pi-5-1">das Kit auf GrabCAD</a></li>
+  <li>Videos, auf Spanisch: <a href="https://www.youtube.com/watch?v=fg1AXdiOE6Y">Einführung in das Kit</a>, <a href="https://www.youtube.com/watch?v=txS73u_q9bY">wie man es in der Kiste verstaut</a> und <a href="https://www.youtube.com/watch?v=CDmSgoLtIdU">wie man den Roboter bewegt</a></li>
+</ul>

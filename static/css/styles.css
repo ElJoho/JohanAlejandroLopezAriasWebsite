@@ -9,6 +9,7 @@
   --color-text-muted: #5a5e62;
   --color-accent: #ff5722;    /* always a fill or a rule, never small text */
   --color-accent-text: #c43a0b; /* the accent, dark enough to read as text */
+  --color-accent-soft: #8a2f10; /* titles that are links, and lesser headings */
   --color-on-accent: #1d1f21;
   --color-border: #d6d7d8;
 
@@ -48,6 +49,7 @@
     --color-text-muted: #a6aaae;
     --color-border: #3a3e42;
     --color-accent-text: var(--color-accent);
+    --color-accent-soft: #ff9770;
   }
 }
 
@@ -82,6 +84,7 @@
 }
 
 html {
+  accent-color: var(--color-accent); /* radio buttons */
   -webkit-text-size-adjust: 100%;
 }
 
@@ -317,8 +320,11 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
 /* ---------------------------------------------------------------------
    Typography
 --------------------------------------------------------------------- */
+/* Headings are the accent. A title that is a link takes the soft tone instead,
+   because the accent is what a link turns to under the pointer. */
 h1,
 h2 {
+  color: var(--color-accent-text);
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -328,6 +334,12 @@ h1 {
   font-weight: 800;
   line-height: 1.08;
   margin-block: 0 var(--space-3);
+}
+
+h3,
+.card-title a,
+.search-results a {
+  color: var(--color-accent-soft);
 }
 
 h2 {
@@ -456,6 +468,7 @@ main:has(> .hero) > section:not(.hero) {
 }
 
 .hero h1 {
+  color: var(--color-text); /* the robot and the button are orange enough */
   font-size: var(--text-hero);
   line-height: 1;
   margin-bottom: var(--space-4);
@@ -1029,12 +1042,12 @@ site-search input {
 
 .search-results > li:not(.search-browse):hover,
 .search-results > li:not(.search-browse):focus-within {
-  background: var(--color-bg-alt);
+  /* Not the full --color-bg-alt: orange text is a bit hard to read on it */
+  background: color-mix(in srgb, var(--color-bg-alt) 60%, var(--color-bg));
 }
 
 .search-results a {
   font-weight: 600;
-  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -1046,7 +1059,7 @@ site-search input {
 
 .search-result-meta {
   margin-left: var(--space-2);
-  color: var(--color-text-muted);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
   font-family: var(--font-mono);
 }
@@ -1063,7 +1076,8 @@ site-search input {
 /* Empty-query "browse by tag" view inside the dropdown */
 .search-browse-label {
   display: block;
-  color: var(--color-text-muted);
+  color: var(--color-accent-text);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 600;
   margin-bottom: var(--space-1);
@@ -1120,6 +1134,8 @@ search-page:not(:defined) .search-mode {
 
 .search-mode legend {
   padding: 0;
+  color: var(--color-accent-text);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 600;
   margin-bottom: var(--space-1);

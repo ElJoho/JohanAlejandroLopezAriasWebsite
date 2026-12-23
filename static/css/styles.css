@@ -914,13 +914,15 @@ ascii-robot img {
   -webkit-text-stroke: 0.03em currentColor;
 }
 
-/* Orange has less contrast than the text colour, so a halo in the page's colour
+/* Bolder than other links, to stand out from the section being read. Orange has
+   less contrast than the text colour, so a halo in the page's colour
    keeps it readable over a photo. Over the empty page it can't be seen. Each
    layer is there three times because one alone is too faint. */
 .toc a:hover {
   --near: 0 0 3px var(--color-bg);
   --mid: 0 0 6px var(--color-bg);
   --far: 0 0 12px var(--color-bg);
+  -webkit-text-stroke-width: 0.05em;
   text-shadow: var(--near), var(--near), var(--near), var(--mid), var(--mid),
     var(--mid), var(--far), var(--far), var(--far);
 }
@@ -1081,10 +1083,15 @@ site-search input {
 --------------------------------------------------------------------- */
 search-page {
   display: block;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 search-page input[type="search"] {
   width: 100%;
+  padding: var(--space-3);
+  font-size: var(--text-lg);
 }
 
 /* Without JS the input and mode toggle are inert, so hide them; the tag
@@ -1097,7 +1104,11 @@ search-page:not(:defined) .search-mode {
 .search-filters {
   display: grid;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.search-filters .search-tag-group {
+  margin-bottom: var(--space-3);
 }
 
 .search-mode {
@@ -1105,24 +1116,24 @@ search-page:not(:defined) .search-mode {
   margin: 0;
   padding: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .search-mode legend {
   padding: 0;
+  font-size: var(--text-sm);
   font-weight: 600;
   margin-bottom: var(--space-1);
 }
 
 .search-mode label {
+  display: inline-block; /* wraps whole, never in the middle */
   margin-right: var(--space-3);
   font-weight: 400;
 }
 
 .search-count {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-5) 0 0;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 /* Selected filter chip */
@@ -1146,6 +1157,28 @@ search-page:not(:defined) .search-mode {
   border-radius: 0;
   box-shadow: none;
   background: none;
+}
+
+/* The highlight reaches past the column, so the text stays in line with it */
+.search-results--page > li {
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-3);
+}
+
+.search-results--page a {
+  font-size: clamp(1.25rem, 1.2rem + 0.23vw, 1.375rem); /* like an article's text */
+  line-height: 1.4;
+}
+
+/* Always on its own line: next to the title it fits for some and not others */
+.search-results--page .search-result-meta {
+  display: block;
+  margin-left: 0;
+}
+
+.search-results--page p {
+  margin-top: var(--space-1);
+  font-size: var(--text-base);
 }
 
 @media (min-width: 40rem) {

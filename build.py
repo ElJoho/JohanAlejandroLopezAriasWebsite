@@ -1144,7 +1144,9 @@ def build():
                 f' href="{url_prefix}{t}/">{t}</a></li>'
                 for t in tags)
 
-        search_content = f"""<h1>{S["search_title"]}</h1>
+        # .detail gives it the same column and margins as an article.
+        search_content = f"""<section class="detail">
+<h1 class="detail-title">{S["search_title"]}</h1>
 <p class="lede">{S["search_lede"]}</p>
 <search-page data-unavailable="{S["search_unavailable"]}">
   <input type="search" placeholder="{S["search_placeholder"]}" aria-label="{S["search_aria"]}" autocomplete="off">
@@ -1165,7 +1167,8 @@ def build():
   </div>
   <p class="search-count" aria-live="polite"></p>
   <ul class="search-results search-results--page"></ul>
-</search-page>"""
+</search-page>
+</section>"""
         emit(f"{prefix}search/index.html",
              title=f"{S['search_title']} — {SITE_NAME}",
              description=S["search_description"],

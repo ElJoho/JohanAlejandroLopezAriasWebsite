@@ -88,6 +88,48 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Scrollbars: an orange pill on the page's own background; boxes that scroll
+   inside the page let their background show through. Not on touch screens:
+   they draw their own bar over the content, and a styled one takes up room. */
+@media not all and (pointer: coarse) {
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  /* the page itself: Chrome reads this from body, others from html */
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 0.75rem;
+    background: var(--color-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem; /* long articles would shrink it to a dot */
+    border: 2px solid transparent; /* a gap around the pill */
+    border-radius: 1rem;
+    background: var(--color-accent) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-accent-soft);
+  }
+}
+
+/* Firefox takes only colours and a width. Chrome knows these too, but would then
+   ignore the shape above. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent) transparent;
+  }
+
+  html {
+    scrollbar-color: var(--color-accent) var(--color-bg);
+  }
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

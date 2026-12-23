@@ -36,3 +36,7 @@ numbers in tag names. To add a tag: add it here first, then use it.
 - qgroundcontrol
 - avl
 - xfoil
+- node-red
+- mqtt
+- siemens-nx
+- tia-portal

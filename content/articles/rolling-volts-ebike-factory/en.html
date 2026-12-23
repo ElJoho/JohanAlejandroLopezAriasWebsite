@@ -1,0 +1,180 @@
+---
+title: The Rolling Volts: Designing an Automated E-Bike Factory
+description: A university project by four people: the plant and its simulation, a robotic cell for wheels, two PLCs from different brands joined over MQTT, a SCADA in Node-RED, and the numbers to see whether it would pay off.
+date: 2026-12-23
+discipline: automation
+tech: plc, scada, node-red, mqtt, siemens-nx, tia-portal, javascript
+cover: img/cell-700.webp
+---
+<p>The Rolling Volts is an electric bicycle factory that doesn't exist. Four of us, all mechatronics engineering students, designed it in 2025 as the project for Manufacturing Process Automation, a course at the Universidad Nacional de Colombia. The challenge was to take a plant from the idea to the controls: what it makes, with which machines, what coordinates them, how safe it is and how much it costs.</p>
+
+<figure>
+  <img src="img/cell.webp" srcset="img/cell-700.webp 700w, img/cell.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="720" fetchpriority="high" alt="3D model of a manufacturing cell: a robot on a yellow track, fenced in, with four blue and white machines, two operators and load vehicles around it.">
+  <figcaption>The cell that builds the wheels, with the fence that was added after the risk analysis.</figcaption>
+</figure>
+
+<p>It helps to separate from the start what was real and what wasn't. The plant, the cell and the costs are design, simulation and estimates. The PLCs, the network between them and the SCADA did run, on the laboratory equipment.</p>
+
+<h2>The plant</h2>
+<p>The factory makes three models: a mountain bike, a Plus version of it and a cargo bike. All three share the same process, which makes a single line possible. The target is one bicycle per minute.</p>
+
+<figure>
+  <img src="img/flow.en.svg" width="1280" height="812" alt="Diagram with three rows. Washing and painting leads to six assembly stations, and the wheel cell delivers to the last station." loading="lazy">
+  <figcaption>The path of a bicycle. The assembly stations are: 1 brackets, 2 controller and wiring, 3 cranks, 4 fork, 5 handlebar and 6 wheels.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Washing and painting.</strong> The frames hang from an overhead conveyor that moves at 1 m/min. They go through soapy water, a rinse, air, electrostatic powder paint and a 10 m oven. At that speed they spend about 10 minutes inside the oven, the time the curing needs.</li>
+  <li><strong>Assembly.</strong> A 22 m line with six stations. It is a pulse line: it only moves when every station reports that it has finished.</li>
+  <li><strong>Wheels.</strong> A separate cell builds the wheels and delivers them to the last station. A CNC machine makes the brackets installed at the first one.</li>
+</ul>
+
+<figure>
+  <img src="img/plant.webp" srcset="img/plant-700.webp 700w, img/plant.webp 789w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="789" height="855" alt="3D model of the plant: the orange washing and painting circuit with the oven at the top, the assembly line with tables in the middle and the robotic cell at the bottom." loading="lazy">
+  <figcaption>The whole plant. At the top, washing, painting and the oven. In the middle, the assembly line. At the bottom, the wheel cell.</figcaption>
+</figure>
+
+<p>The value stream map of the main line adds up to 1062 seconds of useful work and 783 of waiting and transport. In other words, 57.6% of the time a bicycle spends in the plant adds value to it.</p>
+
+<h2>The robotic cell</h2>
+<p>Building a wheel takes four steps, each with its own Holland Mechanics machine: putting the spokes in the hub, lacing them to the rim, tensioning them and mounting the tyre. Two of those machines are automatic and the other two work alongside a person. Without a robot the job needs four operators, and two of them only move parts from one machine to another.</p>
+<p>That was the opportunity. With a machine cycle of 30 seconds, an operator takes about 14 to walk, place and secure the part. If the robot does it in 7, the cell goes from 81 to 97 wheels per hour, and from four operators to two.</p>
+<p>The machines were laid out in a U, and the robot has to cover an area of 10 × 3.4 m. No arm of this size can reach that from a fixed point, so it rides on a 10 m track. The materials arrive on autonomous vehicles that also serve as inventory.</p>
+
+<figure>
+  <img src="img/gripper.webp" srcset="img/gripper-700.webp 700w, img/gripper.webp 811w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="811" height="597" alt="Grey 3D model of a robot gripper with a cylindrical body and two curved jaws." loading="lazy">
+  <figcaption>The gripper. It always holds the hub by the thread at its ends, and it is lined with foam so it doesn't damage it.</figcaption>
+</figure>
+
+<h3>The risk analysis changed the robot</h3>
+<p>The first robot chosen was a KUKA KR 8 R2010-2, an industrial arm with a reach of 2.01 m. Then came the risk analysis with the HRN method, which multiplies four factors: exposure, severity, probability and number of people. Above 500, the risk is unacceptable. Being hit by the robot scored 600.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Hazard</th><th scope="col">Initial HRN</th><th scope="col">Final HRN</th><th scope="col">Main measure</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Hit by the robot</th><td>600</td><td>0.75</td><td>Collaborative robot</td></tr>
+    <tr><th scope="row">Caught in the track</th><td>75</td><td>4.5</td><td>Fence, guards and emergency stop</td></tr>
+    <tr><th scope="row">Run over on the track</th><td>50</td><td>3</td><td>Fence, sensors and interlock</td></tr>
+    <tr><th scope="row">Run over by a vehicle</th><td>15</td><td>0.5</td><td>Limited speed, lights and alarms</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The KUKA was replaced by a FANUC CRX-25iA, a collaborative robot that carries up to 30 kg and reaches 1.89 m. The operator and the robot place and pick up parts at the same spot, so a fence between the two wasn't an option. Here safety wasn't added at the end, it changed the design.</p>
+
+<h3>Is the robot worth it?</h3>
+<p>With an initial guess of 70,000 dollars for the investment, a payback calculator gave 2 years and 7 months to recover it. With the collaborative robot, the fence, the freight and the taxes, the investment rose to about 127,000 dollars and the payback to 4 years and 8 months. The team's conclusion was that this was too long and that, on payback alone, the cell wasn't worth it.</p>
+
+<h2>Two PLCs that don't speak the same language</h2>
+<p>The control was split in two. A Siemens S7-1200 runs washing and painting, and an Allen-Bradley CompactLogix 5330 runs the assembly. They come from different manufacturers and are programmed with different tools, TIA Portal and Studio 5000.</p>
+
+<figure>
+  <img src="img/network.en.svg" width="1280" height="860" alt="Network diagram: a HiveMQ broker at the top, two IoT2040 with Node-RED in the middle, and below them an S7-1200 PLC and a CompactLogix with their devices." loading="lazy">
+  <figcaption>Each PLC has its own gateway. Only MQTT messages travel between the two sides.</figcaption>
+</figure>
+
+<p>To join them, each PLC connects to a SIMATIC IoT2040, a small industrial computer that runs Node-RED. Both publish and read data on an MQTT broker, HiveMQ, hosted on AWS. That way neither PLC needs to know the other's protocol. The downside is that communication between the two parts depends on the internet.</p>
+
+<h3>Washing and painting</h3>
+<p>The logic was first designed as a GRAFCET and then written in ladder. The oven turns on first, and the conveyor only starts when the temperature reaches the threshold. From there, soap, water, air and paint run in parallel, each with its own sensor.</p>
+<p>If a sensor goes 20 seconds without seeing a frame, its actuator turns off until the next one arrives. An empty hook therefore doesn't waste water or paint. When production ends, the oven waits for the last frame to come out before turning off.</p>
+
+<h3>Assembly</h3>
+<p>This GRAFCET is shorter. When every station is ready, the conveyor starts. When the bicycle reaches the reference position, the conveyor stops and the stations go back to pending. The PLC moves the conveyor through a variable frequency drive.</p>
+
+<h2>The SCADA</h2>
+<p>The operator panel is also made in Node-RED and opens in a browser. It shows the state of the sensors, the oven temperature and the conveyor speed. It lets the operator switch between automatic and manual, turn on each machine separately and set the day's orders for each model.</p>
+
+<figure>
+  <img src="img/scada.webp" srcset="img/scada-700.webp 700w, img/scada.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="645" alt="Dark panel in Spanish with red buttons, gauges for humidity, noise and temperature, charts of the oven and of particles, and an alarm for low oven temperature." loading="lazy">
+  <figcaption>The panel while running, with an active alarm because the oven is cold.</figcaption>
+</figure>
+
+<p>The middle column comes from a real environmental sensor, read over Modbus: humidity, noise, temperature, particles and several gases. The oven temperature, on the other hand, was an analogue input on the laboratory bench, because there was no oven.</p>
+
+<h2>Simulating before buying</h2>
+<p>The plant was simulated in two ways. In Siemens NX, a digital twin of the line received the PLC's signals over OPC, to check that the logic moved what it was supposed to move. In Plant Simulation, a model of the whole production showed how each machine spends its time.</p>
+
+<figure>
+  <img src="img/simulation.webp" srcset="img/simulation-700.webp 700w, img/simulation.webp 1528w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1528" height="631" alt="Model of the plant in Plant Simulation next to a stacked bar chart with the working, waiting, blocked and failed time of each station." loading="lazy">
+  <figcaption>Green is time spent working, grey waiting, yellow blocked, red failed and brown setting up.</figcaption>
+</figure>
+
+<p>The chart says more than the 3D model. The six assembly stations work about 20% of the time and spend almost all the rest waiting. The oven and the lacing machine are close to 80%. The CNC machine spends about two thirds of its time on setup. If something had to be improved, it wouldn't be the assembly but what feeds it.</p>
+<p>From the simulation I estimated the overall equipment effectiveness (OEE) of each machine, which combines availability, performance and quality. These are some of them:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Equipment</th><th scope="col">Availability</th><th scope="col">Performance</th><th scope="col">Quality</th><th scope="col">OEE</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Assembly stations</th><td>85%</td><td>80%</td><td>95%</td><td>64.6%</td></tr>
+    <tr><th scope="row">Lacing</th><td>90%</td><td>85%</td><td>98%</td><td>75.0%</td></tr>
+    <tr><th scope="row">CNC</th><td>90%</td><td>90%</td><td>95%</td><td>77.0%</td></tr>
+    <tr><th scope="row">Painting</th><td>90%</td><td>90%</td><td>98%</td><td>79.4%</td></tr>
+    <tr><th scope="row">Oven</th><td>95%</td><td>93%</td><td>95%</td><td>83.9%</td></tr>
+    <tr><th scope="row">Robot</th><td>97%</td><td>97%</td><td>99%</td><td>93.2%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The numbers</h2>
+<p>This was my part. The initial investment in equipment adds up to 5,779 million Colombian pesos, including freight, duties, VAT and installation. That is about 1.4 million dollars at the rate we used, 4,095 pesos per dollar. The most expensive item is the painting tunnel, at 869 million.</p>
+<p>Sales start at 60% of capacity and reach 100% in the fourth year, with 288,000 bicycles. This is the resulting cash flow:</p>
+
+<figure>
+  <img src="img/cashflow.en.svg" width="1280" height="872" alt="Bars of the cash flow per year, in billions of pesos: −6, −304, −21, 181, 327, 339 and 353." loading="lazy">
+  <figcaption>Year 0 is the purchase of the equipment. It is barely visible next to what the first year of operation costs.</figcaption>
+</figure>
+
+<p>With a discount rate of 18%, the net present value is about 279 billion pesos, and the investment is recovered in the fourth year. It looks like a great business, but those figures depend on assumptions that need a careful look.</p>
+
+<h3>What I found when checking them</h3>
+<p>The spreadsheets were checked again for this article, and three problems came up:</p>
+<ul>
+  <li><strong>The internal rate of return was wrong.</strong> We published 20%, but the formula took the column with the cumulative cash flow instead of the one for each year. With the right column it is about 45%.</li>
+  <li><strong>The materials didn't follow the sales.</strong> In the first year 172,800 bicycles are sold, but the model buys materials for 288,000. Almost all of the initial loss comes from there. Correcting only that, the first two years turn a profit and the return climbs to values nobody would believe.</li>
+  <li><strong>One cell isn't enough.</strong> One bicycle per minute needs 120 wheels per hour, and the cell makes 97 in the best estimate. That target would take two cells or a shorter cycle.</li>
+</ul>
+<p>When correcting an error makes the result unbelievable, that is information too: the model is missing costs. It doesn't include distribution or warranties, for example, and it assumes that the market buys everything the plant makes. What really decides the business is the margin on each bicycle:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Model</th><th scope="col">Materials, USD</th><th scope="col">Price, USD</th><th scope="col">Margin on the price</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Mountain</th><td>1,266</td><td>1,699</td><td>25%</td></tr>
+    <tr><th scope="row">Mountain Plus</th><td>1,356</td><td>1,799</td><td>25%</td></tr>
+    <tr><th scope="row">Cargo</th><td>1,011</td><td>1,399</td><td>28%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Materials are about 98% of the production costs. Payroll, rent and energy barely count. For this factory, negotiating the price of the battery and the motor matters far more than saving one operator.</p>
+
+<h2>The website</h2>
+<p>The final submission wasn't a document but <a href="https://therollingvolts.com">therollingvolts.com</a>, in Spanish, with a section for each module of the course. I built it with HTML, CSS and JavaScript, without frameworks. The header draws the lightning on a canvas, and the menu and the footer are separate files that a script loads into every page.</p>
+
+<figure>
+  <img src="img/website.webp" srcset="img/website-700.webp 700w, img/website.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="905" alt="Home page of The Rolling Volts, with a black bicycle inside a white circle that lightning comes out of." loading="lazy">
+  <figcaption>The home page. The lightning and the glow are animated.</figcaption>
+</figure>
+
+<p>The site you are reading solves the same problem differently: the menu and the footer are inserted when the pages are generated, so the browser receives the complete HTML and doesn't have to assemble it.</p>
+
+<h2>What remains of the project</h2>
+<p>The project shows how a decision in one area changes the others. The risk analysis changed the robot, the robot changed the investment, and the investment changed the answer about whether the cell was worth it. On its own, each module looked finished.</p>
+<p>It is also clear what was missing. Checking the numbers shows that the modules needed more cross-checking: the capacity of the cell, the simulation and the sales have to start from the same number of bicycles.</p>
+
+<h3>Files and videos</h3>
+<p>All of this material is in Spanish.</p>
+<ul>
+  <li>Models, PLC programs, Node-RED flows and spreadsheets: <a href="https://github.com/The-rolling-volts/APM">github.com/The-rolling-volts/APM</a></li>
+  <li>Source code of the website: <a href="https://github.com/The-rolling-volts/website">github.com/The-rolling-volts/website</a></li>
+  <li>Videos: <a href="https://www.youtube.com/watch?v=L6qoHQ1Ak5A">project summary</a>, <a href="https://www.youtube.com/watch?v=hfISdA64f0c">robotic cell</a>, <a href="https://www.youtube.com/watch?v=0S4141OzM6k">implementation with PLCs</a>, <a href="https://www.youtube.com/watch?v=Azy7fmxPIgA">SCADA</a>, <a href="https://www.youtube.com/watch?v=pzhq_rk4nL0">models in NX</a> and <a href="https://www.youtube.com/watch?v=XRqwN-Sp2vQ">plant simulation</a></li>
+</ul>

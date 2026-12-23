@@ -1,0 +1,175 @@
+---
+title: The Rolling Volts: diseñar una fábrica automatizada de bicicletas eléctricas
+description: Un proyecto universitario de cuatro personas: la planta y su simulación, una celda robotizada para ruedas, dos PLC de marcas distintas conectados por MQTT, un SCADA en Node-RED y las cuentas para saber si sería rentable.
+---
+<p>The Rolling Volts es una fábrica de bicicletas eléctricas que no existe. La diseñamos entre cuatro estudiantes de ingeniería mecatrónica en 2025, como proyecto de la materia Automatización de Procesos de Manufactura de la Universidad Nacional de Colombia. El reto era llevar una planta desde la idea hasta el control: qué se fabrica, con qué máquinas, quién las coordina, qué tan segura es y cuánto cuesta.</p>
+
+<figure>
+  <img src="img/cell.webp" srcset="img/cell-700.webp 700w, img/cell.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="720" fetchpriority="high" alt="Modelo 3D de una celda de manufactura: un robot sobre un riel amarillo, cercado, con cuatro máquinas azules y blancas, dos operarios y vehículos de carga alrededor.">
+  <figcaption>La celda que arma las ruedas, con la cerca que se agregó después del análisis de riesgos.</figcaption>
+</figure>
+
+<p>Conviene separar desde el principio lo que fue real de lo que no. La planta, la celda y los costos son diseño, simulación y estimaciones. Los PLC, la red que los une y el SCADA sí funcionaron, en los equipos del laboratorio.</p>
+
+<h2>La planta</h2>
+<p>La fábrica produce tres modelos: una bicicleta de montaña, una versión Plus y una de carga. Los tres comparten el proceso, y eso permite usar una sola línea. La meta es que salga una bicicleta por minuto.</p>
+
+<figure>
+  <img src="img/flow.es.svg" width="1280" height="812" alt="Diagrama de tres filas. Lavado y pintura pasa a seis estaciones de ensamble, y la celda de ruedas entrega en la última estación." loading="lazy">
+  <figcaption>El recorrido de una bicicleta. Las estaciones de ensamble son: 1 soportes, 2 controlador y cables, 3 platos, 4 tenedor, 5 manubrio y 6 ruedas.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Lavado y pintura.</strong> Los marcos cuelgan de una banda aérea que avanza a 1 m/min. Pasan por agua con jabón, enjuague, aire, pintura electrostática en polvo y un horno de 10 m. A esa velocidad quedan unos 10 minutos dentro del horno, el tiempo que necesita el curado.</li>
+  <li><strong>Ensamble.</strong> Una línea de 22 m con seis estaciones. Es una línea por pulsos: solo avanza cuando todas las estaciones avisan que terminaron.</li>
+  <li><strong>Ruedas.</strong> Una celda aparte arma las ruedas y las entrega a la última estación. Una máquina CNC hace los soportes que se instalan en la primera.</li>
+</ul>
+
+<figure>
+  <img src="img/plant.webp" srcset="img/plant-700.webp 700w, img/plant.webp 789w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="789" height="855" alt="Modelo 3D de la planta: arriba el circuito naranja de lavado y pintura con el horno, en el centro la línea de ensamble con mesas y abajo la celda robotizada." loading="lazy">
+  <figcaption>La planta completa. Arriba, lavado, pintura y horno. En el centro, la línea de ensamble. Abajo, la celda de ruedas.</figcaption>
+</figure>
+
+<p>El mapa de flujo de valor de la línea principal suma 1062 segundos de trabajo útil y 783 de espera y transporte. Es decir, el 57,6 % del tiempo que una bicicleta pasa en la planta le agrega valor.</p>
+
+<h2>La celda robotizada</h2>
+<p>Armar una rueda toma cuatro pasos, cada uno con su máquina de Holland Mechanics: poner los radios en el buje, llevarlos al rin, tensarlos y montar el neumático. Dos de esas máquinas son automáticas y las otras dos trabajan junto a una persona. Sin robot se necesitan cuatro operarios, y dos de ellos solo mueven piezas de una máquina a otra.</p>
+<p>Ahí estaba la oportunidad. Con un ciclo de máquina de 30 segundos, un operario tarda unos 14 en caminar, colocar y asegurar la pieza. Si el robot lo hace en 7, la celda pasa de 81 a 97 ruedas por hora, y de cuatro operarios a dos.</p>
+<p>Las máquinas se ubicaron en U, y el robot tiene que cubrir una zona de 10 × 3,4 m. Ningún brazo de este tamaño alcanza eso desde un punto fijo, así que va montado sobre un riel de 10 m. Los materiales llegan en vehículos autónomos que también sirven de inventario.</p>
+
+<figure>
+  <img src="img/gripper.webp" srcset="img/gripper-700.webp 700w, img/gripper.webp 811w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="811" height="597" alt="Modelo 3D gris de una pinza de robot con cuerpo cilíndrico y dos mordazas curvas." loading="lazy">
+  <figcaption>La pinza. Siempre agarra el buje por la rosca de sus extremos, y lleva espuma por dentro para no dañarla.</figcaption>
+</figure>
+
+<h3>El análisis de riesgos cambió el robot</h3>
+<p>El primer robot elegido fue un KUKA KR 8 R2010-2, un brazo industrial con 2,01 m de alcance. Después vino el análisis de riesgos con el método HRN, que multiplica cuatro factores: exposición, gravedad, probabilidad y número de personas. Por encima de 500, el riesgo es inaceptable. Un golpe del robot dio 600.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Peligro</th><th scope="col">HRN inicial</th><th scope="col">HRN final</th><th scope="col">Medida principal</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Golpe del robot</th><td>600</td><td>0,75</td><td>Robot colaborativo</td></tr>
+    <tr><th scope="row">Atrapamiento en el riel</th><td>75</td><td>4,5</td><td>Cerca, resguardos y parada de emergencia</td></tr>
+    <tr><th scope="row">Atropellamiento por el riel</th><td>50</td><td>3</td><td>Cerca, sensores y enclavamiento</td></tr>
+    <tr><th scope="row">Atropellamiento por un vehículo</th><td>15</td><td>0,5</td><td>Velocidad limitada, luces y alarmas</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>El KUKA se reemplazó por un FANUC CRX-25iA, un robot colaborativo que carga hasta 30 kg y alcanza 1,89 m. El operario y el robot dejan y recogen piezas en el mismo lugar, así que una cerca entre los dos no era una opción. Aquí la seguridad no se agregó al final, sino que cambió el diseño.</p>
+
+<h3>¿Vale la pena el robot?</h3>
+<p>Con una primera inversión supuesta de 70.000 dólares, una calculadora de retorno daba 2 años y 7 meses para recuperarla. Con el robot colaborativo, la cerca, los fletes y los impuestos, la inversión subió a unos 127.000 dólares y el plazo a 4 años y 8 meses. La conclusión del equipo fue que era demasiado tiempo y que, solo por retorno, la celda no valía la pena.</p>
+
+<h2>Dos PLC que no hablan el mismo idioma</h2>
+<p>El control se dividió en dos partes. Un Siemens S7-1200 maneja el lavado y la pintura, y un Allen-Bradley CompactLogix 5330 maneja el ensamble. Son de fabricantes distintos y se programan con herramientas distintas, TIA Portal y Studio 5000.</p>
+
+<figure>
+  <img src="img/network.es.svg" width="1280" height="860" alt="Diagrama de red: un broker HiveMQ arriba, dos IoT2040 con Node-RED en el medio y debajo un PLC S7-1200 y un CompactLogix con sus dispositivos." loading="lazy">
+  <figcaption>Cada PLC tiene su propia puerta de enlace. Entre los dos lados solo viajan mensajes MQTT.</figcaption>
+</figure>
+
+<p>Para unirlos, cada PLC se conecta a un SIMATIC IoT2040, un pequeño computador industrial que ejecuta Node-RED. Los dos publican y leen datos en un broker MQTT, HiveMQ, alojado en AWS. Así ningún PLC necesita conocer el protocolo del otro. La desventaja es que la comunicación entre las dos partes depende de internet.</p>
+
+<h3>Lavado y pintura</h3>
+<p>La lógica se diseñó primero como GRAFCET y luego se pasó a LADDER. El horno se enciende primero, y la banda solo arranca cuando la temperatura llega al umbral. Desde ahí, el jabón, el agua, el aire y la pintura funcionan en paralelo, cada uno con su sensor.</p>
+<p>Si un sensor pasa 20 segundos sin ver un marco, su actuador se apaga hasta que llegue el siguiente. Así, un gancho vacío no gasta agua ni pintura. Al terminar la producción, el horno espera a que salga el último marco antes de apagarse.</p>
+
+<h3>Ensamble</h3>
+<p>Este GRAFCET es más corto. Cuando todas las estaciones están listas, la banda arranca. Cuando la bicicleta llega a la posición de referencia, la banda se detiene y las estaciones vuelven a quedar pendientes. El PLC mueve la banda por medio de un variador de frecuencia.</p>
+
+<h2>El SCADA</h2>
+<p>El panel de operación también está hecho en Node-RED y se abre en un navegador. Muestra el estado de los sensores, la temperatura del horno y la velocidad de la banda. Permite pasar de automático a manual, encender cada equipo por separado y fijar las órdenes del día para cada modelo.</p>
+
+<figure>
+  <img src="img/scada.webp" srcset="img/scada-700.webp 700w, img/scada.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="645" alt="Panel oscuro con botones rojos, medidores de humedad, ruido y temperatura, gráficas del horno y de partículas, y una alarma por temperatura baja del horno." loading="lazy">
+  <figcaption>El panel en funcionamiento, con una alarma activa porque el horno está frío.</figcaption>
+</figure>
+
+<p>La columna del centro viene de un sensor ambiental real, leído por Modbus: humedad, ruido, temperatura, partículas y varios gases. La temperatura del horno, en cambio, era una entrada analógica del banco de laboratorio, porque no había horno.</p>
+
+<h2>Simular antes de comprar</h2>
+<p>La planta se simuló de dos formas. En Siemens NX, un gemelo digital de la línea recibía por OPC las señales del PLC, para comprobar que la lógica movía lo que debía mover. En Plant Simulation, un modelo de toda la producción mostraba en qué gasta el tiempo cada máquina.</p>
+
+<figure>
+  <img src="img/simulation.webp" srcset="img/simulation-700.webp 700w, img/simulation.webp 1528w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1528" height="631" alt="Modelo de la planta en Plant Simulation junto a una gráfica de barras apiladas con el tiempo de trabajo, espera, bloqueo y falla de cada estación." loading="lazy">
+  <figcaption>En verde, el tiempo trabajando. En gris, esperando. En amarillo, bloqueada. En rojo, en falla. En café, en preparación.</figcaption>
+</figure>
+
+<p>La gráfica dice más que el modelo 3D. Las seis estaciones de ensamble trabajan cerca del 20 % del tiempo y casi todo el resto esperan. El horno y la máquina de enrayado están cerca del 80 %. La CNC pasa unas dos terceras partes del tiempo en preparación. Si hubiera que mejorar algo, no sería el ensamble: sería lo que lo alimenta.</p>
+<p>A partir de la simulación estimé la eficiencia global de cada equipo (OEE), que combina disponibilidad, rendimiento y calidad. Estos son algunos:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Equipo</th><th scope="col">Disponibilidad</th><th scope="col">Rendimiento</th><th scope="col">Calidad</th><th scope="col">OEE</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Estaciones de ensamble</th><td>85 %</td><td>80 %</td><td>95 %</td><td>64,6 %</td></tr>
+    <tr><th scope="row">Enrayado</th><td>90 %</td><td>85 %</td><td>98 %</td><td>75,0 %</td></tr>
+    <tr><th scope="row">CNC</th><td>90 %</td><td>90 %</td><td>95 %</td><td>77,0 %</td></tr>
+    <tr><th scope="row">Pintura</th><td>90 %</td><td>90 %</td><td>98 %</td><td>79,4 %</td></tr>
+    <tr><th scope="row">Horno</th><td>95 %</td><td>93 %</td><td>95 %</td><td>83,9 %</td></tr>
+    <tr><th scope="row">Robot</th><td>97 %</td><td>97 %</td><td>99 %</td><td>93,2 %</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Las cuentas</h2>
+<p>Esta fue mi parte. La inversión inicial en equipos suma 5779 millones de pesos colombianos, con fletes, aranceles, IVA e instalación. Son cerca de 1,4 millones de dólares a la tasa que usamos, 4095 pesos por dólar. Lo más caro es el túnel de pintura, con 869 millones.</p>
+<p>Las ventas empiezan al 60 % de la capacidad y llegan al 100 % en el cuarto año, con 288.000 bicicletas. Este es el flujo de caja que resultó:</p>
+
+<figure>
+  <img src="img/cashflow.es.svg" width="1280" height="872" alt="Barras del flujo de caja por año, en miles de millones de pesos: −6, −304, −21, 181, 327, 339 y 353." loading="lazy">
+  <figcaption>El año 0 es la compra de los equipos. Casi no se ve al lado de lo que cuesta operar el primer año.</figcaption>
+</figure>
+
+<p>Con una tasa de descuento del 18 %, el valor presente neto es de unos 279.000 millones de pesos, y la inversión se recupera en el cuarto año. Parece un gran negocio, pero esas cifras dependen de supuestos que hay que mirar con cuidado.</p>
+
+<h3>Lo que encontré al revisarlas</h3>
+<p>Para escribir este artículo se volvieron a revisar las hojas de cálculo, y aparecieron tres problemas:</p>
+<ul>
+  <li><strong>La tasa interna de retorno estaba mal.</strong> Publicamos 20 %, pero la fórmula tomaba la columna del flujo acumulado y no la del flujo de cada año. Con la columna correcta da cerca de 45 %.</li>
+  <li><strong>Los materiales no seguían a las ventas.</strong> El primer año se venden 172.800 bicicletas, pero el modelo compra materiales para 288.000. De ahí sale casi toda la pérdida inicial. Si se corrige solo eso, los dos primeros años dan ganancia y el retorno sube a valores que nadie creería.</li>
+  <li><strong>Una sola celda no alcanza.</strong> Una bicicleta por minuto necesita 120 ruedas por hora, y la celda hace 97 en el mejor cálculo. Para esa meta harían falta dos celdas o un ciclo más corto.</li>
+</ul>
+<p>Que al corregir un error el resultado se vuelva increíble también es información: al modelo le faltan costos. No incluye, por ejemplo, la distribución ni las garantías, y supone que el mercado compra todo lo que se produce. Lo que de verdad decide el negocio es el margen de cada bicicleta:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Modelo</th><th scope="col">Materiales, USD</th><th scope="col">Precio, USD</th><th scope="col">Margen sobre el precio</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Montaña</th><td>1266</td><td>1699</td><td>25 %</td></tr>
+    <tr><th scope="row">Montaña Plus</th><td>1356</td><td>1799</td><td>25 %</td></tr>
+    <tr><th scope="row">Carga</th><td>1011</td><td>1399</td><td>28 %</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Los materiales son cerca del 98 % de los costos de producción. La nómina, el arriendo y la energía casi no cuentan. Para esta fábrica, negociar el precio de la batería y del motor importa mucho más que ahorrarse un operario.</p>
+
+<h2>La página web</h2>
+<p>La entrega final no fue un documento, sino <a href="https://therollingvolts.com">therollingvolts.com</a>, con una sección para cada módulo de la materia. La hice con HTML, CSS y JavaScript, sin frameworks. El encabezado dibuja los rayos en un canvas, y el menú y el pie de página son archivos separados que un script carga en cada página.</p>
+
+<figure>
+  <img src="img/website.webp" srcset="img/website-700.webp 700w, img/website.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="905" alt="Página de inicio de The Rolling Volts, con una bicicleta negra dentro de un círculo blanco del que salen rayos." loading="lazy">
+  <figcaption>La página de inicio. Los rayos y el resplandor son una animación.</figcaption>
+</figure>
+
+<p>Este sitio resuelve el mismo problema de otra manera: el menú y el pie de página se insertan al generar las páginas, así que el navegador recibe el HTML completo y no tiene que armarlo.</p>
+
+<h2>Lo que queda del proyecto</h2>
+<p>El proyecto muestra cómo una decisión en un área cambia las demás. El análisis de riesgos cambió el robot, el robot cambió la inversión y la inversión cambió la respuesta sobre si la celda valía la pena. Por separado, cada módulo parecía terminado.</p>
+<p>También quedó claro lo que falta. La revisión de las cuentas muestra que los módulos necesitaban más verificación cruzada: la capacidad de la celda, la simulación y las ventas tienen que partir del mismo número de bicicletas.</p>
+
+<h3>Archivos y videos</h3>
+<ul>
+  <li>Modelos, programas de los PLC, flujos de Node-RED y hojas de cálculo: <a href="https://github.com/The-rolling-volts/APM">github.com/The-rolling-volts/APM</a></li>
+  <li>Código de la página web: <a href="https://github.com/The-rolling-volts/website">github.com/The-rolling-volts/website</a></li>
+  <li>Videos: <a href="https://www.youtube.com/watch?v=L6qoHQ1Ak5A">resumen del proyecto</a>, <a href="https://www.youtube.com/watch?v=hfISdA64f0c">celda robotizada</a>, <a href="https://www.youtube.com/watch?v=0S4141OzM6k">implementación con PLC</a>, <a href="https://www.youtube.com/watch?v=Azy7fmxPIgA">SCADA</a>, <a href="https://www.youtube.com/watch?v=pzhq_rk4nL0">modelos en NX</a> y <a href="https://www.youtube.com/watch?v=XRqwN-Sp2vQ">simulación de la planta</a></li>
+</ul>

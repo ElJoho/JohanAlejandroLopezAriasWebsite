@@ -1,0 +1,176 @@
+---
+title: The Rolling Volts: Entwurf einer automatisierten E-Bike-Fabrik
+description: Ein Universitätsprojekt von vier Personen: die Anlage und ihre Simulation, eine Roboterzelle für Laufräder, zwei SPS verschiedener Hersteller, über MQTT verbunden, ein SCADA in Node-RED und die Rechnung, ob sich das Ganze lohnen würde.
+---
+<p>The Rolling Volts ist eine Fabrik für Elektrofahrräder, die es nicht gibt. Wir haben sie 2025 zu viert entworfen, alle Studierende der Mechatronik, als Projekt im Fach Automatisierung von Fertigungsprozessen an der Universidad Nacional de Colombia. Die Aufgabe war, eine Anlage von der Idee bis zur Steuerung zu bringen: was sie herstellt, mit welchen Maschinen, was sie koordiniert, wie sicher sie ist und was sie kostet.</p>
+
+<figure>
+  <img src="img/cell.webp" srcset="img/cell-700.webp 700w, img/cell.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="720" fetchpriority="high" alt="3D-Modell einer Fertigungszelle: ein eingezäunter Roboter auf einer gelben Schiene, umgeben von vier blau-weißen Maschinen, zwei Bedienern und Transportfahrzeugen.">
+  <figcaption>Die Zelle, in der die Laufräder entstehen, mit dem Zaun, der nach der Risikoanalyse dazukam.</figcaption>
+</figure>
+
+<p>Man sollte von Anfang an trennen, was echt war und was nicht. Die Anlage, die Zelle und die Kosten sind Entwurf, Simulation und Schätzung. Die SPS, das Netzwerk dazwischen und das SCADA liefen tatsächlich, auf den Geräten im Labor.</p>
+
+<h2>Die Anlage</h2>
+<p>Die Fabrik stellt drei Modelle her: ein Mountainbike, eine Plus-Version davon und ein Lastenrad. Alle drei durchlaufen denselben Prozess, deshalb genügt eine einzige Linie. Das Ziel ist ein Fahrrad pro Minute.</p>
+
+<figure>
+  <img src="img/flow.de.svg" width="1280" height="812" alt="Diagramm mit drei Reihen. Waschen und Lackieren führt zu sechs Montagestationen, und die Laufradzelle liefert an die letzte Station." loading="lazy">
+  <figcaption>Der Weg eines Fahrrads. Die Montagestationen sind: 1 Halter, 2 Controller und Kabel, 3 Kurbeln, 4 Gabel, 5 Lenker und 6 Laufräder.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Waschen und Lackieren.</strong> Die Rahmen hängen an einem Förderer, der sich mit 1 m/min bewegt. Sie durchlaufen Seifenwasser, Spülung, Luft, elektrostatische Pulverbeschichtung und einen 10 m langen Ofen. Bei dieser Geschwindigkeit bleiben sie rund 10 Minuten im Ofen, so lange, wie das Aushärten dauert.</li>
+  <li><strong>Montage.</strong> Eine 22 m lange Linie mit sechs Stationen. Sie arbeitet im Takt: Sie bewegt sich erst weiter, wenn alle Stationen melden, dass sie fertig sind.</li>
+  <li><strong>Laufräder.</strong> Eine eigene Zelle baut die Laufräder und liefert sie an die letzte Station. Eine CNC-Maschine fertigt die Halter, die an der ersten montiert werden.</li>
+</ul>
+
+<figure>
+  <img src="img/plant.webp" srcset="img/plant-700.webp 700w, img/plant.webp 789w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="789" height="855" alt="3D-Modell der Anlage: oben der orangefarbene Wasch- und Lackierkreislauf mit dem Ofen, in der Mitte die Montagelinie mit Tischen und unten die Roboterzelle." loading="lazy">
+  <figcaption>Die ganze Anlage. Oben Waschen, Lackieren und Ofen. In der Mitte die Montagelinie. Unten die Laufradzelle.</figcaption>
+</figure>
+
+<p>Das Wertstromdiagramm der Hauptlinie ergibt 1062 Sekunden wertschöpfende Arbeit und 783 Sekunden Warten und Transport. Das heißt, 57,6 % der Zeit, die ein Fahrrad in der Anlage verbringt, erhöhen seinen Wert.</p>
+
+<h2>Die Roboterzelle</h2>
+<p>Ein Laufrad entsteht in vier Schritten, jeder mit einer eigenen Maschine von Holland Mechanics: Speichen in die Nabe einsetzen, mit der Felge verbinden, spannen und den Reifen montieren. Zwei dieser Maschinen sind automatisch, die beiden anderen arbeiten zusammen mit einem Menschen. Ohne Roboter braucht es vier Bediener, und zwei davon tragen nur Teile von einer Maschine zur nächsten.</p>
+<p>Hier lag die Chance. Bei einem Maschinenzyklus von 30 Sekunden braucht ein Bediener rund 14, um zu gehen, das Teil einzulegen und zu sichern. Schafft es der Roboter in 7, steigt die Leistung der Zelle von 81 auf 97 Laufräder pro Stunde, mit zwei statt vier Bedienern.</p>
+<p>Die Maschinen stehen in U-Form, und der Roboter muss einen Bereich von 10 × 3,4 m abdecken. Kein Arm dieser Größe erreicht das von einem festen Punkt aus, deshalb fährt er auf einer 10 m langen Schiene. Das Material kommt auf autonomen Fahrzeugen, die zugleich als Lager dienen.</p>
+
+<figure>
+  <img src="img/gripper.webp" srcset="img/gripper-700.webp 700w, img/gripper.webp 811w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="811" height="597" alt="Graues 3D-Modell eines Robotergreifers mit zylindrischem Körper und zwei gebogenen Backen." loading="lazy">
+  <figcaption>Der Greifer. Er fasst die Nabe immer am Gewinde ihrer Enden und ist innen mit Schaumstoff ausgekleidet, um es nicht zu beschädigen.</figcaption>
+</figure>
+
+<h3>Die Risikoanalyse änderte den Roboter</h3>
+<p>Zuerst fiel die Wahl auf einen KUKA KR 8 R2010-2, einen Industriearm mit 2,01 m Reichweite. Danach kam die Risikoanalyse nach der HRN-Methode, die vier Faktoren multipliziert: Exposition, Schwere, Wahrscheinlichkeit und Anzahl der Personen. Über 500 ist das Risiko inakzeptabel. Ein Schlag durch den Roboter ergab 600.</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Gefahr</th><th scope="col">HRN vorher</th><th scope="col">HRN nachher</th><th scope="col">Wichtigste Maßnahme</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Schlag durch den Roboter</th><td>600</td><td>0,75</td><td>Kollaborativer Roboter</td></tr>
+    <tr><th scope="row">Einklemmen an der Schiene</th><td>75</td><td>4,5</td><td>Zaun, Abdeckungen und Not-Halt</td></tr>
+    <tr><th scope="row">Anfahren auf der Schiene</th><td>50</td><td>3</td><td>Zaun, Sensoren und Verriegelung</td></tr>
+    <tr><th scope="row">Anfahren durch ein Fahrzeug</th><td>15</td><td>0,5</td><td>Begrenzte Geschwindigkeit, Licht und Alarm</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Der KUKA wurde durch einen FANUC CRX-25iA ersetzt, einen kollaborativen Roboter, der bis zu 30 kg trägt und 1,89 m weit reicht. Bediener und Roboter legen Teile an derselben Stelle ab und nehmen sie dort auf, ein Zaun zwischen beiden kam also nicht infrage. Die Sicherheit kam hier nicht am Ende dazu, sie hat den Entwurf verändert.</p>
+
+<h3>Lohnt sich der Roboter?</h3>
+<p>Bei einer zunächst angenommenen Investition von 70.000 Dollar ergab ein Amortisationsrechner 2 Jahre und 7 Monate. Mit dem kollaborativen Roboter, dem Zaun, der Fracht und den Steuern stieg die Investition auf rund 127.000 Dollar und die Amortisationszeit auf 4 Jahre und 8 Monate. Das Team kam zu dem Schluss, dass das zu lang ist und dass sich die Zelle allein nach der Amortisation nicht lohnt.</p>
+
+<h2>Zwei SPS, die nicht dieselbe Sprache sprechen</h2>
+<p>Die Steuerung wurde zweigeteilt. Eine Siemens S7-1200 steuert das Waschen und Lackieren, eine Allen-Bradley CompactLogix 5330 die Montage. Sie stammen von verschiedenen Herstellern und werden mit verschiedenen Werkzeugen programmiert, TIA Portal und Studio 5000.</p>
+
+<figure>
+  <img src="img/network.de.svg" width="1280" height="860" alt="Netzwerkdiagramm: oben ein HiveMQ-Broker, in der Mitte zwei IoT2040 mit Node-RED und darunter eine S7-1200 und eine CompactLogix mit ihren Geräten." loading="lazy">
+  <figcaption>Jede SPS hat ihr eigenes Gateway. Zwischen den beiden Seiten laufen nur MQTT-Nachrichten.</figcaption>
+</figure>
+
+<p>Zur Verbindung hängt jede SPS an einem SIMATIC IoT2040, einem kleinen Industriecomputer, auf dem Node-RED läuft. Beide senden und lesen Daten über einen MQTT-Broker, HiveMQ, der auf AWS läuft. So muss keine SPS das Protokoll der anderen kennen. Der Nachteil: Die Kommunikation zwischen den beiden Teilen hängt vom Internet ab.</p>
+
+<h3>Waschen und Lackieren</h3>
+<p>Die Logik wurde zuerst als GRAFCET entworfen und dann als Kontaktplan umgesetzt. Zuerst schaltet sich der Ofen ein, und der Förderer startet erst, wenn die Temperatur den Schwellenwert erreicht. Ab dann laufen Seife, Wasser, Luft und Lack parallel, jeweils mit eigenem Sensor.</p>
+<p>Sieht ein Sensor 20 Sekunden lang keinen Rahmen, schaltet sich sein Aktor ab, bis der nächste kommt. Ein leerer Haken verbraucht also weder Wasser noch Lack. Am Ende der Produktion wartet der Ofen, bis der letzte Rahmen heraus ist, bevor er sich abschaltet.</p>
+
+<h3>Montage</h3>
+<p>Dieser GRAFCET ist kürzer. Sind alle Stationen bereit, startet das Band. Erreicht das Fahrrad die Referenzposition, hält das Band an, und die Stationen gelten wieder als offen. Die SPS bewegt das Band über einen Frequenzumrichter.</p>
+
+<h2>Das SCADA</h2>
+<p>Auch die Bedienoberfläche ist in Node-RED gebaut und öffnet sich im Browser. Sie zeigt den Zustand der Sensoren, die Ofentemperatur und die Bandgeschwindigkeit. Man kann zwischen Automatik und Handbetrieb wechseln, jedes Gerät einzeln einschalten und die Tagesaufträge für jedes Modell festlegen.</p>
+
+<figure>
+  <img src="img/scada.webp" srcset="img/scada-700.webp 700w, img/scada.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="645" alt="Dunkle Oberfläche auf Spanisch mit roten Schaltflächen, Anzeigen für Feuchtigkeit, Lärm und Temperatur, Diagrammen zu Ofen und Feinstaub und einem Alarm wegen zu niedriger Ofentemperatur." loading="lazy">
+  <figcaption>Die Oberfläche im Betrieb, mit einem aktiven Alarm, weil der Ofen kalt ist.</figcaption>
+</figure>
+
+<p>Die mittlere Spalte stammt von einem echten Umgebungssensor, der über Modbus ausgelesen wird: Feuchtigkeit, Lärm, Temperatur, Feinstaub und mehrere Gase. Die Ofentemperatur war dagegen ein analoger Eingang am Laborstand, denn einen Ofen gab es nicht.</p>
+
+<h2>Simulieren vor dem Kaufen</h2>
+<p>Die Anlage wurde auf zwei Arten simuliert. In Siemens NX bekam ein digitaler Zwilling der Linie die Signale der SPS über OPC, um zu prüfen, ob die Logik das Richtige bewegt. In Plant Simulation zeigte ein Modell der gesamten Produktion, womit jede Maschine ihre Zeit verbringt.</p>
+
+<figure>
+  <img src="img/simulation.webp" srcset="img/simulation-700.webp 700w, img/simulation.webp 1528w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1528" height="631" alt="Modell der Anlage in Plant Simulation neben einem gestapelten Balkendiagramm mit Arbeits-, Warte-, Blockier- und Ausfallzeit jeder Station." loading="lazy">
+  <figcaption>Grün ist Arbeitszeit, Grau Warten, Gelb blockiert, Rot Ausfall und Braun Rüsten.</figcaption>
+</figure>
+
+<p>Das Diagramm sagt mehr als das 3D-Modell. Die sechs Montagestationen arbeiten rund 20 % der Zeit und warten fast den ganzen Rest. Der Ofen und die Einspeichmaschine liegen bei rund 80 %. Die CNC-Maschine verbringt etwa zwei Drittel ihrer Zeit mit Rüsten. Zu verbessern wäre also nicht die Montage, sondern das, was sie versorgt.</p>
+<p>Aus der Simulation habe ich die Gesamtanlageneffektivität (OEE) jeder Maschine geschätzt, die Verfügbarkeit, Leistung und Qualität verbindet. Einige davon:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Maschine</th><th scope="col">Verfügbarkeit</th><th scope="col">Leistung</th><th scope="col">Qualität</th><th scope="col">OEE</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Montagestationen</th><td>85 %</td><td>80 %</td><td>95 %</td><td>64,6 %</td></tr>
+    <tr><th scope="row">Einspeichen</th><td>90 %</td><td>85 %</td><td>98 %</td><td>75,0 %</td></tr>
+    <tr><th scope="row">CNC</th><td>90 %</td><td>90 %</td><td>95 %</td><td>77,0 %</td></tr>
+    <tr><th scope="row">Lackieren</th><td>90 %</td><td>90 %</td><td>98 %</td><td>79,4 %</td></tr>
+    <tr><th scope="row">Ofen</th><td>95 %</td><td>93 %</td><td>95 %</td><td>83,9 %</td></tr>
+    <tr><th scope="row">Roboter</th><td>97 %</td><td>97 %</td><td>99 %</td><td>93,2 %</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Die Rechnung</h2>
+<p>Das war mein Teil. Die Anfangsinvestition in die Ausrüstung beträgt 5779 Millionen kolumbianische Pesos, einschließlich Fracht, Zöllen, Mehrwertsteuer und Installation. Das sind rund 1,4 Millionen Dollar zum verwendeten Kurs von 4095 Pesos pro Dollar. Am teuersten ist der Lackiertunnel mit 869 Millionen.</p>
+<p>Der Verkauf beginnt bei 60 % der Kapazität und erreicht im vierten Jahr 100 %, das sind 288.000 Fahrräder. Daraus ergibt sich dieser Cashflow:</p>
+
+<figure>
+  <img src="img/cashflow.de.svg" width="1280" height="872" alt="Balken des Cashflows pro Jahr in Milliarden Pesos: −6, −304, −21, 181, 327, 339 und 353." loading="lazy">
+  <figcaption>Jahr 0 ist der Kauf der Ausrüstung. Neben den Kosten des ersten Betriebsjahres ist er kaum zu sehen.</figcaption>
+</figure>
+
+<p>Bei einem Diskontsatz von 18 % liegt der Kapitalwert bei rund 279 Milliarden Pesos, und die Investition ist im vierten Jahr zurückverdient. Das sieht nach einem großartigen Geschäft aus, aber diese Zahlen beruhen auf Annahmen, die man genau ansehen muss.</p>
+
+<h3>Was ich beim Nachprüfen fand</h3>
+<p>Für diesen Artikel wurden die Tabellen noch einmal geprüft, und dabei zeigten sich drei Probleme:</p>
+<ul>
+  <li><strong>Der interne Zinsfuß war falsch.</strong> Wir hatten 20 % veröffentlicht, aber die Formel griff auf die Spalte mit dem kumulierten Cashflow zu statt auf die mit den einzelnen Jahren. Mit der richtigen Spalte sind es rund 45 %.</li>
+  <li><strong>Das Material folgte nicht dem Verkauf.</strong> Im ersten Jahr werden 172.800 Fahrräder verkauft, das Modell kauft aber Material für 288.000. Daher kommt fast der ganze anfängliche Verlust. Korrigiert man nur das, bringen die ersten beiden Jahre Gewinn, und die Rendite steigt auf Werte, die niemand glauben würde.</li>
+  <li><strong>Eine Zelle reicht nicht.</strong> Ein Fahrrad pro Minute braucht 120 Laufräder pro Stunde, und die Zelle schafft in der besten Schätzung 97. Für dieses Ziel wären zwei Zellen oder ein kürzerer Zyklus nötig.</li>
+</ul>
+<p>Wenn das Ergebnis nach der Korrektur eines Fehlers unglaubwürdig wird, ist auch das eine Information: Dem Modell fehlen Kosten. Es enthält zum Beispiel weder Vertrieb noch Garantien und nimmt an, dass der Markt alles kauft, was produziert wird. Entscheidend für das Geschäft ist die Marge pro Fahrrad:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th scope="col">Modell</th><th scope="col">Material, USD</th><th scope="col">Preis, USD</th><th scope="col">Marge vom Preis</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Mountainbike</th><td>1266</td><td>1699</td><td>25 %</td></tr>
+    <tr><th scope="row">Mountainbike Plus</th><td>1356</td><td>1799</td><td>25 %</td></tr>
+    <tr><th scope="row">Lastenrad</th><td>1011</td><td>1399</td><td>28 %</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Das Material macht rund 98 % der Produktionskosten aus. Löhne, Miete und Energie fallen kaum ins Gewicht. Für diese Fabrik ist es viel wichtiger, den Preis von Batterie und Motor auszuhandeln, als einen Bediener einzusparen.</p>
+
+<h2>Die Website</h2>
+<p>Abgegeben haben wir am Ende kein Dokument, sondern <a href="https://therollingvolts.com">therollingvolts.com</a>, auf Spanisch, mit einem Abschnitt für jedes Modul des Fachs. Ich habe die Seite mit HTML, CSS und JavaScript gebaut, ohne Frameworks. Der Kopfbereich zeichnet die Blitze auf ein Canvas, und Menü und Fußzeile sind eigene Dateien, die ein Skript in jede Seite lädt.</p>
+
+<figure>
+  <img src="img/website.webp" srcset="img/website-700.webp 700w, img/website.webp 1600w" sizes="(max-width: 52rem) calc(100vw - 2rem), 50rem" width="1600" height="905" alt="Startseite von The Rolling Volts mit einem schwarzen Fahrrad in einem weißen Kreis, aus dem Blitze kommen." loading="lazy">
+  <figcaption>Die Startseite. Die Blitze und das Leuchten sind animiert.</figcaption>
+</figure>
+
+<p>Die Website, die Sie gerade lesen, löst dasselbe Problem anders: Menü und Fußzeile werden beim Erzeugen der Seiten eingefügt. Der Browser bekommt also das vollständige HTML und muss nichts zusammensetzen.</p>
+
+<h2>Was vom Projekt bleibt</h2>
+<p>Das Projekt zeigt, wie eine Entscheidung in einem Bereich die anderen verändert. Die Risikoanalyse änderte den Roboter, der Roboter die Investition und die Investition die Antwort auf die Frage, ob sich die Zelle lohnt. Für sich genommen wirkte jedes Modul fertig.</p>
+<p>Klar ist auch, was fehlte. Das Nachprüfen der Rechnung zeigt, dass die Module stärker miteinander hätten abgeglichen werden müssen: Die Kapazität der Zelle, die Simulation und der Verkauf müssen von derselben Anzahl Fahrräder ausgehen.</p>
+
+<h3>Dateien und Videos</h3>
+<p>Das gesamte Material ist auf Spanisch.</p>
+<ul>
+  <li>Modelle, SPS-Programme, Node-RED-Flows und Tabellen: <a href="https://github.com/The-rolling-volts/APM">github.com/The-rolling-volts/APM</a></li>
+  <li>Quellcode der Website: <a href="https://github.com/The-rolling-volts/website">github.com/The-rolling-volts/website</a></li>
+  <li>Videos: <a href="https://www.youtube.com/watch?v=L6qoHQ1Ak5A">Zusammenfassung des Projekts</a>, <a href="https://www.youtube.com/watch?v=hfISdA64f0c">Roboterzelle</a>, <a href="https://www.youtube.com/watch?v=0S4141OzM6k">Umsetzung mit SPS</a>, <a href="https://www.youtube.com/watch?v=Azy7fmxPIgA">SCADA</a>, <a href="https://www.youtube.com/watch?v=pzhq_rk4nL0">Modelle in NX</a> und <a href="https://www.youtube.com/watch?v=XRqwN-Sp2vQ">Simulation der Anlage</a></li>
+</ul>

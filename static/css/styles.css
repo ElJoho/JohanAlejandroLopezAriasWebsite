@@ -311,8 +311,8 @@ a.brand {
   visibility: hidden;
 }
 
-/* On paper too: a sheet has the room */
-@media print, (min-width: 48rem) {
+/* On paper too: a sheet has the room. So does a phone on its side, but only just. */
+@media print, (min-width: 44rem) {
   .brand {
     min-width: 19rem; /* the whole name in most fonts, so the menu stays put while it unfolds */
   }

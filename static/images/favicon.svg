@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#1d1f21"/>
-  <text x="32" y="43" font-family="system-ui, sans-serif" font-size="28" font-weight="700" fill="#ff5722" text-anchor="middle">JL</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- The header's logo in its fewest strokes. At 16px, the size of a tab, the
+       straight ones cover whole pixels and the pieces stay apart. -->
+  <path d="M6 1v10H1M10 1v10h5M3 3 1 15M13 3l2 12" fill="none" stroke="#ff5722" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

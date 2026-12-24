@@ -3,7 +3,8 @@
  *
  *   <site-search>  — the bar in the header and the window it opens, on a
  *                    click or Ctrl+K: BM25 results while typing, tag
- *                    browser when the field is empty.
+ *                    browser when the field is empty. A robot arm brings
+ *                    the window (pincher.js).
  *   <search-page>  — the /search/ page: full result list plus tag filter
  *                    toggles (AND/OR), state mirrored into the URL so
  *                    searches are shareable.
@@ -21,6 +22,8 @@
  * is stop-words: the build strips them, so a stop-word query term is simply
  * absent from the index and scores nothing — no client-side list needed.
  */
+
+import { Pincher } from "./pincher.js";
 
 const K1 = 1.5; // BM25 term-frequency saturation
 const B = 0.75; // BM25 length normalization
@@ -97,7 +100,7 @@ function resultItem(data, d) {
 }
 
 /* ------------------------------------------------------------------ */
-/* <site-search> — the header's bar and the window it turns into       */
+/* <site-search> — the header's bar and the window it opens            */
 /* ------------------------------------------------------------------ */
 
 class SiteSearch extends HTMLElement {
@@ -107,6 +110,7 @@ class SiteSearch extends HTMLElement {
     this.input = this.querySelector("input");
     this.results = this.querySelector(".search-results");
     this.more = this.querySelector(".search-more");
+    this.arm = new Pincher(this.querySelector(".search-window"));
 
     // The bar arrives from the build as a link to the search page (the
     // no-JS fallback); upgrade it to open the window.
@@ -125,9 +129,11 @@ class SiteSearch extends HTMLElement {
 
     this.input.addEventListener("input", () => this.update());
     this.dialog.addEventListener("keydown", (e) => this.onKeydown(e));
-    this.querySelector(".search-close").addEventListener("click", () =>
-      this.dialog.close()
-    );
+    this.querySelector(".search-close").addEventListener("click", () => this.close());
+    this.dialog.addEventListener("cancel", (e) => { // Android's back button
+      e.preventDefault();
+      this.close();
+    });
 
     // A click beside the window reaches the dialog itself, not something in
     // it. The press has to be there too: selecting the text in the field can
@@ -135,19 +141,20 @@ class SiteSearch extends HTMLElement {
     let pressed;
     this.dialog.addEventListener("pointerdown", (e) => (pressed = e.target));
     this.dialog.addEventListener("click", (e) => {
-      if (e.target === this.dialog && pressed === this.dialog) this.dialog.close();
+      if (e.target === this.dialog && pressed === this.dialog) this.close();
     });
   }
 
   /** Opens at once; the first time, the list follows when the index is here. */
   async open() {
-    if (this.dialog.open) return;
-    this.input.value = "";
-    this.update();
-    const page = document.documentElement;
-    page.style.setProperty("--scrollbar", `${innerWidth - page.clientWidth}px`);
-    this.dialog.showModal();
-    this.jump();
+    if (!this.dialog.open) {
+      this.input.value = "";
+      this.update();
+      const page = document.documentElement;
+      page.style.setProperty("--scrollbar", `${innerWidth - page.clientWidth}px`);
+      this.dialog.showModal();
+    }
+    this.arm.move(1);
     if (this.data) return;
     try {
       this.data = await loadIndex();
@@ -159,32 +166,11 @@ class SiteSearch extends HTMLElement {
     this.update(); // catch up if the user typed while the index loaded
   }
 
-  /** The window starts out as the bar: in its place, at its size, showing
-   * only what fits in it. From there it grows to its own place and size.
-   * What shows first is the start of the field; if the bar is just the
-   * magnifying glass, the close button, which ends up about where that was. */
-  jump() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bar = this.bar.getBoundingClientRect();
-    const box = this.dialog.getBoundingClientRect();
-    const field = this.input.form.getBoundingClientRect();
-    const scale = Math.max(bar.width / box.width, bar.height / field.height);
-    const hidden = box.width - bar.width / scale;
-    const left = bar.width < 2 * bar.height ? hidden : 0; // is it the glass?
-    const right = hidden - left;
-    const bottom = box.height - bar.height / scale;
-    const x = bar.x - left * scale - box.x;
-    const y = Math.max(bar.y, -bar.height) - box.y; // the bar may be scrolled away
-    this.dialog.animate(
-      {
-        transform: [`translate(${x}px, ${y}px) scale(${scale})`, "none"],
-        clipPath: [
-          `inset(0 ${right}px ${bottom}px ${left}px round 0.25rem)`,
-          "inset(-7rem round 0.75rem)", // room for the shadow
-        ],
-      },
-      { duration: 320, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
-    );
+  /** The arm takes the window away; opening it again on the way up brings it
+   * back, and closing it twice doesn't wait. */
+  async close() {
+    await this.arm.move(0);
+    this.dialog.close();
   }
 
   update() {
@@ -235,7 +221,7 @@ class SiteSearch extends HTMLElement {
   onKeydown(event) {
     if (event.key === "Escape") {
       event.preventDefault(); // or Chrome only empties the field
-      this.dialog.close();
+      this.close();
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;

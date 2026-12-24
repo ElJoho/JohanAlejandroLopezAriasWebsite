@@ -1132,10 +1132,24 @@ site-search {
   font: 0.75rem var(--font-mono);
 }
 
-/* The window takes the bar's place: it grows out of it (search.js), and the
-   bar is gone for as long as the window is there. */
-.search-bar:has(+ [open]) {
-  opacity: 0;
+/* What opens covers the screen: a stage for the window and the arm that brings
+   it. --dim goes from 0 to 1 while it does (pincher.js). */
+.search-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+}
+
+.search-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  backdrop-filter: blur(6px);
+  opacity: var(--dim, 1);
 }
 
 /* Its top edge stays put, so the field never moves when the list below it gets
@@ -1143,41 +1157,66 @@ site-search {
    glass is more solid than the index's: its small orange labels have to be
    readable over a white picture too. */
 .search-window {
+  display: flex;
+  flex-direction: column;
   width: calc(100% - 2 * var(--space-2));
   max-width: var(--content-width);
-  max-height: calc(100dvh - 2 * var(--space-2));
-  margin: var(--space-2) auto;
-  padding: 0;
+  max-height: calc(100dvh - 6.5rem);
+  margin: 6rem auto 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   backdrop-filter: blur(30px);
   box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 0.5);
-  color: var(--color-text);
-  transform-origin: 0 0;
 }
 
-.search-window[open] {
-  display: flex;
-  flex-direction: column;
+/* The robot arm, black with orange edges (pincher.js). Its parts are reused,
+   so each class has to work on its own, not inside another one. */
+.pincher {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.search-window::backdrop {
-  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
-  backdrop-filter: blur(6px);
-  animation: search-backdrop 0.32s;
+.pincher__part,
+.pincher__line,
+.pincher__screw,
+.pincher__hole,
+.pincher__pin {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-accent) 62%, black);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* as thin on any size of robot */
 }
 
-@keyframes search-backdrop {
-  from {
-    opacity: 0;
-  }
+.pincher__part {
+  fill: #0a0b0c;
+  stroke: var(--color-accent);
+  stroke-width: 1.5px;
+}
+
+.pincher__screw {
+  stroke: var(--color-accent);
+  stroke-width: 3.5px;
+}
+
+.pincher__hole {
+  stroke-width: 2.5px;
+}
+
+.pincher__pin {
+  stroke: var(--color-accent);
+  stroke-width: 1.5px;
 }
 
 /* The page behind can't scroll. Its scrollbar goes, and --scrollbar (set in
    search.js) keeps that space, or the page would shift sideways. */
-html:has(.search-window[open]) {
+html:has(.search-dialog[open]) {
   overflow: hidden;
   padding-right: var(--scrollbar);
 }

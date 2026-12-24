@@ -7,12 +7,14 @@
     <span>{{s.search_placeholder}}</span>
     <kbd>{{s.search_key}}</kbd>
   </a>
-  <dialog class="search-window" aria-label="{{s.search_aria}}">
-    <form class="search-field" action="{{root}}search/">
-      <input type="search" name="q" placeholder="{{s.search_placeholder}}" aria-label="{{s.search_aria}}" autocomplete="off">
-      <button class="search-close" type="button" aria-label="{{s.search_close}}"></button>
-    </form>
-    <ul class="search-results"></ul>
-    <a class="search-more" href="{{root}}search/">{{s.search_filter_tags}}</a>
+  <dialog class="search-dialog" aria-label="{{s.search_aria}}">
+    <div class="search-window">
+      <form class="search-field" action="{{root}}search/">
+        <input type="search" name="q" placeholder="{{s.search_placeholder}}" aria-label="{{s.search_aria}}" autocomplete="off">
+        <button class="search-close" type="button" aria-label="{{s.search_close}}"></button>
+      </form>
+      <ul class="search-results"></ul>
+      <a class="search-more" href="{{root}}search/">{{s.search_filter_tags}}</a>
+    </div>
   </dialog>
 </site-search>

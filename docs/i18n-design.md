@@ -136,11 +136,13 @@ To avoid duplicate-content penalties and dishonest annotations:
 
 ## Language switcher (the "button")
 
-A small header component — plain links (or a native disclosure), no JS
-required — offering EN | ES | DE. Each link points to **the same page** in the
-target language (which always exists; see fallback pages). `build.py` injects
-the correct URLs per page. Rendered from the language registry, so new
-languages appear automatically.
+A small header component — plain links, no JS required — offering EN | ES | DE.
+On a phone there is no room for all of them: a globe with the current language
+opens the same links as a list, in a native popover, each with its name in its
+own language. Each link points to **the same page** in the target language
+(which always exists; see fallback pages). `build.py` injects the correct URLs
+per page. Rendered from the language registry, so new languages appear
+automatically.
 
 ## Index pages, per language
 

@@ -1,5 +1,11 @@
 <footer class="site-footer">
   <div class="wrap site-footer__inner">
+    <!-- For phones, where the header has no room for it -->
+    <button class="theme-toggle" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use class="theme-toggle__sun" href="#theme-sun"/><use class="theme-toggle__moon" href="#theme-moon"/></svg>
+      <span class="theme-toggle__sun">{{s.theme_light}}</span>
+      <span class="theme-toggle__moon">{{s.theme_dark}}</span>
+    </button>
     <p>{{s.footer_copyright}}</p>
     <ul class="site-footer__social">
       <li><a href="https://github.com/ElJoho" rel="me noopener">GitHub</a></li>

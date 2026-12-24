@@ -1,19 +1,20 @@
-// The light/dark button in the header.
+// The light/dark button: in the header or, on a phone, in the footer.
 //
 // Pages are dark unless the visitor picks light. A line in base.html's <head>
 // applies the saved choice before the first paint; this module changes it.
 
 const root = document.documentElement;
-const button = document.querySelector(".theme-toggle");
+const buttons = document.querySelectorAll(".theme-toggle");
 
 function show(theme) {
   root.dataset.theme = theme;
-  button.setAttribute("aria-pressed", String(theme === "light"));
+  // Only in the header: the one in the footer changes its text
+  buttons[0].setAttribute("aria-pressed", String(theme === "light"));
 }
 
 show(root.dataset.theme);
 
-button.addEventListener("click", () => {
+function toggle() {
   const theme = root.dataset.theme === "light" ? "dark" : "light";
   show(theme);
   try {
@@ -21,7 +22,9 @@ button.addEventListener("click", () => {
   } catch {
     // Storage is blocked: the choice lasts until the next page
   }
-});
+}
+
+for (const button of buttons) button.addEventListener("click", toggle);
 
 // Chosen in another tab
 addEventListener("storage", (event) => {

@@ -129,6 +129,7 @@ LANGUAGES = {
             # i18n chrome
             "lang_switcher_aria": "Language",
             "theme_light": "Light mode",
+            "theme_dark": "Dark mode",
             "fallback_banner": "This content isn't available in English yet, so it's shown in its original language.",
         },
     },
@@ -203,6 +204,7 @@ LANGUAGES = {
             # i18n chrome
             "lang_switcher_aria": "Idioma",
             "theme_light": "Modo claro",
+            "theme_dark": "Modo oscuro",
             "fallback_banner": "Este contenido aún no está disponible en español, así que se muestra en su idioma original.",
         },
     },
@@ -280,6 +282,7 @@ LANGUAGES = {
             # i18n chrome
             "lang_switcher_aria": "Sprache",
             "theme_light": "Heller Modus",
+            "theme_dark": "Dunkler Modus",
             "fallback_banner": "Dieser Inhalt ist noch nicht auf Deutsch verfügbar und wird in der Originalsprache angezeigt.",
         },
     },
@@ -389,16 +392,18 @@ def tag_list_html(tech, root):
 
 
 def switcher_html(variants, lang):
-    """The header language switcher: EN | ES | DE, each a plain link to
-    this same page in that language — which always exists, because pages
-    without a translation are generated as fallbacks."""
+    """The header language switcher: one plain link per language to this same
+    page in that language — which always exists, because pages without a
+    translation are generated as fallbacks. A row of codes or, on a phone, a
+    list with the names, opened by the button in header.html."""
     links = "".join(
         f'<li><a href="{variants[code]}" lang="{code}" hreflang="{code}"'
         + (' aria-current="page"' if code == lang else "")
-        + f">{code.upper()}</a></li>"
-        for code in LANGUAGES)
+        + f">{code.upper()} <span>{cfg['name']}</span></a></li>"
+        for code, cfg in LANGUAGES.items())
     aria = LANGUAGES[lang]["strings"]["lang_switcher_aria"]
-    return f'<nav class="lang-switcher" aria-label="{aria}"><ul>{links}</ul></nav>'
+    return (f'<nav class="lang-switcher" id="lang-list" aria-label="{aria}" popover>'
+            f'<ul>{links}</ul></nav>')
 
 
 def mark_current(header, url):
@@ -994,7 +999,7 @@ def build():
         prefix = root.lstrip("/")  # "" for the default language at the site root
         S = LANGUAGES[lang]["strings"]
         base = localize(base_t, lang)
-        header = localize(render(header_t, {"root": root}), lang)
+        header = localize(render(header_t, {"root": root, "lang": lang}), lang)
         footer = localize(footer_t, lang)
 
         def emit(rel_path, *, title, description, content, variants,

@@ -271,7 +271,7 @@ Checklist at `http://localhost:8000`:
    chips on the card.
 3. Its tag pages list it.
 4. **Header search box:** type a distinctive word from your title — the page
-   should appear in the dropdown.
+   should appear in the search window.
 5. **`/search/`:** it shows in the no-query list, and toggling its tags
    filters it in/out correctly (AND and OR modes).
 6. **Other languages:** `/es/projects/<slug>/` shows either your Spanish

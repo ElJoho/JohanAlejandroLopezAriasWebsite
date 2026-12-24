@@ -72,14 +72,14 @@ LANGUAGES = {
         "strings": {
             # header / nav
             "nav_aria": "Primary",
-            "nav_home": "Home",
             "nav_projects": "Projects",
             "nav_articles": "Articles",
             "nav_about": "About",
             "nav_contact": "Contact",
-            "nav_search": "Search",
             "search_placeholder": "Search…",
             "search_aria": "Search projects and articles",
+            "search_key": "Ctrl K",
+            "search_close": "Close search",
             # footer
             "footer_copyright": "&copy; 2026 Johan Alejandro López Arias.",
             # detail pages
@@ -116,6 +116,7 @@ LANGUAGES = {
             "search_no_results": "No results.",
             "search_browse_everything": "Browse everything →",
             "search_all_results": "All results & filters →",
+            "search_filter_tags": "Filter by several tags →",
             "search_browse_discipline": "Browse by discipline",
             "search_browse_tech": "Browse by tech",
             "search_unavailable": "Search is unavailable right now.",
@@ -145,14 +146,14 @@ LANGUAGES = {
         "strings": {
             # header / nav
             "nav_aria": "Principal",
-            "nav_home": "Inicio",
             "nav_projects": "Proyectos",
             "nav_articles": "Artículos",
             "nav_about": "Sobre mí",
             "nav_contact": "Contacto",
-            "nav_search": "Buscar",
             "search_placeholder": "Buscar…",
             "search_aria": "Buscar proyectos y artículos",
+            "search_key": "Ctrl K",
+            "search_close": "Cerrar la búsqueda",
             # footer
             "footer_copyright": "&copy; 2026 Johan Alejandro López Arias.",
             # detail pages
@@ -189,6 +190,7 @@ LANGUAGES = {
             "search_no_results": "Sin resultados.",
             "search_browse_everything": "Explorar todo →",
             "search_all_results": "Todos los resultados y filtros →",
+            "search_filter_tags": "Filtrar por varias etiquetas →",
             "search_browse_discipline": "Explorar por disciplina",
             "search_browse_tech": "Explorar por tecnología",
             "search_unavailable": "La búsqueda no está disponible en este momento.",
@@ -221,14 +223,14 @@ LANGUAGES = {
         "strings": {
             # header / nav
             "nav_aria": "Hauptnavigation",
-            "nav_home": "Start",
             "nav_projects": "Projekte",
             "nav_articles": "Artikel",
             "nav_about": "Über mich",
             "nav_contact": "Kontakt",
-            "nav_search": "Suche",
             "search_placeholder": "Suchen…",
             "search_aria": "Projekte und Artikel durchsuchen",
+            "search_key": "Strg K",
+            "search_close": "Suche schließen",
             # footer
             "footer_copyright": "&copy; 2026 Johan Alejandro López Arias.",
             # detail pages
@@ -265,6 +267,7 @@ LANGUAGES = {
             "search_no_results": "Keine Ergebnisse.",
             "search_browse_everything": "Alles durchstöbern →",
             "search_all_results": "Alle Ergebnisse & Filter →",
+            "search_filter_tags": "Nach mehreren Schlagwörtern filtern →",
             "search_browse_discipline": "Nach Disziplin stöbern",
             "search_browse_tech": "Nach Technologie stöbern",
             "search_unavailable": "Die Suche ist derzeit nicht verfügbar.",
@@ -910,6 +913,7 @@ def build_search_index(items_by_section, lang):
             "no_results": S["search_no_results"],
             "browse_everything": S["search_browse_everything"],
             "all_results": S["search_all_results"],
+            "filter_tags": S["search_filter_tags"],
             "browse_discipline": S["search_browse_discipline"],
             "browse_tech": S["search_browse_tech"],
         },

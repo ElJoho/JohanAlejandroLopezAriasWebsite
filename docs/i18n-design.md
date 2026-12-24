@@ -152,8 +152,8 @@ fallback page. Genuine translations appear without a badge.
 ## Search
 
 - **One search index per language** (`search-index.en.json`, `…es.json`, …),
-  containing only that language's genuine translations. The search page/
-  dropdown queries only the current language's index.
+  containing only that language's genuine translations. The search page
+  and the search window query only the current language's index.
 - Tokenization is **per-language**: shared splitting logic, per-language
   stopword lists (from the registry).
 - **Chinese (future):** no word boundaries — use **character bigram indexing**

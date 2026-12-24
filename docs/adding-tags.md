@@ -112,7 +112,7 @@ no other file to touch:
   item carrying the tag, newest first
 - clickable chips for it on the detail page and on cards in every index
   where a tagged item appears
-- an entry in the header search dropdown's "browse by tag" view
+- an entry in the header search window's "browse by tag" view
 - a filter chip on `/search/` (both are built from tags *in use*, so the
   tag appears the moment content uses it)
 - the search index: the tag's tokens are indexed at double weight for each

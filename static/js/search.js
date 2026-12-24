@@ -1,8 +1,9 @@
 /* Client-side half of the site's own search engine. Two components share
  * this module:
  *
- *   <site-search>  — compact dropdown in the header: BM25 results while
- *                    typing, tag browser when the box is empty.
+ *   <site-search>  — the bar in the header and the window it opens, on a
+ *                    click or Ctrl+K: BM25 results while typing, tag
+ *                    browser when the field is empty.
  *   <search-page>  — the /search/ page: full result list plus tag filter
  *                    toggles (AND/OR), state mirrored into the URL so
  *                    searches are shareable.
@@ -12,7 +13,7 @@
  * index (term -> {docId: freq}), doc metadata, token counts, the language
  * tree's URL root, and the localized UI strings, so this module contains
  * no user-facing text of its own. The page's <html lang> picks the file;
- * it is fetched once, lazily — on first focus for the header box, on
+ * it is fetched once, lazily — when the header's window first opens, on
  * connect for the search page.
  *
  * tokenize() MUST stay in step with tokenize() in build.py: same lowercase,
@@ -23,12 +24,15 @@
 
 const K1 = 1.5; // BM25 term-frequency saturation
 const B = 0.75; // BM25 length normalization
-const MAX_DROPDOWN_RESULTS = 8;
+const MAX_WINDOW_RESULTS = 8;
+
+// Macs use ⌘ where others use Ctrl
+const IS_MAC = navigator.platform.startsWith("Mac");
 
 let indexPromise;
 
-/** One shared fetch of the current language's index; header box and
- * search page reuse it. */
+/** One shared fetch of the current language's index; the header's window
+ * and the search page reuse it. */
 function loadIndex() {
   const lang = document.documentElement.lang || "en";
   indexPromise ??= fetch(`/search-index.${lang}.json`)
@@ -93,55 +97,120 @@ function resultItem(data, d) {
 }
 
 /* ------------------------------------------------------------------ */
-/* <site-search> — header dropdown                                     */
+/* <site-search> — the header's bar and the window it turns into       */
 /* ------------------------------------------------------------------ */
 
 class SiteSearch extends HTMLElement {
   connectedCallback() {
+    this.bar = this.querySelector(".search-bar");
+    this.dialog = this.querySelector("dialog");
     this.input = this.querySelector("input");
-    this.results = document.createElement("ul");
-    this.results.className = "search-results";
-    this.results.hidden = true;
-    this.append(this.results);
+    this.results = this.querySelector(".search-results");
+    this.more = this.querySelector(".search-more");
 
-    this.input.addEventListener("focus", () => this.load(), { once: true });
-    this.input.addEventListener("focus", () => this.update());
+    // The bar arrives from the build as a link to the search page (the
+    // no-JS fallback); upgrade it to open the window.
+    this.bar.setAttribute("aria-haspopup", "dialog");
+    if (IS_MAC) this.bar.querySelector("kbd").textContent = "⌘ K";
+    this.bar.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.open();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!(IS_MAC ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "k") return;
+      e.preventDefault(); // or the browser goes to its own search box
+      this.open();
+    });
+
     this.input.addEventListener("input", () => this.update());
-    this.addEventListener("keydown", (e) => this.onKeydown(e));
-    document.addEventListener("click", (e) => {
-      if (!this.contains(e.target)) this.close();
+    this.dialog.addEventListener("keydown", (e) => this.onKeydown(e));
+    this.querySelector(".search-close").addEventListener("click", () =>
+      this.dialog.close()
+    );
+
+    // A click beside the window reaches the dialog itself, not something in
+    // it. The press has to be there too: selecting the text in the field can
+    // end outside, and that is no reason to close.
+    let pressed;
+    this.dialog.addEventListener("pointerdown", (e) => (pressed = e.target));
+    this.dialog.addEventListener("click", (e) => {
+      if (e.target === this.dialog && pressed === this.dialog) this.dialog.close();
     });
   }
 
-  async load() {
+  /** Opens at once; the first time, the list follows when the index is here. */
+  async open() {
+    if (this.dialog.open) return;
+    this.input.value = "";
+    this.update();
+    const page = document.documentElement;
+    page.style.setProperty("--scrollbar", `${innerWidth - page.clientWidth}px`);
+    this.dialog.showModal();
+    this.jump();
+    if (this.data) return;
     try {
       this.data = await loadIndex();
     } catch {
-      return; // search quietly degrades to nothing if the fetch fails
+      // Localized via the build, as on the search page
+      this.results.innerHTML = `<li class="search-empty">${escapeHtml(this.dataset.unavailable)}</li>`;
+      return;
     }
     this.update(); // catch up if the user typed while the index loaded
   }
 
+  /** The window starts out as the bar: in its place, at its size, showing
+   * only what fits in it. From there it grows to its own place and size.
+   * What shows first is the start of the field; if the bar is just the
+   * magnifying glass, the close button, which ends up about where that was. */
+  jump() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bar = this.bar.getBoundingClientRect();
+    const box = this.dialog.getBoundingClientRect();
+    const field = this.input.form.getBoundingClientRect();
+    const scale = Math.max(bar.width / box.width, bar.height / field.height);
+    const hidden = box.width - bar.width / scale;
+    const left = bar.width < 2 * bar.height ? hidden : 0; // is it the glass?
+    const right = hidden - left;
+    const bottom = box.height - bar.height / scale;
+    const x = bar.x - left * scale - box.x;
+    const y = Math.max(bar.y, -bar.height) - box.y; // the bar may be scrolled away
+    this.dialog.animate(
+      {
+        transform: [`translate(${x}px, ${y}px) scale(${scale})`, "none"],
+        clipPath: [
+          `inset(0 ${right}px ${bottom}px ${left}px round 0.25rem)`,
+          "inset(-7rem round 0.75rem)", // room for the shadow
+        ],
+      },
+      { duration: 320, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+    );
+  }
+
   update() {
-    if (!this.data) {
-      this.close();
-      return;
-    }
+    if (!this.data) return;
+    const { strings: s } = this.data;
     const query = this.input.value.trim();
+    const hits = bm25(this.data, query).slice(0, MAX_WINDOW_RESULTS);
+    let more;
     if (!query) {
-      // Empty query: show the tag vocabulary so visitors who don't know
-      // what to type can browse instead. Chips are plain links to the
-      // build-time tag pages.
+      // Show the tag vocabulary so visitors who don't know what to type can
+      // browse instead. Chips are plain links to the build-time tag pages.
       this.renderBrowse();
-      return;
+      more = s.filter_tags;
+    } else if (hits.length) {
+      this.results.innerHTML = hits.map((d) => resultItem(this.data, d)).join("");
+      more = s.all_results;
+    } else {
+      this.results.innerHTML = `<li class="search-empty">${escapeHtml(s.no_results)}</li>`;
+      more = s.browse_everything;
     }
-    const hits = bm25(this.data, query).slice(0, MAX_DROPDOWN_RESULTS);
-    const { root, strings: s } = this.data;
-    this.results.innerHTML = hits.length
-      ? hits.map((d) => resultItem(this.data, d)).join("") +
-        `<li class="search-more"><a href="${root}search/?q=${encodeURIComponent(query)}">${escapeHtml(s.all_results)}</a></li>`
-      : `<li class="search-empty">${escapeHtml(s.no_results)} <a href="${root}search/">${escapeHtml(s.browse_everything)}</a></li>`;
-    this.results.hidden = false;
+    this.results.scrollTop = 0;
+
+    // The line at the bottom leads to the search page, which has more options.
+    // If there are results, it takes the query along.
+    this.more.textContent = more;
+    this.more.search = hits.length ? new URLSearchParams({ q: query }) : "";
   }
 
   renderBrowse() {
@@ -161,25 +230,18 @@ class SiteSearch extends HTMLElement {
     this.results.innerHTML =
       group(s.browse_discipline, tags.discipline, (t) => `${root}discipline/${t}/`) +
       group(s.browse_tech, tags.tech, (t) => `${root}tags/${t}/`);
-    this.results.hidden = false;
-  }
-
-  close() {
-    this.results.hidden = true;
   }
 
   onKeydown(event) {
     if (event.key === "Escape") {
-      this.close();
-      this.input.focus();
+      event.preventDefault(); // or Chrome only empties the field
+      this.dialog.close();
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    if (this.results.hidden) return;
     event.preventDefault();
 
-    const links = [...this.results.querySelectorAll("a")];
-    if (!links.length) return;
+    const links = [...this.dialog.querySelectorAll("a")];
     const pos = links.indexOf(document.activeElement);
     if (event.key === "ArrowDown") {
       (links[pos + 1] ?? links[0]).focus();

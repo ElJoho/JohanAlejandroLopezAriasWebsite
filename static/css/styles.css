@@ -212,20 +212,48 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
   border-bottom: 1px solid var(--color-border);
 }
 
+/* On a phone: three rows */
 .site-header__inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template:
+    "name search"
+    "links links"
+    "tools tools" / 1fr auto;
+  reading-flow: grid-rows; /* the Tab key follows the rows, where supported */
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   padding-block: var(--space-3);
 }
 
+/* Narrow windows and tablets: two */
+@media (min-width: 40rem) {
+  .site-header__inner {
+    grid-template:
+      "name search tools"
+      "links links links" / 1fr auto auto;
+  }
+}
+
+/* From here on everything fits in one */
+@media (min-width: 50rem) {
+  .site-header__inner {
+    grid-template: "name links search tools" / auto auto auto auto;
+    justify-content: space-between;
+  }
+}
+
 .site-header__brand {
+  grid-area: name;
   font-weight: 700;
   color: var(--color-text);
   text-decoration: none;
 }
 
-/* Six links don't fit one row on a phone, so let them wrap onto a second line */
+.site-nav {
+  grid-area: links;
+}
+
+/* The links may not fit one row on a phone, so let them wrap onto a second line */
 .site-nav ul {
   list-style: none;
   display: flex;
@@ -271,6 +299,7 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
 }
 
 .site-header__tools {
+  grid-area: tools;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -289,12 +318,14 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
 
 /* Not on touch screens, where it would stay orange after the tap */
 @media (hover: hover) {
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .search-close:hover {
     color: var(--color-accent-text);
   }
 }
 
-.theme-toggle svg {
+.theme-toggle svg,
+.search-bar svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -310,15 +341,6 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
 /* No JS, no choice: the page stays dark and there is no button */
 :root:not([data-theme]) .theme-toggle {
   display: none;
-}
-
-@media (min-width: 40rem) {
-  .site-header__inner {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 /* ---------------------------------------------------------------------
@@ -807,7 +829,7 @@ ascii-robot img {
   position: fixed;
   top: var(--toc-top);
   left: 0;
-  z-index: 5; /* under the search dropdown */
+  z-index: 5; /* above the text and pictures */
   width: var(--tab-height); /* or its box would cover text beside the tab */
 }
 
@@ -1063,35 +1085,179 @@ ascii-robot img {
    Search (<site-search> web component in the header)
 --------------------------------------------------------------------- */
 site-search {
-  position: relative;
-  display: block;
+  grid-area: search;
 }
 
-/* No JS, no search: the component stays hidden until its class is defined */
-site-search:not(:defined) {
+/* A link to the search page; with JS it opens the window below, where the real
+   field is. It is a magnifying glass, as big as the theme button next to it.
+   The padding makes room for a finger, and the margin hides that from the
+   layout. */
+.search-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: calc(-1 * var(--space-2));
+  padding: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.search-bar :is(span, kbd) {
   display: none;
 }
 
-site-search input {
-  width: 100%;
-  font-size: var(--text-sm);
+/* With enough room it looks like a field instead */
+@media (min-width: 60rem) {
+  .search-bar {
+    width: 11rem;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: 0.25rem;
+    background: var(--color-bg-alt);
+  }
+
+  .search-bar svg {
+    display: none;
+  }
+
+  .search-bar :is(span, kbd) {
+    display: block;
+  }
 }
 
+.search-bar kbd,
+.search-close {
+  font: 0.75rem var(--font-mono);
+}
+
+/* The window takes the bar's place: it grows out of it (search.js), and the
+   bar is gone for as long as the window is there. */
+.search-bar:has(+ [open]) {
+  opacity: 0;
+}
+
+/* Its top edge stays put, so the field never moves when the list below it gets
+   longer or shorter. It is part of the header: charcoal in both themes. The
+   glass is more solid than the index's: its small orange labels have to be
+   readable over a white picture too. */
+.search-window {
+  width: calc(100% - 2 * var(--space-2));
+  max-width: var(--content-width);
+  max-height: calc(100dvh - 2 * var(--space-2));
+  margin: var(--space-2) auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(30px);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 0.5);
+  color: var(--color-text);
+  transform-origin: 0 0;
+}
+
+.search-window[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-window::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  backdrop-filter: blur(6px);
+  animation: search-backdrop 0.32s;
+}
+
+@keyframes search-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The page behind can't scroll. Its scrollbar goes, and --scrollbar (set in
+   search.js) keeps that space, or the page would shift sideways. */
+html:has(.search-window[open]) {
+  overflow: hidden;
+  padding-right: var(--scrollbar);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-3);
+  border-bottom: 2px solid var(--color-border);
+}
+
+/* Keyboard focus: the line under the field, instead of a box around it */
+.search-field:has(input:focus) {
+  border-color: var(--color-accent);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  font-size: var(--text-xl);
+  outline: none;
+}
+
+.search-field input::placeholder {
+  color: var(--color-text-muted); /* as in the bar */
+}
+
+/* Chrome and Safari add a cross that empties the field. Next to the button
+   that closes the window, it would be a second one. */
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-close {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.search-close::before {
+  content: "Esc";
+}
+
+/* No keyboard: no shortcut to show, and no Esc key either */
+@media (pointer: coarse) {
+  .search-bar kbd {
+    display: none;
+  }
+
+  .search-close {
+    min-width: 2.75rem; /* room for a finger */
+    min-height: 2.75rem;
+    border: 0;
+    font-size: var(--text-lg);
+  }
+
+  .search-close::before {
+    content: "✕";
+  }
+}
+
+/* Tags to browse or results, in the window and on the search page */
 .search-results {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  z-index: 10;
-  width: min(24rem, calc(100vw - 2 * var(--space-3)));
-  max-height: 60vh;
-  overflow-y: auto;
   list-style: none;
   margin: 0;
-  padding: var(--space-2);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
+  padding: 0;
+}
+
+.search-window .search-results {
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+/* Until the index is here there is nothing to list */
+.search-window .search-results:empty {
+  display: none;
 }
 
 .search-results > li {
@@ -1116,8 +1282,9 @@ site-search input {
   font-size: var(--text-sm);
 }
 
+/* Always on its own line: next to the title it fits for some and not others */
 .search-result-meta {
-  margin-left: var(--space-2);
+  display: block;
   color: var(--color-accent-text);
   font-size: var(--text-sm);
   font-family: var(--font-mono);
@@ -1128,11 +1295,20 @@ site-search input {
   font-size: var(--text-sm);
 }
 
+/* The window's way to the search page. It is not in the list, so it is always
+   in sight. Its focus outline goes inside, as the window cuts off the rest. */
 .search-more {
+  padding: 0.75rem var(--space-4);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 0.75rem 0.75rem;
+  outline-offset: -4px;
+  color: var(--color-accent-soft);
   font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-/* Empty-query "browse by tag" view inside the dropdown */
+/* Empty-query "browse by tag" view inside the window */
 .search-browse-label {
   display: block;
   color: var(--color-accent-text);
@@ -1220,18 +1396,8 @@ search-page:not(:defined) .search-mode {
   color: var(--color-on-accent);
 }
 
-/* The page reuses the dropdown's result markup, minus the popover chrome */
 .search-results--page {
-  position: static;
-  width: auto;
-  max-height: none;
-  overflow: visible;
   margin-top: var(--space-2);
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
 }
 
 /* The highlight reaches past the column, so the text stays in line with it */
@@ -1245,20 +1411,15 @@ search-page:not(:defined) .search-mode {
   line-height: 1.4;
 }
 
-/* Always on its own line: next to the title it fits for some and not others */
-.search-results--page .search-result-meta {
-  display: block;
-  margin-left: 0;
-}
-
 .search-results--page p {
   margin-top: var(--space-1);
   font-size: var(--text-base);
 }
 
 @media (min-width: 40rem) {
-  site-search input {
-    width: 11rem;
+  .search-window {
+    max-height: 70vh;
+    margin-top: 15vh;
   }
 }
 

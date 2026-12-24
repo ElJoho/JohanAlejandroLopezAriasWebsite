@@ -1,3 +1,18 @@
-<site-search>
-  <input type="search" placeholder="{{s.search_placeholder}}" aria-label="{{s.search_aria}}" autocomplete="off">
+<site-search data-unavailable="{{s.search_unavailable}}">
+  <a class="search-bar" href="{{root}}search/" aria-label="{{s.search_aria}}">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="7"/>
+      <path d="m15.5 15.5 5.5 5.5"/>
+    </svg>
+    <span>{{s.search_placeholder}}</span>
+    <kbd>{{s.search_key}}</kbd>
+  </a>
+  <dialog class="search-window" aria-label="{{s.search_aria}}">
+    <form class="search-field" action="{{root}}search/">
+      <input type="search" name="q" placeholder="{{s.search_placeholder}}" aria-label="{{s.search_aria}}" autocomplete="off">
+      <button class="search-close" type="button" aria-label="{{s.search_close}}"></button>
+    </form>
+    <ul class="search-results"></ul>
+    <a class="search-more" href="{{root}}search/">{{s.search_filter_tags}}</a>
+  </dialog>
 </site-search>

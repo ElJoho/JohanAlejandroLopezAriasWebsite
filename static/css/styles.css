@@ -212,8 +212,7 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
   border-bottom: 1px solid var(--color-border);
 }
 
-/* On a phone: two rows. The last column is as wide as the magnifying glass, so
-   the name gets the rest of its row. */
+/* On a phone: two rows. The last column is as wide as the magnifying glass. */
 .site-header__inner {
   display: grid;
   grid-template:
@@ -226,18 +225,145 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
 }
 
 /* From here on everything fits in one */
-@media (min-width: 40rem) {
+@media (min-width: 27rem) {
   .site-header__inner {
     grid-template: "name links search tools" / auto auto auto auto;
     justify-content: space-between;
   }
 }
 
-.site-header__brand {
+/* The name, with its initials drawn. Without room for the letters they fold away
+   and the initials end up in a pile, which is the logo: the J lies under the first
+   A and the L under the second. The drawings are 17 by 36 units; --u is one. */
+.brand {
+  --u: 0.0625rem;
+  --fold: 0.8s cubic-bezier(0.6, 0, 0.2, 1);
   grid-area: name;
-  font-weight: 700;
+  justify-self: start;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  min-width: 0; /* a number, so that it can grow gradually */
+  height: calc(36 * var(--u));
   color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1;
   text-decoration: none;
+  white-space: pre; /* keep the space after each word */
+}
+
+/* a.brand, or the rule for every link would win */
+a.brand {
+  transition: color 0.15s, min-width var(--fold);
+}
+
+/* The letters stand on the bottom edge of this */
+.brand::before {
+  content: "";
+  height: calc(28 * var(--u));
+}
+
+/* Two columns: the letters, and the room the initial takes up in the logo */
+.brand__word {
+  display: grid;
+  grid-template-columns: 0fr calc(var(--in-logo) * var(--u));
+  transition: grid-template-columns var(--fold);
+}
+
+.brand__word > span {
+  overflow: hidden;
+  padding-block: 0.25em; /* or the tails of j and p would be cut off */
+  text-indent: calc(var(--initial) * var(--u));
+}
+
+/* The typed initial is there for whoever reads the HTML */
+.brand b {
+  font-size: 0;
+}
+
+.brand__word:nth-child(1) { --initial: 18; --in-logo: 0; }
+.brand__word:nth-child(2) { --initial: 19; --in-logo: 20; }
+.brand__word:nth-child(3) { --initial: 11; --in-logo: 0; } /* its foot runs under the ó */
+.brand__word:nth-child(4) { --initial: 18; --in-logo: 17; }
+
+.brand svg {
+  position: absolute;
+  top: 0;
+  width: calc(17 * var(--u));
+  height: calc(36 * var(--u));
+  transform-origin: top;
+  fill: var(--color-accent);
+  fill-opacity: 0;
+  stroke: var(--color-accent);
+  transition: fill-opacity 0.15s, scale var(--fold), visibility var(--fold);
+}
+
+/* The L is the J mirrored, and the last A the first one */
+.brand__word:nth-child(n + 3) svg {
+  transform: scaleX(-1);
+}
+
+/* In the logo the J and the L are as short as the stems of the As, which cover
+   them */
+.brand__word:nth-child(odd) svg {
+  scale: 1 0.78;
+  visibility: hidden;
+}
+
+/* On paper too: a sheet has the room */
+@media print, (min-width: 48rem) {
+  .brand {
+    min-width: 19rem; /* the whole name in most fonts, so the menu stays put while it unfolds */
+  }
+
+  .brand__word {
+    grid-template-columns: 1fr 0px;
+  }
+
+  .brand__word:nth-child(odd) svg {
+    scale: 1;
+    visibility: visible;
+  }
+}
+
+/* The home page opens with the logo, which then unfolds into the name */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.hero) .brand__word,
+  body:has(.hero) .brand__word:nth-child(odd) svg {
+    animation: unfold var(--fold) 0.7s backwards;
+  }
+
+  body:has(.hero) .brand__word:nth-child(odd) svg {
+    animation-name: grow;
+  }
+}
+
+@keyframes unfold {
+  from {
+    grid-template-columns: 0fr calc(var(--in-logo) * var(--u));
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 1 0.78;
+    visibility: hidden;
+  }
+}
+
+.brand:focus-visible {
+  color: var(--color-accent-text);
+}
+
+.brand:focus-visible svg {
+  fill-opacity: 1;
+}
+
+@media (hover: hover) {
+  .brand:hover svg {
+    fill-opacity: 1;
+  }
 }
 
 .site-nav {
@@ -308,7 +434,7 @@ main :is(p, form, search-page, ul:not(.card-grid)) {
 /* Not enough room for the names (Spanish needs the most): only the symbols stay.
    A name is still there for screen readers, and shows up as a label under the
    pointer or with keyboard focus. */
-@media (max-width: 67.99rem) {
+@media (max-width: 72.99rem) {
   .site-nav ul {
     gap: var(--space-3);
   }

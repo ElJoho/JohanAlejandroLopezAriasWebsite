@@ -327,8 +327,8 @@ a.brand {
   }
 }
 
-/* The home page opens with the logo, which then unfolds into the name */
-@media (prefers-reduced-motion: no-preference) {
+/* A page with a cover opens with the logo, which then unfolds into the name */
+@media screen and (prefers-reduced-motion: no-preference) {
   body:has(.hero) .brand__word,
   body:has(.hero) .brand__word:nth-child(odd) svg {
     animation: unfold var(--fold) 0.7s backwards;
@@ -349,6 +349,22 @@ a.brand {
   from {
     scale: 1 0.78;
     visibility: hidden;
+  }
+}
+
+/* On paper the drawn initials become letters: whatever reads the PDF, such as the
+   filters that sort résumés, would find "ohan lejandro" otherwise */
+@media print {
+  .brand svg {
+    display: none;
+  }
+
+  .brand b {
+    font-size: inherit;
+  }
+
+  .brand__word > span {
+    text-indent: 0;
   }
 }
 
@@ -925,6 +941,17 @@ main:has(> .hero) > section:not(.hero) {
 /* The L is the J mirrored, and the last A the first one */
 .hero h1 span:nth-child(n + 3) svg {
   transform: scaleX(-1);
+}
+
+/* Letters on paper, as in the header */
+@media print {
+  .hero h1 svg {
+    display: none;
+  }
+
+  .hero h1 b {
+    font-size: inherit;
+  }
 }
 
 .hero .lede {
@@ -1604,6 +1631,350 @@ ascii-robot img {
 @media print {
   .toc {
     display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Résumé (about page)
+--------------------------------------------------------------------- */
+.cv {
+  --content-width: 50rem;
+  box-sizing: content-box;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-3) 0;
+}
+
+.cv > :first-child h2 {
+  margin-top: 0;
+}
+
+.cv h3 {
+  margin-block: var(--space-4) 0;
+}
+
+.cv-meta {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.cv dt {
+  font-weight: 700;
+}
+
+.cv dd {
+  margin: 0 0 var(--space-3);
+}
+
+/* The cover: the proportions of the home page, with the map in place of the robot.
+   In one column up to 64rem, because the map needs the whole width there. */
+.cover {
+  display: block;
+  min-height: 0;
+  overflow: clip; /* unlike hidden, it lets the card stick */
+}
+
+.cover .hero-text {
+  max-width: 34rem;
+  margin-inline: 0;
+  padding-block: 0;
+}
+
+.cover h1 {
+  max-width: none;
+  margin-block: var(--space-4) var(--space-3);
+  font-size: clamp(2.5rem, 11vw, 4rem);
+}
+
+.cover .lede {
+  max-width: none;
+  font-size: clamp(1rem, 0.5rem + 1.25vw, var(--text-lg));
+}
+
+.cover .hero-actions {
+  position: relative; /* above the backdrop */
+  z-index: 1;
+  flex-direction: row;
+  align-items: center;
+  margin-block: var(--space-3);
+  padding-inline: var(--space-3);
+}
+
+skill-map {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0 var(--space-3) var(--space-4);
+}
+
+skill-map:not(:defined) {
+  display: none; /* without scripts, the list of skills does its job */
+}
+
+@media screen {
+  .cover:has(skill-map:defined) + .cv .cv-skills {
+    display: none;
+  }
+}
+
+.skill-map__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-text-muted);
+  opacity: 0.17;
+  pointer-events: none;
+}
+
+.skill-map__backdrop line {
+  stroke: var(--color-text-muted);
+}
+
+.skill-map__graph {
+  display: block;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  overflow: visible;
+  font-size: 13px; /* in units of the drawing, like every size inside it */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.skill-map__graph line {
+  stroke: var(--color-text-muted);
+  stroke-opacity: 0.38;
+  stroke-width: 1.3;
+  transition: stroke-opacity 0.3s, stroke 0.3s;
+}
+
+.skill-map__graph .pulse {
+  fill: var(--color-accent);
+  opacity: 0;
+}
+
+.skill-map__graph .node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.3s;
+}
+
+.skill-map__graph text {
+  fill: var(--color-text-muted);
+  stroke: var(--color-bg); /* a halo, so the lines don't cross the letters */
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  transition: fill 0.2s;
+}
+
+.skill-map__graph .area text {
+  fill: var(--color-text);
+  font-weight: 700;
+}
+
+.skill-map__graph .dot {
+  fill: var(--color-text-muted);
+  transition: fill 0.2s;
+}
+
+.skill-map__graph .disc {
+  fill: var(--color-bg-alt);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  transition: stroke-width 0.2s;
+}
+
+.skill-map__graph .art {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skill-map__graph .hot {
+  stroke: var(--color-accent);
+}
+
+.skill-map__graph .solid {
+  fill: var(--color-bg-alt);
+}
+
+.skill-map__graph .thin {
+  stroke-width: 3;
+  stroke-opacity: 0.6;
+}
+
+/* With something selected: it and its neighbours light up, the rest steps back */
+.skill-map__graph.is-active .node:not(.lit) {
+  opacity: 0.42;
+}
+
+.skill-map__graph.is-active line:not(.lit) {
+  stroke-opacity: 0.16;
+}
+
+.skill-map__graph line.lit {
+  stroke: var(--color-accent);
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.skill-map__graph .lit .dot {
+  fill: var(--color-accent);
+}
+
+.skill-map__graph .lit text {
+  fill: var(--color-text);
+}
+
+.skill-map__graph .selected .disc {
+  stroke-width: 4;
+}
+
+.skill-map__graph .selected:not(.area) text {
+  fill: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.skill-map__graph .node:focus-visible :is(.disc, .dot) {
+  stroke: var(--color-text);
+  stroke-width: 3;
+}
+
+/* What the selected node is about. On phones it stays in view under the map. */
+.skill-map__card {
+  position: sticky;
+  bottom: var(--space-2);
+  max-width: 30rem;
+  min-height: 9.5rem; /* the longest text, so nothing moves when it changes */
+  margin: var(--space-3) auto 0;
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-accent);
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-bg-alt) 88%, transparent);
+  box-shadow: 0 0 1.5rem 0.5rem var(--color-bg);
+}
+
+.skill-map__card strong {
+  display: block;
+  color: var(--color-accent-soft);
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.skill-map__card p {
+  margin: 0.25rem 0 0;
+}
+
+.skill-map__card a {
+  white-space: nowrap;
+}
+
+/* Side by side: text, card and buttons on the left, the map on the right. The
+   empty rows above and below keep the three of them together in the middle. */
+@media screen and (min-width: 64rem) {
+  .cover {
+    display: grid;
+    grid-template: 1fr auto auto auto 1fr / minmax(0, 41fr) minmax(0, 59fr);
+    min-height: clamp(34rem, 100svh - 4.6rem, min(66vw, 80rem));
+    padding-inline: max(var(--space-3), (100vw - var(--page-width)) / 2 + var(--space-3));
+  }
+
+  .cover .hero-text {
+    grid-area: 2 / 1;
+    max-width: 31rem;
+    padding: 0;
+  }
+
+  .cover h1 {
+    margin-block: 0 var(--space-4);
+    font-size: min(var(--text-hero), 5.4vw);
+  }
+
+  .cover .hero-actions {
+    grid-area: 4 / 1;
+    margin-block: var(--space-4) 0;
+    padding: 0;
+  }
+
+  skill-map:defined {
+    display: contents;
+  }
+
+  .skill-map__card {
+    z-index: 1;
+    grid-area: 3 / 1;
+    position: relative;
+    bottom: auto;
+    width: 100%;
+    min-height: 8.9rem;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  /* As tall as the cover, without making it taller */
+  .skill-map__graph {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 2 / -1 / 3;
+    width: 100%;
+    height: 0;
+    min-height: calc(100% - 2 * var(--space-3));
+    margin-block: var(--space-3);
+    font-size: 16px;
+  }
+
+  .skill-map__graph .area text {
+    font-size: 17px;
+  }
+}
+
+/* Printed or saved as a PDF, it is a plain résumé without the site around it */
+@media print {
+  body:has(.cv) {
+    --color-bg: #ffffff;
+  }
+
+  body:has(.cv) :is(.site-nav, .search-bar, .site-header__tools, .site-footer, skill-map, .skill-map__backdrop, .cover .hero-actions) {
+    display: none;
+  }
+
+  .cover .hero-text {
+    max-width: none;
+  }
+
+  .cover h1 {
+    margin-block: var(--space-3) var(--space-2);
+    font-size: 26pt;
+  }
+
+  .cover .lede {
+    margin-bottom: 0;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .cv {
+    max-width: none;
+    padding-top: var(--space-3);
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .cv h2 {
+    margin-top: var(--space-3);
+  }
+
+  .cv :is(h2, h3, .cv-meta) {
+    break-after: avoid;
+  }
+
+  .cv :is(li, dd) {
+    break-inside: avoid;
   }
 }
 

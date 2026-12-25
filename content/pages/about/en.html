@@ -1,10 +1,141 @@
 ---
 title: About — Johan Alejandro López Arias
-description: About Johan Alejandro López Arias, a mechatronics engineer in Bogotá working on robotics, automation, and manufacturing.
+description: Résumé of Johan Alejandro López Arias, a mechatronics engineer in Bogotá: experience, projects, skills, education and certifications in automation, mechanical design and robotics.
 ---
-<!-- PLACEHOLDER copy — replace with real bio once written -->
-<section>
-  <h1>About</h1>
-  <p>I'm a mechatronics engineer based in Bogotá, Colombia. My work sits at the intersection of robotics, automation, and manufacturing — combining mechanical design, embedded systems, and software to build things that move.</p>
-  <p>A longer bio and skills matrix are coming soon, along with a downloadable résumé.</p>
+<section class="hero cover">
+  <div class="hero-text">
+    <h1 aria-label="About me"><span><svg viewBox="0 0 17 36" aria-hidden="true"><use href="#brand-a"/></svg><b>A</b>bout</span> me</h1>
+    <p class="lede">I'm a mechatronics engineer from Universidad Nacional de Colombia, with a COPNIA professional license, based in Bogotá. I work in automation, mechanical design and robotics: I design parts, make them, program their control and get them running.</p>
+  </div>
+  <p class="hero-actions">
+    <a class="button" href="#experience">See experience</a>
+    <a href="/contact.html">Get in touch</a>
+  </p>
+  <!-- The texts of the map; what joins them and where they stand is in layout.js -->
+  <skill-map aria-label="Map of my skills and the tools I use in each one" data-title="What I do, and with what"
+    data-hover="Point at an area or a tool to see what connects them. You can drag them, too."
+    data-tap="Tap an area or a tool to see what connects them."
+    data-area="Area" data-areas="Areas" data-work="See what I've done" data-where="See where it appears">
+    <template>
+      <a data-id="automation" href="/discipline/automation/" data-text="I program PLCs, build supervision screens and get equipment from different brands to communicate. I have done it in my training and in academic projects.">Automation</a>
+      <a data-id="robotics" href="/discipline/robotics/" data-text="I program, operate and commission robot arms, with computer vision and motion planning.">Robotics</a>
+      <a data-id="design" href="/discipline/manufacturing/" data-text="I design parts and assemblies, draw their plans and make them, mostly with 3D&nbsp;printing.">Design and manufacturing</a>
+      <a data-id="electronics" data-text="I diagnose faults, repair circuit boards and maintain equipment, my own 3D&nbsp;printers included.">Electronics and maintenance</a>
+      <a data-id="software" data-text="I write programs, websites and automations, and I work on Linux every day.">Software and data</a>
+      <a data-id="s7-1200" href="/tags/plc/">Siemens S7-1200</a>
+      <a data-id="tia-portal" href="/tags/tia-portal/">TIA Portal</a>
+      <a data-id="compactlogix" href="/tags/plc/">CompactLogix</a>
+      <a data-id="scada" href="/tags/scada/">SCADA and HMI</a>
+      <a data-id="modbus">Modbus</a>
+      <a data-id="mqtt" href="/tags/mqtt/">MQTT</a>
+      <a data-id="ros-2" href="/tags/ros2/">ROS 2</a>
+      <a data-id="moveit-2" href="/tags/moveit2/">MoveIt 2</a>
+      <a data-id="opencv" href="/tags/opencv/">OpenCV</a>
+      <a data-id="robotstudio">RobotStudio</a>
+      <a data-id="python" href="/tags/python/">Python</a>
+      <a data-id="cpp" href="/tags/cpp/">C++</a>
+      <a data-id="linux">Linux</a>
+      <a data-id="raspberry-pi" href="/tags/raspberry-pi/">Raspberry Pi</a>
+      <a data-id="3d-printing" href="/tags/3d-printing/">3D printing</a>
+      <a data-id="inventor" href="/tags/autodesk-inventor/">Inventor</a>
+      <a data-id="autocad">AutoCAD</a>
+      <a data-id="freecad" href="/tags/freecad/">FreeCAD</a>
+      <a data-id="blender">Blender</a>
+      <a data-id="cnc">CNC</a>
+      <a data-id="soldering">Soldering</a>
+      <a data-id="board-repair">Circuit board repair</a>
+      <a data-id="power-supply">Power supplies</a>
+      <a data-id="javascript" href="/tags/javascript/">JavaScript</a>
+      <a data-id="html-css">HTML and CSS</a>
+      <a data-id="git">Git</a>
+      <a data-id="oracle-cloud">Oracle Cloud</a>
+      <a data-id="excel">Excel</a>
+      <a data-id="power-bi">Power BI</a>
+    </template>
+  </skill-map>
+  <script type="module" src="/static/js/skill-map/skill-map.js"></script>
 </section>
+
+<div class="cv" id="experience">
+  <section>
+    <h2>Experience</h2>
+    <h3>Robotics Lab Monitor</h3>
+    <p class="cv-meta">LabSIR, Universidad Nacional de Colombia · 2nd semester of 2025</p>
+    <ul>
+      <li>Supported 15 teams (30 students) working with an ABB IRB 140 robot and ROS 2 arms, resolving hardware, software and configuration failures. All 15 finished their projects.</li>
+      <li>Operated and maintained the equipment, and scheduled robot time.</li>
+      <li>Wrote guides and videos on the most frequent failures, and kept the documentation in Git.</li>
+    </ul>
+    <h3>Co-host</h3>
+    <p class="cv-meta">Airbnb, Bogotá · Jan 2021 – Jan 2025</p>
+    <ul>
+      <li>Guest support, reservations, check-ins and quality control.</li>
+    </ul>
+    <h3>Operations and Sales Assistant</h3>
+    <p class="cv-meta">B J Pérez &amp; Cía Ltda (industrial electrical panels), Bogotá · Jan – Jun 2019</p>
+    <ul>
+      <li>Prepared electrical and mechanical drawings.</li>
+      <li>Checked documentation and materials against specifications, and reported shortages and non-conformities.</li>
+      <li>Tracked projects, quoted materials and coordinated dispatches.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <h3><a href="/articles/phantomx-pincher-sorting-kit/">PhantomX Pincher kits</a></h3>
+    <p class="cv-meta">Degree project · 2024–2025</p>
+    <p>Inventor model, 7 units 3D-printed and commissioned, and control with ROS 2 on a Raspberry Pi 5.</p>
+    <h3><a href="/articles/rolling-volts-ebike-factory/">The Rolling Volts</a></h3>
+    <p class="cv-meta">Team project</p>
+    <p>Assembly plant with Siemens and Allen-Bradley PLCs. I was responsible for the wiring and the PLC programming, and I was the sole developer of the website.</p>
+  </section>
+
+  <section class="cv-skills">
+    <h2>Skills</h2>
+    <dl>
+      <dt>Automation (training and academic projects)</dt>
+      <dd>Siemens S7-1200, TIA Portal, Ladder, CompactLogix, SCADA/HMI, Modbus, MQTT</dd>
+      <dt>Robotics</dt>
+      <dd>ROS 2, MoveIt2, URDF/XACRO, OpenCV, Raspberry Pi, RobotStudio</dd>
+      <dt>Design and manufacturing</dt>
+      <dd>Inventor, AutoCAD, FreeCAD, Blender, FDM and MSLA 3D printing, CNC, dimensional inspection</dd>
+      <dt>Electronics and maintenance</dt>
+      <dd>soldering, circuit board repair, power supply diagnosis, 3D printers</dd>
+      <dt>Software</dt>
+      <dd>Python, C++, JavaScript, Bash, HTML, CSS, Git, Linux, Oracle Cloud, Podman</dd>
+      <dt>Data</dt>
+      <dd>Excel, Power BI</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <h3>Mechatronics Engineering</h3>
+    <p class="cv-meta">Universidad Nacional de Colombia, Bogotá · Degree awarded April 2026</p>
+    <h3>Occupational Health and Safety Technician</h3>
+    <p class="cv-meta">SENA, Sogamoso</p>
+  </section>
+
+  <section>
+    <h2>Certifications</h2>
+    <ul>
+      <li>IBM SkillsBuild Data Analytics Certificate <span class="cv-meta">· Oct 2026</span></li>
+      <li>Oracle Cloud Infrastructure Certified Architect Associate <span class="cv-meta">· Sep 2026</span></li>
+      <li>AI Fundamentals: Foundations for Understanding AI, IBM SkillsBuild <span class="cv-meta">· Sep 2026</span></li>
+      <li>Oracle Fusion AI Agent Studio Certified Foundations Associate <span class="cv-meta">· Aug 2026</span></li>
+      <li>Oracle Agentic AI Certified Foundations Associate <span class="cv-meta">· Aug 2026</span></li>
+      <li>Oracle Cloud Infrastructure Certified AI Foundations Associate <span class="cv-meta">· Aug 2026</span></li>
+      <li>Robotics and ROS 2: Learn by Doing! Manipulators, Udemy <span class="cv-meta">· Oct 2025</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Languages</h2>
+    <p>Spanish (native), English (B2), German (A2)</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Write to me through the <a href="/contact.html">contact form</a> or on <a href="https://www.linkedin.com/in/johan-lopez-arias/">LinkedIn</a>.</p>
+  </section>
+</div>

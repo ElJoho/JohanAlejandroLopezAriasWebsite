@@ -2,11 +2,30 @@
 title: Contact — Johan Alejandro López Arias
 description: Get in touch with Johan Alejandro López Arias.
 ---
-<section>
-  <h1>Contact</h1>
-  <p>The fastest ways to reach me are GitHub, YouTube, LinkedIn, or GrabCAD — links in the footer — or the form below.</p>
+<section class="hero contact">
+  <div class="contact-head">
+    <div>
+      <h1>Contact</h1>
+      <p class="lede">Write to me and I'll reply soon. I'm also on GitHub, YouTube, LinkedIn and GrabCAD: the links are at the bottom of the page.</p>
+    </div>
+    <div class="tower" aria-hidden="true">
+      <p>
+        <span class="on-waiting">Waiting for input</span>
+        <span class="on-ready">Ready to send</span>
+        <span class="on-sending">Sending…</span>
+        <span class="on-success">Message sent</span>
+        <span class="on-error">Not sent</span>
+      </p>
+      <svg viewBox="0 0 70 200">
+        <path d="M22 12q0-8 13-8t13 8ZM15 138h40v10H15ZM30 148h10v38H30ZM10 186h50v10H10Z"/>
+        <rect class="on-error" style="--lamp: var(--lamp-red)" x="15" y="12" width="40" height="38" rx="3"/>
+        <rect class="on-waiting on-sending" style="--lamp: var(--lamp-amber)" x="15" y="54" width="40" height="38" rx="3"/>
+        <rect class="on-ready on-success" style="--lamp: var(--lamp-green)" x="15" y="96" width="40" height="38" rx="3"/>
+      </svg>
+    </div>
+  </div>
 
-  <form action="https://api.web3forms.com/submit" method="POST"
+  <form class="ladder" action="https://api.web3forms.com/submit" method="POST"
         data-success="Your message was sent — thanks! I'll reply soon."
         data-error="Something went wrong and the message wasn't sent. Please try again, or reach me through the links in the footer.">
     <input type="hidden" name="access_key" value="7e8626a2-fef4-4fc9-ae7a-acf2d8cd8f57">
@@ -14,29 +33,55 @@ description: Get in touch with Johan Alejandro López Arias.
     <input type="hidden" name="redirect" value="https://johanalejandrolopezarias.com/contact-received.html">
 
     <!-- Honeypot: real visitors never see or fill this in; bots that auto-fill every field do, so submissions with it non-empty are spam. -->
-    <div class="form-field hp-field" aria-hidden="true">
+    <div class="hp-field" aria-hidden="true">
       <label for="botcheck">Leave this field empty</label>
       <input type="text" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off">
     </div>
 
-    <div class="form-field">
-      <label for="name">Name</label>
-      <input type="text" id="name" name="name" required>
+    <div class="rung">
+      <p class="rung-note"><b>Network 1.</b> Fill in the three contacts and the current reaches Send.</p>
+      <div class="series">
+        <div class="step">
+          <label class="operand" for="name"><small>%I0.0</small> Name</label>
+          <span class="contact-symbol" aria-hidden="true"><i></i></span>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+        </div>
+        <div class="step">
+          <label class="operand" for="email"><small>%I0.1</small> Email</label>
+          <span class="contact-symbol" aria-hidden="true"><i></i></span>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="step">
+          <label class="operand" for="message"><small>%I0.2</small> Message</label>
+          <span class="contact-symbol" aria-hidden="true"><i></i></span>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <div class="step">
+          <span class="operand" aria-hidden="true"><small>%Q0.0</small> Coil</span>
+          <div class="coil-line"><span class="wire"></span><button class="coil" type="submit">Send</button><span class="wire"></span></div>
+        </div>
+      </div>
     </div>
 
-    <div class="form-field">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" required>
+    <div class="rung">
+      <p class="rung-note"><b>Network 2.</b> Once the message is out, the circuit seals itself in.</p>
+      <div class="latch" aria-hidden="true">
+        <span class="wire"></span>
+        <div class="latch-branch">
+          <span class="operand"><small>%Q0.0</small> Send</span>
+          <span class="contact-symbol"><i></i></span>
+          <span class="operand"><small>%Q0.1</small> Sent</span>
+          <span class="contact-symbol"><i></i></span>
+        </div>
+        <span class="wire"></span>
+        <div>
+          <span class="operand"><small>%Q0.1</small></span>
+          <span class="coil">Sent</span>
+        </div>
+        <span class="wire"></span>
+      </div>
+      <p id="form-status" class="form-status" role="status" hidden></p>
     </div>
-
-    <div class="form-field">
-      <label for="message">Message</label>
-      <textarea id="message" name="message" rows="6" required></textarea>
-    </div>
-
-    <button type="submit">Send</button>
-
-    <p id="form-status" class="form-status" role="status" hidden></p>
   </form>
 
   <script type="module" src="/static/js/contact-form.js"></script>

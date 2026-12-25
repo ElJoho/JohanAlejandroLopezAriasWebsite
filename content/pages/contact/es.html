@@ -2,11 +2,30 @@
 title: Contacto — Johan Alejandro López Arias
 description: Ponte en contacto con Johan Alejandro López Arias.
 ---
-<section>
-  <h1>Contacto</h1>
-  <p>Las formas más rápidas de contactarme son GitHub, YouTube, LinkedIn o GrabCAD — los enlaces están en el pie de página — o el formulario de abajo.</p>
+<section class="hero contact">
+  <div class="contact-head">
+    <div>
+      <h1>Contacto</h1>
+      <p class="lede">Escríbeme y te respondo pronto. También estoy en GitHub, YouTube, LinkedIn y GrabCAD: los enlaces están al final de la página.</p>
+    </div>
+    <div class="tower" aria-hidden="true">
+      <p>
+        <span class="on-waiting">Esperando datos</span>
+        <span class="on-ready">Listo para enviar</span>
+        <span class="on-sending">Enviando…</span>
+        <span class="on-success">Mensaje enviado</span>
+        <span class="on-error">No se envió</span>
+      </p>
+      <svg viewBox="0 0 70 200">
+        <path d="M22 12q0-8 13-8t13 8ZM15 138h40v10H15ZM30 148h10v38H30ZM10 186h50v10H10Z"/>
+        <rect class="on-error" style="--lamp: var(--lamp-red)" x="15" y="12" width="40" height="38" rx="3"/>
+        <rect class="on-waiting on-sending" style="--lamp: var(--lamp-amber)" x="15" y="54" width="40" height="38" rx="3"/>
+        <rect class="on-ready on-success" style="--lamp: var(--lamp-green)" x="15" y="96" width="40" height="38" rx="3"/>
+      </svg>
+    </div>
+  </div>
 
-  <form action="https://api.web3forms.com/submit" method="POST"
+  <form class="ladder" action="https://api.web3forms.com/submit" method="POST"
         data-success="Tu mensaje fue enviado. ¡Gracias! Te responderé pronto."
         data-error="Algo salió mal y el mensaje no se envió. Inténtalo de nuevo o escríbeme por los enlaces del pie de página.">
     <input type="hidden" name="access_key" value="7e8626a2-fef4-4fc9-ae7a-acf2d8cd8f57">
@@ -14,29 +33,55 @@ description: Ponte en contacto con Johan Alejandro López Arias.
     <input type="hidden" name="redirect" value="https://johanalejandrolopezarias.com/es/contact-received.html">
 
     <!-- Honeypot: real visitors never see or fill this in; bots that auto-fill every field do, so submissions with it non-empty are spam. -->
-    <div class="form-field hp-field" aria-hidden="true">
+    <div class="hp-field" aria-hidden="true">
       <label for="botcheck">Deja este campo vacío</label>
       <input type="text" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off">
     </div>
 
-    <div class="form-field">
-      <label for="name">Nombre</label>
-      <input type="text" id="name" name="name" required>
+    <div class="rung">
+      <p class="rung-note"><b>Segmento 1.</b> Llena los tres contactos y la corriente llega a Enviar.</p>
+      <div class="series">
+        <div class="step">
+          <label class="operand" for="name"><small>%I0.0</small> Nombre</label>
+          <span class="contact-symbol" aria-hidden="true"><i></i></span>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+        </div>
+        <div class="step">
+          <label class="operand" for="email"><small>%I0.1</small> Correo electrónico</label>
+          <span class="contact-symbol" aria-hidden="true"><i></i></span>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="step">
+          <label class="operand" for="message"><small>%I0.2</small> Mensaje</label>
+          <span class="contact-symbol" aria-hidden="true"><i></i></span>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <div class="step">
+          <span class="operand" aria-hidden="true"><small>%Q0.0</small> Bobina</span>
+          <div class="coil-line"><span class="wire"></span><button class="coil" type="submit">Enviar</button><span class="wire"></span></div>
+        </div>
+      </div>
     </div>
 
-    <div class="form-field">
-      <label for="email">Correo electrónico</label>
-      <input type="email" id="email" name="email" required>
+    <div class="rung">
+      <p class="rung-note"><b>Segmento 2.</b> Cuando el mensaje sale, el circuito se enclava.</p>
+      <div class="latch" aria-hidden="true">
+        <span class="wire"></span>
+        <div class="latch-branch">
+          <span class="operand"><small>%Q0.0</small> Enviar</span>
+          <span class="contact-symbol"><i></i></span>
+          <span class="operand"><small>%Q0.1</small> Enviado</span>
+          <span class="contact-symbol"><i></i></span>
+        </div>
+        <span class="wire"></span>
+        <div>
+          <span class="operand"><small>%Q0.1</small></span>
+          <span class="coil">Enviado</span>
+        </div>
+        <span class="wire"></span>
+      </div>
+      <p id="form-status" class="form-status" role="status" hidden></p>
     </div>
-
-    <div class="form-field">
-      <label for="message">Mensaje</label>
-      <textarea id="message" name="message" rows="6" required></textarea>
-    </div>
-
-    <button type="submit">Enviar</button>
-
-    <p id="form-status" class="form-status" role="status" hidden></p>
   </form>
 
   <script type="module" src="/static/js/contact-form.js"></script>

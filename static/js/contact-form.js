@@ -6,6 +6,9 @@
 // inline instead, so the visitor never leaves the page — and the back
 // button can't resurrect a filled-in form after a successful send.
 //
+// The form's data-state (sending, success or error) drives the diagram and the
+// stack light around it, in styles.css. Without it they follow the fields.
+//
 // The success/error wording lives on the <form> as data attributes, written
 // per language in each translation's body — this module stays language-blind.
 
@@ -16,6 +19,7 @@ function report(kind) {
   status.textContent = form.dataset[kind];
   status.className = `form-status form-status-${kind}`;
   status.hidden = false;
+  form.dataset.state = kind;
 }
 
 if (form && status) {
@@ -27,6 +31,7 @@ if (form && status) {
 
     button.disabled = true;
     status.hidden = true;
+    form.dataset.state = "sending";
     try {
       const response = await fetch(form.action, {
         method: "POST",
@@ -41,5 +46,12 @@ if (form && status) {
     } finally {
       button.disabled = false;
     }
+  });
+
+  // Writing again starts over
+  form.addEventListener("input", () => {
+    if (form.dataset.state === "sending") return;
+    delete form.dataset.state;
+    status.hidden = true;
   });
 }

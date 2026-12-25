@@ -327,14 +327,15 @@ a.brand {
   }
 }
 
-/* A page with a cover opens with the logo, which then unfolds into the name */
+/* The home page, and only that one, opens with the logo, which then unfolds into
+   the name: on every page it would get tiring */
 @media screen and (prefers-reduced-motion: no-preference) {
-  body:has(.hero) .brand__word,
-  body:has(.hero) .brand__word:nth-child(odd) svg {
+  body:has(ascii-robot) .brand__word,
+  body:has(ascii-robot) .brand__word:nth-child(odd) svg {
     animation: unfold var(--fold) 0.7s backwards;
   }
 
-  body:has(.hero) .brand__word:nth-child(odd) svg {
+  body:has(ascii-robot) .brand__word:nth-child(odd) svg {
     animation-name: grow;
   }
 }
@@ -820,13 +821,6 @@ pre code {
 /* ---------------------------------------------------------------------
    Forms (contact page)
 --------------------------------------------------------------------- */
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-3);
-}
-
 label {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -851,20 +845,6 @@ button {
   border-radius: 0.25rem;
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
-}
-
-/* Inline result of a fetch-submitted contact form (contact-form.js) */
-.form-status {
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg-alt);
-  border-left: 3px solid var(--color-accent);
-  border-radius: 0.25rem;
-  font-size: var(--text-sm);
-}
-
-.form-status-error {
-  border-left-color: #c43d3d;
 }
 
 /* ---------------------------------------------------------------------
@@ -1634,6 +1614,531 @@ ascii-robot img {
   }
 }
 
+/* Inline result of a fetch-submitted contact form (contact-form.js) */
+.form-status {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-alt);
+  border-left: 3px solid var(--lamp-green);
+  border-radius: 0.25rem;
+}
+
+.form-status-error {
+  border-left-color: var(--lamp-red);
+}
+
+/* ---------------------------------------------------------------------
+   Contact page
+
+   The form is a ladder diagram, the language of industrial controllers. Every
+   field is a contact, which closes when the browser finds the field valid, and
+   the button is the coil at the end. The current only passes closed contacts,
+   and all of that is CSS: contact-form.js just says how the sending goes, in
+   data-state (sending, success or error).
+--------------------------------------------------------------------- */
+main:has(> .contact) {
+  padding-bottom: 0;
+}
+
+.contact {
+  --lamp-red: #ff3b30;
+  --lamp-amber: #ffb300;
+  --lamp-green: #35d07f;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-items: stretch;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4) max(var(--space-3), (100vw - var(--page-width)) / 2 + var(--space-3));
+  /* the dotted grid of the programming software */
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--color-text-muted) 28%, transparent) 1px, transparent 1.5px)
+    center / 1.75rem 1.75rem var(--color-bg);
+}
+
+.contact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.contact h1 {
+  max-width: none;
+  margin-bottom: var(--space-3);
+  font-size: clamp(2.5rem, 5.4vw, var(--text-hero));
+}
+
+.contact .lede {
+  max-width: 34rem;
+  margin: 0;
+  font-size: clamp(1rem, 0.5rem + 1.25vw, var(--text-lg));
+}
+
+/* --- The stack light: how the form is doing, from across the shop floor --- */
+.tower {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tower p {
+  width: 5.5rem;
+  margin: 0;
+  font: 700 0.75rem/1.4 var(--font-mono);
+  text-align: center;
+}
+
+.tower span {
+  display: none;
+}
+
+.tower svg {
+  height: 8.5rem;
+  overflow: visible;
+  fill: var(--color-bg-alt);
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+}
+
+.tower rect {
+  fill: var(--lamp);
+  fill-opacity: 0.13;
+  transition: fill-opacity 0.3s, filter 0.3s;
+}
+
+.contact:not(:has(form:valid, [data-state])) .on-waiting,
+.contact:has(form:valid:not([data-state])) .on-ready,
+.contact:has([data-state="sending"]) .on-sending,
+.contact:has([data-state="success"]) .on-success,
+.contact:has([data-state="error"]) .on-error {
+  display: inline;
+  fill-opacity: 1;
+  filter: drop-shadow(0 0 10px var(--lamp, transparent));
+}
+
+.contact:has([data-state="sending"]) rect.on-sending {
+  animation: blink 0.6s infinite alternate ease-in-out;
+}
+
+@keyframes blink {
+  to {
+    fill-opacity: 0.2;
+    filter: none;
+  }
+}
+
+/* --- The diagram ------------------------------------------------------
+   On narrow windows the current comes down the left side, from a rail on top;
+   from 64rem on it goes from the left rail to the right one. */
+main form.ladder {
+  --live: var(--color-accent);
+  --dead: color-mix(in srgb, var(--color-text-muted) 65%, var(--color-bg));
+  --names: 2.6rem; /* the two lines over each symbol */
+  --line: 3.5rem; /* the height of a symbol, with the wire through its middle */
+  position: relative;
+  max-width: none;
+  border-top: 4px solid var(--live);
+}
+
+.rung-note {
+  max-width: none;
+  margin: 0 var(--space-3) var(--space-3);
+  color: var(--color-text-muted);
+  font: var(--text-sm)/1.5 var(--font-mono);
+}
+
+.rung-note b {
+  color: var(--color-text);
+}
+
+.operand {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.operand small {
+  display: block;
+  color: var(--color-text-muted);
+  font: var(--text-sm)/1.3 var(--font-mono);
+}
+
+/* --in: does the current reach this step? --closed: does it let it through? */
+.step {
+  --in: 0;
+  --closed: 0;
+  display: grid;
+  min-width: 0;
+}
+
+.step :is(input, textarea) {
+  min-width: 0; /* or they would be as wide as the browser likes */
+}
+
+.step:has(:is(input, textarea):valid) {
+  --closed: 1;
+}
+
+.step:first-child,
+.step:first-child:has(:valid) + .step,
+.step:first-child:has(:valid) + .step:has(:valid) + .step,
+.ladder:valid .step:last-child {
+  --in: 1;
+}
+
+/* A wire is grey, and orange as far as --on says */
+.wire,
+.contact-symbol::before,
+.contact-symbol::after {
+  content: "";
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(var(--live), var(--live)) no-repeat 0 0 / calc(100% * var(--on)) 100% var(--dead);
+  transition: background-size 0.3s linear;
+}
+
+.contact-symbol {
+  display: flex;
+  align-items: center;
+  height: var(--line);
+}
+
+.contact-symbol::before {
+  --on: var(--in);
+}
+
+.contact-symbol::after {
+  --on: calc(var(--in) * var(--closed));
+  transition-delay: 0.15s;
+}
+
+/* Two bars, and what joins them when the contact closes */
+.contact-symbol i {
+  position: relative;
+  width: 1.5rem;
+  height: 2.4rem;
+  border: solid color-mix(in srgb, var(--live) calc(100% * var(--closed)), var(--dead));
+  border-width: 0 4px;
+  transition: border-color 0.2s;
+}
+
+.contact-symbol i::before {
+  content: "";
+  position: absolute;
+  inset: 0.3rem 0;
+  background: var(--live);
+  opacity: calc(0.35 + 0.65 * var(--in)); /* closed, but without current */
+  transform: scaleX(var(--closed));
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.coil-line {
+  display: flex;
+  align-items: center;
+}
+
+.coil-line .wire {
+  --on: var(--in);
+}
+
+/* The two arcs of the symbol are the sides of an ellipse */
+.coil {
+  display: grid;
+  place-items: center;
+  min-width: 9rem;
+  height: 3rem;
+  padding: 0 var(--space-3);
+  border: 4px solid;
+  border-color: transparent var(--dead);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 700;
+  transition: 0.3s 0.25s;
+  transition-property: background-color, border-color, color, box-shadow;
+}
+
+.ladder:valid button.coil,
+.ladder[data-state="success"] .latch .coil {
+  border-color: var(--live);
+  background: var(--live);
+  color: var(--color-on-accent);
+  box-shadow: 0 0 1.5rem color-mix(in srgb, var(--live) 55%, transparent);
+}
+
+.ladder button.coil:hover {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+  transition-delay: 0s;
+}
+
+.coil:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.coil:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The second rung is a seal-in circuit: "sent" stays on through a contact of its
+   own, although the form is empty again and "send" has gone off */
+.latch {
+  --in: 1;
+  --closed: 0;
+  display: flex;
+}
+
+.latch > .wire {
+  --on: var(--closed);
+  margin-top: calc(var(--names) + var(--line) / 2 - 1.5px);
+}
+
+.latch > .wire:first-child,
+.latch > .wire:last-child {
+  flex: 0 0 0.75rem;
+}
+
+.latch > .wire:first-child {
+  --on: 1;
+}
+
+.latch .operand {
+  height: var(--names);
+}
+
+.latch .coil {
+  --live: var(--lamp-green);
+  min-width: 6rem;
+  margin-top: calc((var(--line) - 3rem) / 2);
+  font-size: var(--text-sm);
+}
+
+.latch-branch {
+  position: relative;
+  width: 7.5rem;
+}
+
+.latch-branch::before,
+.latch-branch::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--names) + var(--line) / 2 - 1.5px);
+  bottom: calc(var(--line) / 2 - 1.5px);
+  left: 0;
+  width: 3px;
+  background: var(--live);
+}
+
+.latch-branch::after {
+  right: 0;
+  left: auto;
+  background: color-mix(in srgb, var(--live) calc(100% * var(--closed)), var(--dead));
+}
+
+.ladder[data-state="success"] .latch {
+  --closed: 1;
+}
+
+.latch .operand:first-child + .contact-symbol {
+  --closed: 0; /* "send" is off by the time the message is out */
+}
+
+.ladder .form-status {
+  max-width: none;
+  margin: var(--space-3);
+}
+
+@media (max-width: 63.99rem) {
+  .rung:has(.series) .rung-note {
+    position: relative;
+    margin: var(--space-3) 0 var(--space-3) 3.5rem;
+  }
+
+  /* From the rail to the first contact, past the note */
+  .rung:has(.series) .rung-note::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--space-3));
+    bottom: calc(-1 * var(--space-3));
+    left: calc(-2.25rem - 1.5px);
+    width: 3px;
+    background: var(--live);
+  }
+
+  .step {
+    grid-template: auto 1fr / 2.5rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+  }
+
+  .step .operand {
+    grid-area: 1 / 2;
+    padding-top: var(--space-3);
+    text-align: left;
+  }
+
+  .step .operand small {
+    display: inline;
+  }
+
+  .step :is(input, textarea) {
+    grid-area: 2 / 2;
+    margin-top: var(--space-1);
+  }
+
+  .step .contact-symbol {
+    grid-area: 1 / 1 / 3 / 2;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .step .wire,
+  .step .contact-symbol::before,
+  .step .contact-symbol::after {
+    width: 3px;
+    height: auto;
+    background-size: 100% calc(100% * var(--on));
+  }
+
+  .step .contact-symbol i {
+    width: 2.2rem;
+    height: 1.3rem;
+    border-width: 4px 0;
+  }
+
+  .step .contact-symbol i::before {
+    inset: 0 0.3rem;
+    transform: scaleY(var(--closed));
+  }
+
+  .step:last-child {
+    display: block;
+  }
+
+  .step:last-child .operand,
+  .coil-line .wire:last-child {
+    display: none;
+  }
+
+  .coil-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .coil-line .wire {
+    flex: 0 0 1.75rem;
+    margin-left: calc(1.25rem - 1.5px);
+  }
+
+  .rung:has(.latch) {
+    margin-top: var(--space-5);
+    border: solid var(--color-text-muted);
+    border-width: 0 4px;
+    border-left-color: var(--live);
+  }
+}
+
+@media (min-width: 64rem) {
+  .contact {
+    gap: var(--space-5);
+    min-height: clamp(34rem, 100svh - 4.6rem, 60rem);
+  }
+
+  .contact-head {
+    align-items: center;
+  }
+
+  .tower {
+    flex-direction: row;
+    gap: var(--space-3);
+  }
+
+  .tower p {
+    width: 7.5rem;
+    font-size: var(--text-sm);
+    text-align: right;
+  }
+
+  .tower svg {
+    height: 11.5rem;
+  }
+
+  main form.ladder {
+    padding-block: var(--space-2);
+    border: solid var(--color-text-muted);
+    border-width: 0 4px;
+    border-left-color: var(--live);
+  }
+
+  .rung {
+    position: relative;
+  }
+
+  .rung + .rung {
+    margin-top: var(--space-4);
+  }
+
+  .series {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr auto;
+  }
+
+  .step {
+    grid-template-rows: var(--names) var(--line) auto;
+    align-content: start;
+  }
+
+  .step :is(input, textarea) {
+    margin: var(--space-1) var(--space-3) 0;
+  }
+
+  .coil-line .wire {
+    flex: 0 0 1.5rem;
+  }
+
+  .coil,
+  .latch .coil {
+    min-width: 7.5rem;
+  }
+
+  .latch > .wire:first-child {
+    flex-basis: 2rem;
+  }
+
+  .latch > .wire:last-child {
+    flex-basis: 1.5rem;
+  }
+
+  .latch-branch {
+    width: 13rem;
+  }
+
+  /* In the free corner of its rung, so that nothing moves when it appears */
+  .ladder .form-status {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 0;
+    left: 18rem;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact *,
+  .contact *::before,
+  .contact *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* ---------------------------------------------------------------------
    Résumé (about page)
 --------------------------------------------------------------------- */
@@ -1670,7 +2175,7 @@ ascii-robot img {
 /* The cover: the proportions of the home page, with the map in place of the robot.
    In one column up to 64rem, because the map needs the whole width there. */
 .cover {
-  display: block;
+  display: flow-root; /* keeps the title's margin inside, or its top is cut off */
   min-height: 0;
   overflow: clip; /* unlike hidden, it lets the card stick */
 }
@@ -1855,7 +2360,7 @@ skill-map:not(:defined) {
   padding: var(--space-3);
   border-left: 4px solid var(--color-accent);
   border-radius: 0.25rem;
-  background: color-mix(in srgb, var(--color-bg-alt) 88%, transparent);
+  background: var(--color-bg-alt);
   box-shadow: 0 0 1.5rem 0.5rem var(--color-bg);
 }
 
@@ -1913,6 +2418,7 @@ skill-map:not(:defined) {
     width: 100%;
     min-height: 8.9rem;
     margin: 0;
+    background: color-mix(in srgb, var(--color-bg-alt) 88%, transparent);
     box-shadow: none;
   }
 

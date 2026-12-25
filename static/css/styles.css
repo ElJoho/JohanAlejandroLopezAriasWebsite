@@ -983,12 +983,118 @@ ascii-robot img {
   margin-bottom: var(--space-2);
 }
 
-/* Photo beside the text; items without a cover just use the full row */
-@media (min-width: 48rem) {
+/* Photos printed in the site's orange, with grain. The photo itself turns grey;
+   two layers in the same grid cell colour it: ::before is the ink, ::after the
+   grain. Pointing at the card lifts both and shows the real photo. */
+.card:has(.card-cover) {
+  isolation: isolate; /* the layers blend with the photo, not with the page */
+
+  .card-cover,
+  &::before,
+  &::after {
+    grid-area: 1 / var(--photo-column, 1);
+    width: 100%;
+    aspect-ratio: var(--photo-shape, 4 / 3);
+    transition: 0.3s;
+    transition-property: filter, opacity;
+  }
+
+  .card-cover {
+    z-index: -1; /* below both layers */
+    filter: grayscale(1) brightness(1.25);
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    pointer-events: none;
+  }
+
+  &::before {
+    background: var(--color-accent);
+    mix-blend-mode: multiply;
+  }
+
+  &::after {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: 0.35;
+  }
+
+  &:is(:hover, :focus-within) {
+    .card-cover {
+      filter: none;
+    }
+
+    &::before,
+    &::after {
+      opacity: 0;
+    }
+  }
+}
+
+/* Photo beside the text, on alternate sides: seven twelfths of the width, with
+   the description on a panel that overlaps it. The text keeps to the outer edge. */
+@media (min-width: 56rem) {
   .card:has(.card-cover) {
+    --photo-shape: 16 / 10;
+    --overlap: clamp(3rem, 8vw, 6rem);
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    column-gap: var(--space-4);
+    max-width: 70rem;
+    margin-inline: auto;
+    padding-block: 3rem;
+    border-top: 0;
+
+    .card-text {
+      grid-row: 1;
+      z-index: 1; /* above the photo and its layers */
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+    }
+
+    .card-meta {
+      order: -1; /* above the title */
+      color: var(--color-accent-text);
+      font-family: var(--font-mono);
+    }
+
+    .card-title {
+      margin-bottom: var(--space-4);
+    }
+
+    .card-description {
+      max-width: none;
+      margin: 0 0 var(--space-4) calc(-1 * (var(--space-4) + var(--overlap)));
+      padding: var(--space-4);
+      background: var(--color-bg-alt);
+      box-shadow: 0 0.6rem 1.8rem -0.9rem rgb(0 0 0 / 0.7);
+    }
+
+    .tag-list {
+      justify-content: flex-end;
+      margin: 0;
+    }
+  }
+
+  .card:nth-child(even):has(.card-cover) {
+    --photo-column: 2;
     grid-template-columns: 5fr 7fr;
-    gap: var(--space-5);
-    padding-block: var(--space-5);
+
+    .card-text {
+      grid-column: 1;
+      text-align: left;
+    }
+
+    .card-description {
+      margin-inline: 0 calc(-1 * (var(--space-4) + var(--overlap)));
+    }
+
+    .tag-list {
+      justify-content: flex-start;
+    }
   }
 }
 

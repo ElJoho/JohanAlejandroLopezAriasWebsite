@@ -6,8 +6,8 @@
  *                    browser when the field is empty. A robot arm brings
  *                    the window (pincher.js).
  *   <search-page>  — the /search/ page: full result list plus tag filter
- *                    toggles (AND/OR), state mirrored into the URL so
- *                    searches are shareable.
+ *                    toggles, drawn as a logic gate (AND/OR), state
+ *                    mirrored into the URL so searches are shareable.
  *
  * build.py emits one index per language — /search-index.<lang>.json,
  * holding that language's genuine translations only — with an inverted
@@ -249,6 +249,8 @@ class SearchPage extends HTMLElement {
     this.chips = [...this.querySelectorAll("a.tag[data-tag]")];
     this.count = this.querySelector(".search-count");
     this.results = this.querySelector(".search-results");
+    this.gate = this.querySelector(".gate");
+    this.gateInputs = this.querySelector(".gate-inputs");
     this.modeRadios = [...this.querySelectorAll('input[name="tag-mode"]')];
 
     // The chips arrive from the build as links to the tag pages (the
@@ -261,6 +263,14 @@ class SearchPage extends HTMLElement {
         this.toggleChip(chip);
       });
     }
+    this.gateInputs.addEventListener("click", (e) => {
+      const input = e.target.closest("button");
+      if (!input) return;
+      const chip = this.chips.find((c) => c.dataset.tag === input.value);
+      this.toggleChip(chip);
+      // The button is gone: keep the keyboard's place on the next one
+      (this.gateInputs.querySelector("button") ?? chip).focus({ preventScroll: true });
+    });
     this.input.addEventListener("input", () => this.update());
     for (const radio of this.modeRadios) {
       radio.addEventListener("change", () => this.update());
@@ -276,6 +286,26 @@ class SearchPage extends HTMLElement {
     }
     this.applyUrlParams();
     this.update();
+  }
+
+  /** The selected tags go into an AND or an OR gate, and the results come out.
+   * A gate has two inputs at least, so the free ones invite to pick a tag. */
+  renderGate(active, mode, total) {
+    const { strings: s } = this.data;
+    const count = total === 1 ? s.results_one : s.results_many.replace("{n}", total);
+    this.count.innerHTML = escapeHtml(count).replace(/\d+/, "<b>$&</b>");
+
+    this.gate.dataset.mode = mode;
+    this.gate.classList.toggle("is-on", active.length > 0);
+    this.gate.classList.toggle("has-output", active.length > 0 && total > 0);
+
+    const inputs = active.map((tag) =>
+      `<li><button type="button" class="tag tag--active" value="${tag}">${tag}</button></li>`
+    );
+    while (inputs.length < 2) {
+      inputs.push(`<li class="is-free"><span class="tag">${escapeHtml(this.gate.dataset.pick)}</span></li>`);
+    }
+    this.gateInputs.innerHTML = inputs.join("");
   }
 
   toggleChip(chip) {
@@ -319,9 +349,7 @@ class SearchPage extends HTMLElement {
       );
     }
 
-    const s = this.data.strings;
-    this.count.textContent =
-      hits.length === 1 ? s.results_one : s.results_many.replace("{n}", hits.length);
+    this.renderGate(active, mode, hits.length);
     this.results.innerHTML = hits.map((d) => resultItem(this.data, d)).join("");
 
     // Mirror the state into the URL so searches are shareable.

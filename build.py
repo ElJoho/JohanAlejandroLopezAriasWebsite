@@ -110,6 +110,7 @@ LANGUAGES = {
             "search_mode_legend": "Tag matching",
             "search_mode_or": "any selected tag",
             "search_mode_and": "all selected tags",
+            "search_pick": "pick a tag",
             # search UI strings shipped to the client in the index JSON
             "search_results_one": "1 result",
             "search_results_many": "{n} results",
@@ -185,6 +186,7 @@ LANGUAGES = {
             "search_mode_legend": "Coincidencia de etiquetas",
             "search_mode_or": "cualquier etiqueta seleccionada",
             "search_mode_and": "todas las etiquetas seleccionadas",
+            "search_pick": "elige una etiqueta",
             # search UI strings shipped to the client in the index JSON
             "search_results_one": "1 resultado",
             "search_results_many": "{n} resultados",
@@ -256,13 +258,14 @@ LANGUAGES = {
             "tech_lede": "Projekte und Artikel mit dem Schlagwort {tag}.",
             # search page
             "search_title": "Suche",
-            "search_lede": "Finde Projekte und Artikel über Text, Schlagwörter oder beides.",
-            "search_description": "Durchsuche Projekte und Artikel oder filtere nach Schlagwort.",
+            "search_lede": "Finden Sie Projekte und Artikel über Text, Schlagwörter oder beides.",
+            "search_description": "Durchsuchen Sie Projekte und Artikel oder filtern Sie nach Schlagwort.",
             "search_disciplines": "Disziplinen",
             "search_tech": "Technologien",
             "search_mode_legend": "Schlagwort-Logik",
             "search_mode_or": "beliebiges gewähltes Schlagwort",
             "search_mode_and": "alle gewählten Schlagwörter",
+            "search_pick": "Schlagwort wählen",
             # search UI strings shipped to the client in the index JSON
             "search_results_one": "1 Ergebnis",
             "search_results_many": "{n} Ergebnisse",
@@ -950,6 +953,17 @@ def check_internal_links(written):
         fail("broken internal link(s):\n  " + "\n  ".join(sorted(errors)))
 
 
+# The two ways of matching tags on the search page, as logic gates. They stretch
+# with the number of inputs, and styles.css keeps the line's thickness.
+GATES = {
+    mode: f'<svg class="gate-{mode}" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="{path}"/></svg>'
+    for mode, path in {
+        "or": "M3 2H18C38 2 51 26 57 50C51 74 38 98 18 98H3Q17 50 3 2Z",
+        "and": "M4 2H28C46 2 57 24 57 50S46 98 28 98H4Z",
+    }.items()
+}
+
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -1153,9 +1167,9 @@ def build():
                 f' href="{url_prefix}{t}/">{t}</a></li>'
                 for t in tags)
 
-        # .detail gives it the same column and margins as an article.
-        search_content = f"""<section class="detail">
-<h1 class="detail-title">{S["search_title"]}</h1>
+        # search.js fills in the gate: the selected tags are its inputs.
+        search_content = f"""<section>
+<h1>{S["search_title"]}</h1>
 <p class="lede">{S["search_lede"]}</p>
 <search-page data-unavailable="{S["search_unavailable"]}">
   <input type="search" placeholder="{S["search_placeholder"]}" aria-label="{S["search_aria"]}" autocomplete="off">
@@ -1170,11 +1184,18 @@ def build():
     </ul>
     <fieldset class="search-mode">
       <legend>{S["search_mode_legend"]}</legend>
-      <label><input type="radio" name="tag-mode" value="or" checked> {S["search_mode_or"]}</label>
-      <label><input type="radio" name="tag-mode" value="and"> {S["search_mode_and"]}</label>
+      <label><input type="radio" name="tag-mode" value="or" checked> {GATES["or"]} {S["search_mode_or"]}</label>
+      <label><input type="radio" name="tag-mode" value="and"> {GATES["and"]} {S["search_mode_and"]}</label>
     </fieldset>
   </div>
-  <p class="search-count" aria-live="polite"></p>
+  <div class="gate" data-mode="or" data-pick="{S["search_pick"]}">
+    <ul class="gate-inputs"></ul>
+    <div class="gate-body" aria-hidden="true">
+      {GATES["or"]} <span>OR</span>
+      {GATES["and"]} <span>AND</span>
+    </div>
+    <p class="search-count" aria-live="polite"></p>
+  </div>
   <ul class="search-results search-results--page"></ul>
 </search-page>
 </section>"""

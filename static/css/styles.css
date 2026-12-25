@@ -132,6 +132,7 @@ html {
 
 body {
   margin: 0;
+  min-height: 100svh;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -373,9 +374,9 @@ a.brand {
   padding: 0;
 }
 
-/* Each link is a symbol and its name. The padding makes room for a finger, and
-   the margin hides most of it from the layout. */
-.site-nav a {
+/* Each link is a symbol and its name, here and in the footer. The padding makes
+   room for a finger, and the margin hides most of it from the layout. */
+:is(.site-nav, .site-footer__social) a {
   position: relative;
   display: flex;
   align-items: center;
@@ -398,7 +399,7 @@ a.brand {
 /* A robot arm, a sheet with a pencil, an ID badge and a phone. Lines only, so the
    header shows through them. The odd decimals in the arm and the badge put their
    straight lines on whole pixels at 28px, where they look sharp. */
-.site-nav svg {
+:is(.site-nav, .site-footer__social) svg {
   fill: none;
   stroke: var(--color-text-muted); /* so the names stand out */
   stroke-opacity: 0.8; /* a little darker than text of the same colour */
@@ -410,7 +411,7 @@ a.brand {
 }
 
 /* Orange only for the current page and for the one about to be opened */
-.site-nav a:is([aria-current="page"], :focus-visible) svg {
+:is(.site-nav, .site-footer__social) a:is([aria-current="page"], :focus-visible) svg {
   stroke: var(--color-accent-text);
   stroke-opacity: 1;
 }
@@ -418,7 +419,7 @@ a.brand {
 /* Also bolder under the pointer, like the text of any link. Not on touch
    screens, where it would stay after the tap. */
 @media (hover: hover) {
-  .site-nav a:hover svg {
+  :is(.site-nav, .site-footer__social) a:hover svg {
     stroke: var(--color-accent-text);
     stroke-opacity: 1;
     stroke-width: 1.8;
@@ -434,11 +435,11 @@ a.brand {
   }
 
   /* It stands in for the name, so it takes the name's colour */
-  .site-nav svg {
+  :is(.site-nav, .site-footer__social) svg {
     stroke: var(--color-text);
   }
 
-  .site-nav span {
+  :is(.site-nav, .site-footer__social) span {
     position: absolute;
     top: calc(100% + var(--space-2));
     left: 0;
@@ -453,14 +454,14 @@ a.brand {
 
   /* It fades in, but doesn't fade out: all four would show for a moment when
      the window shrinks past this width. */
-  .site-nav a:focus-visible span {
+  :is(.site-nav, .site-footer__social) a:focus-visible span {
     opacity: 1;
     transition: opacity 0.15s;
   }
 
   /* Not on touch screens, where it would stay after the tap */
   @media (hover: hover) {
-    .site-nav a:hover span {
+    :is(.site-nav, .site-footer__social) a:hover span {
       opacity: 1;
       transition: opacity 0.15s;
     }
@@ -656,6 +657,8 @@ a.brand {
    Footer
 --------------------------------------------------------------------- */
 .site-footer {
+  position: sticky; /* on a short page, down to the bottom edge of the window */
+  top: 100vh;
   border-top: 1px solid var(--color-border);
   margin-top: var(--space-6);
 }
@@ -680,6 +683,27 @@ a.brand {
   gap: var(--space-4);
   margin: 0;
   padding: 0;
+}
+
+/* The rest of the look is the menu's */
+.site-footer__social a {
+  color: inherit;
+}
+
+/* The labels go above, or they would fall off the end of the page */
+@media (max-width: 72.99rem) {
+  .site-footer__social span {
+    top: auto;
+    bottom: calc(100% + var(--space-1));
+  }
+}
+
+/* And towards the left where the links are at the right edge of the page */
+@media (min-width: 40rem) and (max-width: 72.99rem) {
+  .site-footer__social span {
+    left: auto;
+    right: 0;
+  }
 }
 
 @media (min-width: 40rem) {

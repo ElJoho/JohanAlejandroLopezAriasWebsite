@@ -985,7 +985,8 @@ ascii-robot img {
 
 /* Photos printed in the site's orange, with grain. The photo itself turns grey;
    two layers in the same grid cell colour it: ::before is the ink, ::after the
-   grain. Pointing at the card lifts both and shows the real photo. */
+   grain. Pointing at the card brings the real colours back in a dim light: the
+   ink goes and the grain stays. */
 .card:has(.card-cover) {
   isolation: isolate; /* the layers blend with the photo, not with the page */
 
@@ -996,12 +997,12 @@ ascii-robot img {
     width: 100%;
     aspect-ratio: var(--photo-shape, 4 / 3);
     transition: 0.3s;
-    transition-property: filter, opacity;
+    transition-property: filter, background-color, outline-color;
   }
 
   .card-cover {
     z-index: -1; /* below both layers */
-    filter: grayscale(1) brightness(1.25);
+    filter: grayscale(1) brightness(1.25) saturate(1);
   }
 
   &::before,
@@ -1023,12 +1024,57 @@ ascii-robot img {
 
   &:is(:hover, :focus-within) {
     .card-cover {
-      filter: none;
+      filter: grayscale(0) brightness(var(--dim, 0.6)) saturate(1.5);
     }
 
-    &::before,
-    &::after {
-      opacity: 0;
+    &::before {
+      background-color: transparent;
+    }
+  }
+}
+
+/* Narrow windows: the photo, darkened, is the background of the whole card.
+   The card is dark in both themes, so it sets its own text colours. */
+@media (max-width: 55.99rem) {
+  .card:has(.card-cover) {
+    --photo-shape: auto;
+    --dim: 0.32; /* darker, for the text on top */
+    --color-bg-alt: #2a2d30;
+    --color-text: #f4f4f4;
+    --color-text-muted: #c9cccf;
+    --color-accent-soft: #ff9770;
+    --color-accent-text: #ff9770; /* the vivid orange is too dark on a photo */
+    --color-border: #5a5e62;
+    margin-bottom: var(--space-4);
+    padding: 0;
+    border: 0;
+    color: var(--color-text);
+
+    .card-cover {
+      height: 0; /* the text sets the height of the card, not the photo */
+      min-height: 100%;
+    }
+
+    &:not(:hover, :focus-within) .card-cover {
+      filter: grayscale(1) brightness(0.38) saturate(1);
+    }
+
+    &::before {
+      outline: 2px solid transparent;
+    }
+
+    &:is(:hover, :focus-within)::before {
+      outline-color: var(--color-accent);
+    }
+
+    .card-text {
+      grid-area: 1 / 1;
+      z-index: 1; /* above the photo and its layers */
+      padding: var(--space-4) var(--space-3);
+    }
+
+    .tag-list {
+      margin: 0;
     }
   }
 }

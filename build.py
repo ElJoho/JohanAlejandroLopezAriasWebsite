@@ -1017,7 +1017,8 @@ def build():
         footer = localize(footer_t, lang)
 
         def emit(rel_path, *, title, description, content, variants,
-                 genuine, original=None, lastmod=None):
+                 genuine, original=None, lastmod=None,
+                 image="/static/images/og-default.png"):
             """Write one page of this language's tree.
 
             variants: {lang: root-relative URL} of this page in every
@@ -1026,7 +1027,8 @@ def build():
             than one, plus x-default -> English). original: root-relative
             URL of the source-language page when this page is a fallback;
             it then gets canonical -> original + noindex and stays out of
-            the sitemap (docs/i18n-design.md SEO rules).
+            the sitemap (docs/i18n-design.md SEO rules). image: root-relative
+            URL of the picture other sites show when the page is shared.
             """
             url = page_url(rel_path)
             if original is None:
@@ -1047,7 +1049,7 @@ def build():
                 "description": description,
                 "canonical_url": canonical,
                 "alternates": head_lines,
-                "og_image": f"{SITE_URL}/static/images/og-default.png",
+                "og_image": f"{SITE_URL}{image}",
                 "lang": lang,
                 "feed_url": f"{root}feed.xml",
                 "header": mark_current(header, variants[lang]).replace(
@@ -1119,12 +1121,15 @@ def build():
                 })
                 copy_bundle_assets(item["bundle"],
                                    DIST / f"{prefix}{section}" / item["slug"])
+                share = {}
+                if (item["bundle"] / "img/og.jpg").is_file():
+                    share["image"] = f"{item['url']}img/og.jpg"
                 emit(f"{prefix}{section}/{item['slug']}/index.html",
                      title=f"{txt['title']} — {SITE_NAME}",
                      description=txt["description"],
                      content=content, variants=variants,
                      genuine=set(item["i18n"]), original=original,
-                     lastmod=item["date"])
+                     lastmod=item["date"], **share)
 
             index_title, lede = S[f"{section}_title"], S[f"{section}_lede"]
             emit(f"{prefix}{section}/index.html",
